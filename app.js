@@ -408,8 +408,14 @@
     var notSkipped = function (i) { return skipped.indexOf(keyOf(i)) < 0; };
 
     h += '<h2>Abilities now</h2>';
+    var heroWiz = OBR.aliveUnits(S).filter(OBR.isWizard);
+    if (S.phase === 'hero' && who === 'me' && !heroWiz.length) h += '<div class="banner">No Wizard in this army: no spells and no manifestations this Hero Phase.</div>';
     var list = actives.filter(notSkipped);
     h += list.length ? list.map(function (i) { return abilityCard(i, 'play'); }).join('') : '<div class="muted">No active ability for your army in this phase.</div>';
+    if (S.phase === 'hero' && who === 'me' && heroWiz.length) {
+      var mfs = RULES.manifestations.filter(function (d) { var mm = S.manifestations[d.id] || {}; return !mm.onField && mm.canSummon !== false; });
+      if (mfs.length) h += '<h2>Manifestations you can summon</h2><div class="legend">Manifestation lore: casting roll 2D6 against the casting value, by a Wizard (counts as one of its spells).</div>' + mfs.map(function (d) { return manifestationCard(d, heroWiz); }).join('');
+    }
     if (reactions.length) h += '<h2>Reactions</h2>' + reactions.filter(notSkipped).map(function (i) { return abilityCard(i, 'play'); }).join('');
     var sk = actives.concat(reactions).filter(function (i) { return !notSkipped(i); });
     if (sk.length) h += '<details class="card"><summary>Skipped this phase (' + sk.length + ')</summary>' + sk.map(function (i) { return abilityCard(i, 'play'); }).join('') + '</details>';
@@ -522,6 +528,33 @@
     view.innerHTML = h;
   }
 
+  function manifestationCard(def, wiz) {
+    var h = '';
+      var m = S.manifestations[def.id] || {};
+      h += '<div class="card"><div class="card-head"><span class="card-title">' + esc(def.name) + '</span><span class="card-sub">CV ' + def.castValue + '</span></div>';
+      h += '<div class="chips"><span class="chip ' + (m.onField ? 'cost' : '') + '">' + (m.onField ? 'On the battlefield' : ({ banished: 'Banished', destroyed: 'Destroyed' }[m.status] || 'Not summoned')) + '</span>' +
+        (m.summonedBy ? '<span class="chip">Summoned by ' + esc(m.summonedBy) + '</span>' : '') +
+        '<span class="chip ' + (m.canSummon ? 'green' : 'red') + '">' + (m.canSummon ? 'Can be summoned' : 'Cannot be summoned again') + '</span>' + (def.verified ? '' : '<span class="chip warn">to verify</span>') + '</div>';
+      h += '<div class="small-text">Move ' + esc(def.move || '?') + ' · Health ' + (def.health || '?') + ' · Save ' + esc(def.save || '?') + ' · Ward ' + esc(def.ward || '-') + ' · Banishment ' + esc(def.banishment || '?') + '</div>';
+      if (def.weapons) h += '<div class="small-text">' + esc(def.weapons) + '</div>';
+      if (def.abilities) h += '<div class="small-text"><b>' + esc(def.abilities) + '</b></div>';
+      h += '<div class="small-text muted">Set-up: ' + esc(def.setup) + '</div>';
+      if (OBR.canReform(S, def.id)) {
+        h += '<div class="status-no" style="margin-top:6px">Death Incarnate: roll a dice now (+1 if it slew enemy models in combat this turn).</div><div class="row"><button class="btn ok grow" data-action="mreform" data-mid="' + def.id + '" data-ok="1">4+: comes back</button><button class="btn bad grow" data-action="mreform" data-mid="' + def.id + '" data-ok="0">Failed</button></div>';
+      }
+      if (m.onField) {
+        h += '<div class="counter" style="margin-top:6px"><div class="label">Damage (Health ' + (def.health || '?') + ')</div><div class="val-row"><button class="btn tiny" data-action="mdmg" data-mid="' + def.id + '" data-delta="-1">−</button><span class="val">' + m.damage + '</span><button class="btn tiny" data-action="mdmg" data-mid="' + def.id + '" data-delta="1">+</button></div></div>';
+        h += '<div class="row" style="margin-top:6px"><button class="btn small" data-action="mremove" data-mid="' + def.id + '" data-how="banished">Banished</button><button class="btn small" data-action="mremove" data-mid="' + def.id + '" data-how="destroyed">Destroyed</button></div>';
+      } else if (wiz.length) {
+        h += '<div class="form stack"><label class="field">Caster<select data-mcaster="' + def.id + '">' + unitOptions(wiz) + '</select></label><div class="row">' +
+          '<button class="btn ok grow" data-action="summon" data-mid="' + def.id + '" data-result="success">Summoned</button>' +
+          '<button class="btn bad grow" data-action="summon" data-mid="' + def.id + '" data-result="fail">Failed</button>' +
+          '<button class="btn" data-action="summon" data-mid="' + def.id + '" data-result="miscast">Miscast</button></div></div>';
+      }
+      h += '<button class="btn small" style="margin-top:6px" data-action="mcan" data-mid="' + def.id + '">Toggle "can be summoned again"</button></div>';
+    return h;
+  }
+
   /* ---------------- MAGIC tab ---------------- */
   function renderMagic() {
     var h = '<h2>Wizards</h2>';
@@ -545,30 +578,7 @@
     });
 
     h += '<h2>Manifestations</h2><div class="legend">Their abilities appear in the Battle tab while they are on the battlefield.</div>';
-    RULES.manifestations.forEach(function (def) {
-      var m = S.manifestations[def.id] || {};
-      h += '<div class="card"><div class="card-head"><span class="card-title">' + esc(def.name) + '</span><span class="card-sub">CV ' + def.castValue + '</span></div>';
-      h += '<div class="chips"><span class="chip ' + (m.onField ? 'cost' : '') + '">' + (m.onField ? 'On the battlefield' : ({ banished: 'Banished', destroyed: 'Destroyed' }[m.status] || 'Not summoned')) + '</span>' +
-        (m.summonedBy ? '<span class="chip">Summoned by ' + esc(m.summonedBy) + '</span>' : '') +
-        '<span class="chip ' + (m.canSummon ? 'green' : 'red') + '">' + (m.canSummon ? 'Can be summoned' : 'Cannot be summoned again') + '</span>' + (def.verified ? '' : '<span class="chip warn">to verify</span>') + '</div>';
-      h += '<div class="small-text">Move ' + esc(def.move || '?') + ' · Health ' + (def.health || '?') + ' · Save ' + esc(def.save || '?') + ' · Ward ' + esc(def.ward || '-') + ' · Banishment ' + esc(def.banishment || '?') + '</div>';
-      if (def.weapons) h += '<div class="small-text">' + esc(def.weapons) + '</div>';
-      if (def.abilities) h += '<div class="small-text"><b>' + esc(def.abilities) + '</b></div>';
-      h += '<div class="small-text muted">Set-up: ' + esc(def.setup) + '</div>';
-      if (OBR.canReform(S, def.id)) {
-        h += '<div class="status-no" style="margin-top:6px">Death Incarnate: roll a dice now (+1 if it slew enemy models in combat this turn).</div><div class="row"><button class="btn ok grow" data-action="mreform" data-mid="' + def.id + '" data-ok="1">4+: comes back</button><button class="btn bad grow" data-action="mreform" data-mid="' + def.id + '" data-ok="0">Failed</button></div>';
-      }
-      if (m.onField) {
-        h += '<div class="counter" style="margin-top:6px"><div class="label">Damage (Health ' + (def.health || '?') + ')</div><div class="val-row"><button class="btn tiny" data-action="mdmg" data-mid="' + def.id + '" data-delta="-1">−</button><span class="val">' + m.damage + '</span><button class="btn tiny" data-action="mdmg" data-mid="' + def.id + '" data-delta="1">+</button></div></div>';
-        h += '<div class="row" style="margin-top:6px"><button class="btn small" data-action="mremove" data-mid="' + def.id + '" data-how="banished">Banished</button><button class="btn small" data-action="mremove" data-mid="' + def.id + '" data-how="destroyed">Destroyed</button></div>';
-      } else if (wiz.length) {
-        h += '<div class="form stack"><label class="field">Caster<select data-mcaster="' + def.id + '">' + unitOptions(wiz) + '</select></label><div class="row">' +
-          '<button class="btn ok grow" data-action="summon" data-mid="' + def.id + '" data-result="success">Summoned</button>' +
-          '<button class="btn bad grow" data-action="summon" data-mid="' + def.id + '" data-result="fail">Failed</button>' +
-          '<button class="btn" data-action="summon" data-mid="' + def.id + '" data-result="miscast">Miscast</button></div></div>';
-      }
-      h += '<button class="btn small" style="margin-top:6px" data-action="mcan" data-mid="' + def.id + '">Toggle "can be summoned again"</button></div>';
-    });
+    RULES.manifestations.forEach(function (def) { h += manifestationCard(def, wiz); });
     view.innerHTML = h;
   }
 

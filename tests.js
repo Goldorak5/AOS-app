@@ -1,0 +1,366 @@
+/*
+  The 20 test scenarios from SPEC.md section 19.
+  Run them:
+   - in the app: Settings > "Run self-tests"
+   - or in a terminal (if Node is installed):  node tests.js
+*/
+(function (root) {
+  'use strict';
+
+  function memoryStorage() {
+    var data = {};
+    return {
+      getItem: function (k) { return Object.prototype.hasOwnProperty.call(data, k) ? data[k] : null; },
+      setItem: function (k, v) { data[k] = String(v); },
+      removeItem: function (k) { delete data[k]; }
+    };
+  }
+
+  function runTests(OBR, RULES) {
+    OBR.setRules(RULES);
+    var results = [];
+    function test(name, fn) {
+      try { var msg = fn(); results.push({ name: name, ok: true, msg: msg || '' }); }
+      catch (e) { results.push({ name: name, ok: false, msg: e.message }); }
+    }
+    function assert(cond, msg) { if (!cond) throw new Error(msg); }
+    function find(s, id) { return s.units.filter(function (u) { return u.unitId === id; })[0]; }
+    function goTo(s, round, turn, phase) {
+      var guard = 0;
+      while (!(s.round === round && s.turn === turn && s.phase === phase)) { OBR.nextPhase(s); if (++guard > 200) throw new Error('could not reach phase'); }
+    }
+    function use(s, id, opts) { var r = OBR.useAbility(s, id, opts); return r; }
+
+    test('1. RDP expire at the end of the battle round', function () {
+      var s = OBR.newBattle('nagash');
+      var r = use(s, 'immortal-elite', { uid: find(s, 'nagash').uid });
+      assert(r.ok && s.rdp === 3, 'Nagash should give 3 RDP, got ' + s.rdp);
+      goTo(s, 1, 1, 'endTurn');
+      assert(s.rdp === 3, 'RDP should still be there at the end of turn 2');
+      OBR.nextPhase(s);
+      assert(s.round === 2 && s.rdp === 0, 'RDP should be 0 in round 2, got ' + s.rdp);
+    });
+
+    test('2. Once-per-turn abilities reset between player turns', function () {
+      var s = OBR.newBattle('katakros');
+      goTo(s, 1, 0, 'combat');
+      var sr = find(s, 'mortisan-soulreaper');
+      assert(use(s, 'necrotic-blast', { uid: sr.uid, amount: 2 }).ok, 'first use should work');
+      assert(!use(s, 'necrotic-blast', { uid: sr.uid, amount: 1 }).ok, 'second use in the same turn must be blocked');
+      goTo(s, 1, 1, 'combat');
+      assert(use(s, 'necrotic-blast', { uid: sr.uid, amount: 1 }).ok, 'should be usable again in the next turn');
+    });
+
+    test('3. Once-per-battle abilities never reset during a battle', function () {
+      var s = OBR.newBattle('nagash');
+      var g = find(s, 'immortis-guard');
+      OBR.setDestroyed(s, g.uid, true);
+      goTo(s, 1, 0, 'hero');
+      var n = find(s, 'nagash');
+      assert(use(s, 'supreme-lord-undead', { uid: n.uid, targetUid: g.uid }).ok, 'first use should work');
+      var h = find(s, 'gothizzar-harvester');
+      OBR.setDestroyed(s, h.uid, true);
+      goTo(s, 3, 0, 'hero');
+      var r = use(s, 'supreme-lord-undead', { uid: n.uid, targetUid: h.uid });
+      assert(!r.ok && /battle/.test(r.error), 'must stay used in round 3: ' + r.error);
+    });
+
+    test('4. Once-per-phase (Army) restrictions apply across duplicate units', function () {
+      var s = OBR.newBattle('katakros');
+      var mg = find(s, 'mortek-guard');
+      var mg2 = OBR.duplicateUnit(s, mg.uid);
+      goTo(s, 1, 1, 'combat'); // opponent's turn (I go first)
+      assert(OBR.activePlayer(s) === 'opp', 'should be the opponent turn');
+      assert(use(s, 'shields-of-the-legion', { uid: mg.uid }).ok, 'first Mortek Guard should use it');
+      var r = use(s, 'shields-of-the-legion', { uid: mg2.uid });
+      assert(!r.ok && /army/.test(r.error), 'the duplicate must be blocked: ' + r.error);
+    });
+
+    test('5. Multiple units can use Remorseless March independently', function () {
+      var s = OBR.newBattle('katakros');
+      s.rdp = 3; goTo(s, 1, 0, 'movement'); s.rdp = 3;
+      assert(use(s, 'remorseless-march', { uid: find(s, 'mortek-guard').uid }).ok, 'unit 1');
+      assert(use(s, 'remorseless-march', { uid: find(s, 'immortis-guard').uid }).ok, 'unit 2');
+      assert(s.rdp === 1, 'RDP should be 1, got ' + s.rdp);
+    });
+
+    test('6. One unit cannot use Remorseless March and Impassive Retreat in the same phase', function () {
+      var s = OBR.newBattle('katakros');
+      goTo(s, 1, 0, 'movement'); s.rdp = 3;
+      var u = find(s, 'mortek-guard');
+      assert(use(s, 'remorseless-march', { uid: u.uid }).ok, 'march');
+      var r = use(s, 'impassive-retreat', { uid: u.uid });
+      assert(!r.ok && /Relentless/.test(r.error), 'retreat must be blocked: ' + r.error);
+      assert(use(s, 'impassive-retreat', { uid: find(s, 'immortis-guard').uid }).ok, 'another unit can');
+    });
+
+    test("7. Katakros's fight-twice costs the target's Health per model", function () {
+      var s = OBR.newBattle('katakros');
+      goTo(s, 1, 0, 'combat'); s.rdp = 6;
+      var k = find(s, 'katakros'), mg = find(s, 'mortek-guard'), st = find(s, 'necropolis-stalkers');
+      OBR.reinforceUnit(s, mg.uid); // 20 models, Health 1
+      assert(use(s, 'supreme-lord-legions', { uid: k.uid, targetUid: mg.uid }).ok, 'Mortek Guard target');
+      assert(s.rdp === 5, '20 Mortek Guard with Health 1 must cost 1 RDP, rdp=' + s.rdp);
+      OBR.updateUnit(s, st.uid, 'health', 5);
+      assert(use(s, 'supreme-lord-legions', { uid: k.uid, targetUid: st.uid }).ok, 'Stalkers target');
+      assert(s.rdp === 0, 'Health 5 must cost 5 RDP, rdp=' + s.rdp);
+    });
+
+    test('8. You Dare?! disables fight-twice for the rest of the battle round', function () {
+      var s = OBR.newBattle('katakros');
+      var k = find(s, 'katakros');
+      s.units.filter(function (u) { return u !== k; }).slice(0, 6).forEach(function (u) { OBR.setDestroyed(s, u.uid, true); });
+      goTo(s, 1, 0, 'turnStart');
+      assert(OBR.youDareThreshold(s), 'threshold should be reached (6 of 11)');
+      assert(use(s, 'you-dare', { uid: k.uid }).ok, 'You Dare?! should work');
+      goTo(s, 1, 1, 'combat'); s.rdp = 5;
+      var mg = find(s, 'mortis-reapers'); // still alive
+      OBR.updateUnit(s, mg.uid, 'health', 1);
+      var r = use(s, 'supreme-lord-legions', { uid: k.uid, targetUid: mg.uid });
+      assert(!r.ok && /You Dare/.test(r.error), 'must be blocked this round: ' + r.error);
+      goTo(s, 2, 0, 'combat'); s.rdp = 5;
+      r = use(s, 'supreme-lord-legions', { uid: k.uid, targetUid: mg.uid });
+      assert(r.ok, 'works again next round: ' + r.error);
+    });
+
+    test('9. Invocation of Nagash cannot target the same unit twice in a turn', function () {
+      var s = OBR.newBattle('nagash');
+      goTo(s, 1, 0, 'hero');
+      var n = find(s, 'nagash'); n.wizard = 3;
+      assert(use(s, 'invocation-of-nagash', { uid: n.uid, targetName: 'Gutrippaz', result: 'success' }).ok, 'first cast');
+      var r = use(s, 'invocation-of-nagash', { uid: n.uid, targetName: 'gutrippaz ', result: 'success' });
+      assert(!r.ok && /already/.test(r.error), 'same target must be blocked: ' + r.error);
+      assert(use(s, 'invocation-of-nagash', { uid: n.uid, targetName: 'Orruks', result: 'fail' }).ok, 'another target is fine');
+    });
+
+    test("10. Nagash's casting modifier changes after a miscast", function () {
+      var s = OBR.newBattle('nagash');
+      goTo(s, 1, 0, 'hero');
+      var n = find(s, 'nagash'); n.wizard = 3;
+      assert(OBR.castingMod(s, n).total === 2, 'should be +2 before');
+      use(s, 'drain-vitality', { uid: n.uid, targetName: 'X', result: 'miscast' });
+      assert(OBR.castingMod(s, n).total === 0, 'should be +0 after a miscast, got ' + OBR.castingMod(s, n).total);
+      goTo(s, 2, 0, 'hero');
+      assert(OBR.castingMod(s, n).total === 2, 'back to +2 next turn');
+    });
+
+    test("11. Nagash's power level changes when Battle Damaged", function () {
+      var s = OBR.newBattle('nagash');
+      var n = find(s, 'nagash');
+      assert(!OBR.powerLevel(n).damaged, 'not damaged at start');
+      OBR.addDamage(s, n.uid, 10);
+      var p = OBR.powerLevel(n);
+      assert(p.damaged && p.value === 6, 'Wizard (9) Battle Damaged should give 6, got ' + p.text);
+      assert(OBR.castLimit(n) === 6, 'only 6 spells per phase when Battle Damaged');
+    });
+
+    test('12. The Harvester becomes Empty after Repair Construct', function () {
+      var s = OBR.newBattle('nagash'); OBR.addUnit(s, 'mortek-guard');
+      goTo(s, 1, 0, 'hero');
+      var h = find(s, 'gothizzar-harvester'), mg = find(s, 'mortek-guard');
+      assert(!use(s, 'repair-construct', { uid: h.uid, targetUid: mg.uid }).ok, 'blocked while Empty');
+      OBR.setFull(s, h.uid, true);
+      OBR.updateUnit(s, mg.uid, 'models', 5);
+      assert(use(s, 'repair-construct', { uid: h.uid, targetUid: mg.uid }).ok, 'should work when Full');
+      assert(!h.full, 'Harvester should be Empty');
+      assert(mg.models === 8, 'Health 1 target gets 3 models back, has ' + mg.models);
+    });
+
+    test('13. Necrotic Blast gives RDP equal to the damage actually allocated', function () {
+      var s = OBR.newBattle('katakros');
+      goTo(s, 1, 0, 'combat'); s.rdp = 1;
+      var r = use(s, 'necrotic-blast', { uid: find(s, 'mortisan-soulreaper').uid, amount: 4 });
+      assert(r.ok && s.rdp === 5, 'RDP should be 5, got ' + s.rdp);
+    });
+
+    test('14. Returning to a previous phase does not reset ability usage', function () {
+      var s = OBR.newBattle('katakros');
+      goTo(s, 1, 0, 'hero');
+      var k = find(s, 'katakros');
+      assert(use(s, 'aviarch-spymaster', { uid: k.uid, targetName: 'X', result: 'success' }).ok, 'use');
+      OBR.nextPhase(s); OBR.prevPhase(s);
+      assert(s.phase === 'hero', 'back in hero phase');
+      assert(!use(s, 'aviarch-spymaster', { uid: k.uid, targetName: 'Y', result: 'success' }).ok, 'still used');
+    });
+
+    test('15. Undo restores resources and usage restrictions', function () {
+      var s = OBR.newBattle('katakros');
+      goTo(s, 1, 0, 'movement'); s.rdp = 2;
+      var u = find(s, 'mortek-guard');
+      assert(use(s, 'remorseless-march', { uid: u.uid }).ok, 'use');
+      assert(s.rdp === 1 && OBR.rdUsedThisPhase(s, u.uid), 'used');
+      s = OBR.undo(s);
+      u = find(s, 'mortek-guard');
+      assert(s.rdp === 2, 'RDP restored, got ' + s.rdp);
+      assert(!OBR.rdUsedThisPhase(s, u.uid) && OBR.activeEffects(s, u).length === 0, 'usage and effects removed');
+      assert(use(s, 'impassive-retreat', { uid: u.uid }).ok, 'unit can use a Relentless ability again');
+    });
+
+    test('16. Closing and reopening keeps the battle progress', function () {
+      var st = memoryStorage();
+      var s = OBR.newBattle('katakros');
+      goTo(s, 2, 1, 'charge'); s.rdp = 3; s.vp.me = 7;
+      OBR.saveBattle(st, s);
+      var back = OBR.loadBattle(st, OBR.currentProfile(st));
+      assert(back.round === 2 && back.turn === 1 && back.phase === 'charge' && back.rdp === 3 && back.vp.me === 7, 'state reloaded');
+    });
+
+    test('17. Katakros and Nagash keep separate saved battles', function () {
+      var st = memoryStorage();
+      var a = OBR.newBattle('katakros'); a.vp.me = 4; OBR.saveBattle(st, a);
+      var b = OBR.newBattle('nagash'); b.vp.me = 9; OBR.saveBattle(st, b);
+      assert(OBR.loadBattle(st, 'katakros').vp.me === 4 && OBR.loadBattle(st, 'nagash').vp.me === 9, 'separate states');
+      assert(OBR.currentProfile(st) === 'nagash', 'remembers the last army');
+    });
+
+    test('18. Reactions are offered in the right opponent phases', function () {
+      var s = OBR.newBattle('katakros');
+      goTo(s, 1, 1, 'combat');
+      var ids = OBR.relevantAbilities(s).map(function (i) { return i.ab.id; });
+      ['inviolate-legions', 'shields-of-the-legion', 'pitiless-assault', 'supreme-lord-legions'].forEach(function (id) { assert(ids.indexOf(id) >= 0, id + ' missing in opponent combat'); });
+      assert(ids.indexOf('remorseless-march') < 0, 'Remorseless March must not show');
+      goTo(s, 2, 0, 'combat');
+      ids = OBR.relevantAbilities(s).map(function (i) { return i.ab.id; });
+      assert(ids.indexOf('inviolate-legions') < 0, 'Inviolate Legions is for the opponent turn only');
+      goTo(s, 2, 1, 'movement'); // opponent movement
+      ids = OBR.relevantAbilities(s).map(function (i) { return i.ab.id; });
+      assert(ids.indexOf('remorseless-march') < 0 && ids.indexOf('redeploy') >= 0, 'opponent movement: Redeploy yes, Remorseless March no');
+      goTo(s, 3, 0, 'movement'); // my movement
+      ids = OBR.relevantAbilities(s).map(function (i) { return i.ab.id; });
+      assert(ids.indexOf('remorseless-march') >= 0 && ids.indexOf('redeploy') < 0, 'my movement: Remorseless March yes, Redeploy no');
+      assert(OBR.reminders(s).length > 0, 'reminders shown in my movement');
+    });
+
+    test('19. Deathrider Wedge uses up the Fight activation', function () {
+      var s = OBR.newBattle('katakros');
+      goTo(s, 1, 0, 'combat');
+      var d = find(s, 'kavalos-deathriders');
+      OBR.setTurnFlag(s, d.uid, 'charged', true);
+      assert(use(s, 'deathrider-wedge', { uid: d.uid, targetName: 'X' }).ok, 'wedge');
+      assert(!OBR.recordFight(s, d.uid).ok, 'no normal Fight after the Wedge');
+    });
+
+    test('20. Temporary effects expire at the right time', function () {
+      var s = OBR.newBattle('katakros');
+      goTo(s, 1, 0, 'movement'); s.rdp = 1;
+      var u = find(s, 'mortek-guard');
+      use(s, 'remorseless-march', { uid: u.uid });
+      assert(OBR.activeEffects(s, u).length === 2, 'two effects in movement');
+      OBR.nextPhase(s);
+      assert(OBR.activeEffects(s, u).length === 1, '+3" gone after the phase, Cannot Run stays');
+      goTo(s, 1, 1, 'turnStart');
+      assert(OBR.activeEffects(s, u).length === 0, 'Cannot Run gone next turn');
+      // start of my next turn
+      goTo(s, 1, 0 + 1, 'hero');
+      OBR.addUnit(s, 'mortisan-ossifector'); OBR.addUnit(s, 'gothizzar-harvester');
+      var o = find(s, 'mortisan-ossifector'), h = find(s, 'gothizzar-harvester');
+      goTo(s, 2, 0, 'hero');
+      assert(use(s, 'refined-creations', { uid: o.uid, targetUid: h.uid, result: 'success' }).ok, 'refined creations');
+      goTo(s, 2, 1, 'combat');
+      assert(OBR.activeEffects(s, h).length === 1, 'still active in the opponent turn');
+      goTo(s, 3, 0, 'turnStart');
+      assert(OBR.activeEffects(s, h).length === 0, 'gone at the start of my next turn');
+      // fight twice gives Strike-last after the first fight
+      goTo(s, 3, 0, 'combat'); s.rdp = 1;
+      var k = find(s, 'katakros');
+      use(s, 'supreme-lord-legions', { uid: k.uid, targetUid: u.uid });
+      assert(OBR.recordFight(s, u.uid).ok && OBR.hasFlag(s, u, 'strikeLast'), 'Strike-last after first fight');
+      assert(OBR.recordFight(s, u.uid).ok, 'second fight allowed');
+      assert(!OBR.recordFight(s, u.uid).ok, 'no third fight');
+    });
+
+    test('21. Battle tactics: one per turn, VP added, completed tactics cannot be picked again', function () {
+      var s = OBR.newBattle('katakros');
+      OBR.finishSetup(s);
+      goTo(s, 1, 0, 'turnStart');
+      assert(OBR.pickTactic(s, 'keep-the-enemy-close').ok, 'pick');
+      assert(!OBR.pickTactic(s, 'feign-weakness').ok, 'only one per turn');
+      assert(OBR.dropTactic(s).ok && OBR.pickTactic(s, 'feign-weakness').ok, 'can change before checking');
+      goTo(s, 1, 0, 'endTurn');
+      assert(OBR.resolveTactic(s, true).ok && s.vp.me === 5, 'VP should be 5, got ' + s.vp.me);
+      goTo(s, 1, 1, 'turnStart');
+      assert(!OBR.pickTactic(s, 'keep-the-enemy-close').ok, 'not in the opponent turn');
+      goTo(s, 2, 0, 'turnStart');
+      assert(!OBR.pickTactic(s, 'feign-weakness').ok, 'completed tactic blocked');
+      assert(OBR.pickTactic(s, 'keep-the-enemy-close').ok, 'other tactic ok');
+      goTo(s, 2, 0, 'endTurn');
+      OBR.resolveTactic(s, false);
+      assert(s.vp.me === 5, 'failed tactic gives no VP');
+      s = OBR.undo(s);
+      assert(OBR.tacticThisTurn(s).result === null, 'undo un-checks the tactic');
+    });
+
+    test('22. Tactic cards not in play cannot be picked', function () {
+      var s = OBR.newBattle('nagash');
+      OBR.toggleCard(s, 'smokescreen'); OBR.finishSetup(s);
+      goTo(s, 1, 0, 'hero');
+      var r = OBR.pickTactic(s, 'feign-weakness');
+      assert(!r.ok && /not in play/.test(r.error), r.error);
+    });
+
+    test('23. Manifestation abilities show only while on the battlefield; Nightmare Predator can reform', function () {
+      var s = OBR.newBattle('nagash'); OBR.finishSetup(s);
+      goTo(s, 1, 0, 'hero');
+      var ids = function () { return OBR.relevantAbilities(s).map(function (i) { return i.ab.id; }); };
+      assert(ids().indexOf('no-escape') < 0, 'No Escape hidden before summoning');
+      var nag = s.units.filter(function (u) { return u.unitId === 'nagash'; })[0];
+      assert(nag.health === 18 && nag.wizard === 9, 'Nagash stats from rules');
+      assert(OBR.summonManifestation(s, 'bone-tithe-shrieker', nag.uid, 'success').ok, 'summon');
+      assert(ids().indexOf('no-escape') >= 0, 'No Escape shown once summoned');
+      assert(OBR.summonManifestation(s, 'nightmare-predator', nag.uid, 'success').ok, 'summon predator');
+      goTo(s, 1, 0, 'combat');
+      OBR.removeManifestation(s, 'nightmare-predator', 'destroyed');
+      assert(!OBR.canReform(s, 'nightmare-predator'), 'not before end of turn');
+      goTo(s, 1, 0, 'endTurn');
+      assert(OBR.canReform(s, 'nightmare-predator'), 'can reform at end of turn');
+      OBR.reformManifestation(s, 'nightmare-predator', true);
+      assert(s.manifestations['nightmare-predator'].onField, 'back on the battlefield');
+      assert(!OBR.canReform(s, 'nightmare-predator'), 'only once');
+    });
+
+    test('24. Two practice armies: all 12 of your units split, Immortis Guard 3 + 3, Mortek Guard 20', function () {
+      var k = OBR.newBattle('katakros'), n = OBR.newBattle('nagash');
+      assert(k.units.length + n.units.length === 13, 'expected 13 units in total, got ' + (k.units.length + n.units.length));
+      assert(find(k, 'immortis-guard').startModels === 3 && find(n, 'immortis-guard').startModels === 3, 'Immortis Guard 3 + 3');
+      assert(find(k, 'mortek-guard').startModels === 20, 'Mortek Guard reinforced to 20');
+      var pts = function (id) { return RULES.profiles[id].units.reduce(function (t, u) { return t + u.points; }, 0); };
+      assert(pts('katakros') + pts('nagash') === 2890, 'total 2890');
+      assert(Math.abs(pts('katakros') - pts('nagash')) <= 50, 'armies within 50 points');
+    });
+
+    test('25. Practice mode: both armies on one turn track, mirrored turns, shared undo', function () {
+      var P = OBR.newPractice();
+      var k = function () { return P.sides.katakros; }, n = function () { return P.sides.nagash; };
+      assert(OBR.activePlayer(k()) === 'me' && OBR.activePlayer(n()) === 'opp', 'mirrored at start');
+      OBR.practicePush(P, 'first'); OBR.practiceNav(P, 'first', 'nagash');
+      assert(OBR.activePlayer(n()) === 'me' && OBR.activePlayer(k()) === 'opp' && P.view === 'nagash', 'Nagash goes first and is shown');
+      for (var i = 0; i < 9; i++) OBR.practiceNav(P, 'next');
+      assert(k().round === 1 && k().turn === 1 && n().turn === 1 && k().phase === n().phase, 'same position on both sides');
+      assert(OBR.activePlayer(k()) === 'me' && P.view === 'katakros', 'second turn is Katakros, view switched');
+      OBR.practicePush(P, 'vp'); OBR.adjust(k(), 'vpMe', 5); OBR.practiceSync(P);
+      assert(n().vp.opp === 5, 'opponent VP comes from the other army');
+      OBR.practicePush(P, 'destroy'); OBR.setDestroyed(n(), find(n(), 'immortis-guard').uid, true); OBR.practiceSync(P);
+      assert(k().enemyDestroyed === 1, 'enemy destroyed counted from the other army');
+      OBR.practiceUndo(P);
+      assert(k().enemyDestroyed === 0 && !find(n(), 'immortis-guard').destroyed, 'undo restores both armies');
+      for (var j = 0; j < 10; j++) OBR.practiceNav(P, 'next');
+      assert(k().round === 2 && n().round === 2 && k().rdp === 0 && n().rdp === 0, 'round 2 on both, RDP reset');
+    });
+
+    return results;
+  }
+
+  root.OBR_TESTS = { runTests: runTests };
+
+  // Run from a terminal: node tests.js
+  if (typeof module !== 'undefined' && require.main === module) {
+    global.window = global;
+    require('./rules.js');
+    var OBR = require('./engine.js');
+    var res = runTests(OBR, global.OBR_RULES);
+    var failed = 0;
+    res.forEach(function (r) { if (!r.ok) failed++; console.log((r.ok ? 'PASS ' : 'FAIL ') + r.name + (r.msg ? '  -> ' + r.msg : '')); });
+    console.log('\n' + (res.length - failed) + '/' + res.length + ' passed');
+    process.exit(failed ? 1 : 0);
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

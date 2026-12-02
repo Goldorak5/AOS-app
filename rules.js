@@ -1,0 +1,631 @@
+/*
+  OSSIARCH BONEREAPERS BATTLE ASSISTANT : RULES DATABASE
+  ------------------------------------------------------
+  This file holds ONLY game data (units, abilities, spells, reminders).
+  The app logic lives in engine.js and app.js, so you can edit this file
+  when a battletome or balance update changes a rule.
+
+  How to edit safely:
+  - Keep the commas and quotes. Open the app afterwards: if it shows
+    "Rules file error", check the last thing you changed.
+  - Change "version" and "lastUpdated" every time you edit.
+  - "verified": false means the value comes from the spec / old app and
+    still has to be checked against your Age of Sigmar app screenshots.
+  - null means "unknown, to verify". The app will ask you for the value
+    when it needs it instead of guessing.
+
+  Ability fields:
+    source       unit id that owns the ability, or "army" (battle trait),
+                 "universal" (core rules) or "lore" (spell lore)
+    kind         "active" | "reaction" | "passive" | "spell"
+    phases       list of phase ids where it can be used, or ["any"]
+                 roundStart, turnStart, hero, movement, shooting, charge, combat, endTurn
+    whose        "mine" | "opp" | "any"   (whose turn it must be)
+    restriction  "battle" | "round" | "turn" | "turnArmy" | "phase" |
+                 "phaseArmy" | "unit" | "repeatable" | "passive"
+                 (without "Army" = tracked separately for each of your units)
+    cost         { "rdp": 1 } | { "cp": 1 } | { "rdp": "targetHealth" } | null
+    relentless   true if it is a Relentless Discipline ability
+    target       null | "friendly" | "enemy" | "friendlyOrEnemy" | "destroyedFriendly" | "friendlyWizard" | "hero"
+    targetUnits  optional list of unit ids allowed as targets
+    roll         text of the roll needed (the app asks "succeeded / failed"), or null
+    special      name of a special behaviour coded in engine.js
+    effects      what happens on success: { on: "actor"|"target"|"enemy", name, until, ... }
+                 until = "endOfPhase" | "endOfTurn" | "endOfRound" | "startOfMyNextTurn"
+*/
+window.OBR_RULES = {
+  "version": "0.5.0",
+  "lastUpdated": "2026-12-01",
+  "source": "Spec from the user's Age of Sigmar app screenshots and previous battle assistant. Nothing here is verified yet.",
+
+  "phases": [
+    { "id": "roundStart", "name": "Start of Battle Round", "short": "Round start", "color": "black" },
+    { "id": "turnStart",  "name": "Start of Turn",         "short": "Turn start",  "color": "black" },
+    { "id": "hero",       "name": "Hero Phase",            "short": "Hero",        "color": "gold" },
+    { "id": "movement",   "name": "Movement Phase",        "short": "Movement",    "color": "grey" },
+    { "id": "shooting",   "name": "Shooting Phase",        "short": "Shooting",    "color": "blue" },
+    { "id": "charge",     "name": "Charge Phase",          "short": "Charge",      "color": "orange" },
+    { "id": "combat",     "name": "Combat Phase",          "short": "Combat",      "color": "red" },
+    { "id": "endTurn",    "name": "End of Turn",           "short": "End of turn", "color": "purple" }
+  ],
+
+  "defaults": {
+    "maxRounds": 5,
+    "cpPerRound": 4,
+    "cpNote": "CP given at the start of each battle round. Default 4: verify with your battlepack."
+  },
+
+  "formations": [
+    { "id": "", "name": "No formation selected" },
+    { "id": "grim-sentinels", "name": "Grim Sentinels" },
+    { "id": "other", "name": "Other formation (not in database yet)" }
+  ],
+
+  "units": {
+    "katakros":        { "name": "Katakros", "hero": true, "unique": true, "wizard": null, "health": 20, "defaultModels": 1, "rd": 10, "rdDamaged": 4, "damagedAt": 10, "ward": "6+", "control": 10, "keywords": ["Hero", "Unique", "Death", "Ossiarch Bonereapers"], "verified": true },
+    "nagash":          { "name": "Nagash", "hero": true, "unique": true, "wizard": 9, "isWizard": true, "health": 18, "move": "10\"", "save": "3+", "control": 10, "defaultModels": 1, "rd": 3, "damagedAt": 10, "powerLevelDamaged": -3, "ward": "5+", "castBonus": { "value": 2, "name": "Staff of Power", "lostOnMiscast": true }, "keywords": ["Hero", "Unique", "Wizard", "Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Power level = the number in Wizard (9). Battle Damaged: -3, so 6 spells per phase (check the Battle Damaged box on his warscroll)." },
+    "mortek-guard":    { "name": "Mortek Guard", "health": 1, "defaultModels": 10, "control": null, "keywords": ["Infantry", "Death", "Ossiarch Bonereapers"], "verified": false, "todo": "Unit size and Control. Health 1 comes from the spec example." },
+    "immortis-guard":  { "name": "Immortis Guard", "health": 4, "defaultModels": 3, "ward": "6+", "keywords": ["Infantry", "Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Unit size." },
+    "kavalos-deathriders": { "name": "Kavalos Deathriders", "health": 3, "defaultModels": 5, "keywords": ["Cavalry", "Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Unit size." },
+    "necropolis-stalkers": { "name": "Necropolis Stalkers", "health": 4, "defaultModels": 3, "keywords": ["Infantry", "Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Unit size." },
+    "morghast-archai": { "name": "Morghast Archai", "health": 6, "defaultModels": 2, "ward": "3+ vs spells, prayers, manifestations", "keywords": ["Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Unit size." },
+    "gothizzar-harvester": { "name": "Gothizzar Harvester", "health": 10, "defaultModels": 1, "tracksFull": true, "keywords": ["Monster", "Death", "Ossiarch Bonereapers"], "verified": true },
+    "mortisan-boneshaper": { "name": "Mortisan Boneshaper", "hero": true, "health": 6, "defaultModels": 1, "rd": 2, "keywords": ["Hero", "Death", "Ossiarch Bonereapers"], "verified": true },
+    "mortisan-ossifector": { "name": "Mortisan Ossifector", "hero": true, "wizard": 1, "isWizard": true, "health": 6, "defaultModels": 1, "rd": 2, "keywords": ["Hero", "Wizard", "Death", "Ossiarch Bonereapers"], "verified": true },
+    "mortisan-soulreaper": { "name": "Mortisan Soulreaper", "hero": true, "health": 6, "defaultModels": 1, "rd": 2, "keywords": ["Hero", "Death", "Ossiarch Bonereapers"], "verified": true },
+    "mortis-reapers":  { "name": "Scourge of Aqshy: Mortis Reapers", "health": 2, "defaultModels": 3, "keywords": ["Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Unit size, keywords." }
+  },
+
+  "profiles": {
+    /* Your 2890-point collection split into two armies of about the same points, to play against each other.
+       Points per unit (from your army builder): reinforced units are split in two (half the points each). */
+    "katakros": { "name": "Katakros army (1420 pts)", "general": "katakros",
+      "units": [
+        { "unitId": "katakros", "points": 450 },
+        { "unitId": "mortisan-soulreaper", "points": 110 },
+        { "unitId": "mortisan-boneshaper", "points": 140 },
+        { "unitId": "mortek-guard", "reinforced": true, "points": 200 },
+        { "unitId": "immortis-guard", "points": 150 },
+        { "unitId": "kavalos-deathriders", "points": 160 },
+        { "unitId": "necropolis-stalkers", "points": 120 },
+        { "unitId": "mortis-reapers", "points": 90 }
+      ] },
+    "nagash": { "name": "Nagash army (1470 pts)", "general": "nagash",
+      "units": [
+        { "unitId": "nagash", "points": 790 },
+        { "unitId": "mortisan-ossifector", "points": 110 },
+        { "unitId": "gothizzar-harvester", "points": 180 },
+        { "unitId": "morghast-archai", "points": 240 },
+        { "unitId": "immortis-guard", "points": 150 }
+      ] }
+  },
+
+
+  "abilities": [
+    /* ---------- BATTLE TRAITS ---------- */
+    { "id": "immortal-elite", "name": "Immortal Elite", "source": "army", "kind": "active",
+      "phases": ["roundStart"], "whose": "any", "restriction": "round", "cost": null, "target": "hero",
+      "special": "immortalElite",
+      "summary": "Pick ONE friendly OBR Hero: gain RDP equal to its Relentless Discipline.",
+      "timing": "Start of battle round. Mandatory if you have a friendly OBR Hero on the battlefield.",
+      "declare": "Select one friendly Ossiarch Bonereapers Hero.",
+      "effect": "Gain RDP equal to that Hero's Relentless Discipline characteristic. Unused RDP are lost at the end of the battle round. Do NOT add the values of all your Heroes: only the selected Hero counts.",
+      "range": "-", "keywords": [], "targets": "One friendly OBR Hero",
+      "advice": "Katakros gives 4 once he has 10+ damage allocated. Nagash gives 3.",
+      "synergies": "More RDP = more Remorseless March, Pitiless Assault and Supreme Lord of the Bonereaper Legions.",
+      "verified": false },
+
+    { "id": "remorseless-march", "name": "Remorseless March", "source": "army", "kind": "active",
+      "phases": ["movement"], "whose": "mine", "restriction": "repeatable", "cost": { "rdp": 1 }, "relentless": true,
+      "effects": [ { "on": "actor", "name": "+3\" Move (this phase)", "until": "endOfPhase", "kind": "buff" },
+                   { "on": "actor", "name": "Cannot Run (this turn)", "until": "endOfTurn", "kind": "debuff" } ],
+      "summary": "1 RDP: a unit gets +3\" Move this phase but cannot Run this turn.",
+      "timing": "Your Movement Phase.",
+      "declare": "Select a friendly OBR unit that has not used a Relentless Discipline ability this phase.",
+      "effect": "Add 3\" to its Move characteristic for the rest of the phase. That unit cannot Run for the rest of the turn. Can be used on several units if you have enough RDP.",
+      "range": "-", "keywords": [], "targets": "The unit using it",
+      "advice": "Great to reach objectives early. Remember it blocks Running.",
+      "synergies": "A unit that used it counts as having used Relentless Discipline: +3 control with Katakros (Mortarch of the Necropolis).",
+      "verified": false },
+
+    { "id": "impassive-retreat", "name": "Impassive Retreat", "source": "army", "kind": "active",
+      "phases": ["movement"], "whose": "mine", "restriction": "repeatable", "cost": { "rdp": 1 }, "relentless": true,
+      "effects": [ { "on": "actor", "name": "Can Charge after Retreat (this turn)", "until": "endOfTurn", "kind": "buff" } ],
+      "summary": "1 RDP: a unit can Charge this turn even if it Retreated.",
+      "timing": "Your Movement Phase.",
+      "declare": "Select a friendly OBR unit that has not used a Relentless Discipline ability this phase.",
+      "effect": "That unit can Charge this turn even if it used a Retreat ability. Other consequences of retreating still apply.",
+      "range": "-", "keywords": [], "targets": "The unit using it",
+      "advice": "Get out of a bad combat and charge a better target the same turn.",
+      "synergies": "Pairs with Deathrider Wedge hit-and-run.",
+      "verified": false },
+
+    { "id": "ruthless-extermination", "name": "Ruthless Extermination", "source": "army", "kind": "reaction",
+      "phases": ["shooting"], "whose": "any", "restriction": "turnArmy", "cost": { "rdp": 1 }, "relentless": true,
+      "effects": [ { "on": "actor", "name": "Enemy Ward -1 vs this Shoot", "until": "endOfPhase", "kind": "buff" } ],
+      "summary": "Reaction, 1 RDP, once per turn (army): -1 to enemy Ward rolls vs that Shoot.",
+      "timing": "Reaction: you declared a Shoot ability.",
+      "declare": "The shooting unit must not have used a Relentless Discipline ability this phase.",
+      "effect": "Subtract 1 from enemy Ward rolls against damage inflicted by that Shoot ability.",
+      "range": "-", "keywords": ["Reaction"], "targets": "The shooting unit",
+      "advice": "Use it against units with a Ward save.", "synergies": "", "verified": false },
+
+    { "id": "pitiless-assault", "name": "Pitiless Assault", "source": "army", "kind": "reaction",
+      "phases": ["combat"], "whose": "any", "restriction": "repeatable", "cost": { "rdp": 1 }, "relentless": true,
+      "effects": [ { "on": "actor", "name": "+1 to wound (this Fight)", "until": "endOfPhase", "kind": "buff" } ],
+      "summary": "Reaction, 1 RDP: +1 to wound for that Fight.",
+      "timing": "Reaction: you declared a Fight ability.",
+      "declare": "The unit must not have used a Relentless Discipline ability this phase.",
+      "effect": "Add 1 to wound rolls for attacks made during that Fight ability.",
+      "range": "-", "keywords": ["Reaction"], "targets": "The fighting unit",
+      "advice": "Don't use it on a unit you plan to make fight twice with Katakros: that unit must not have used Relentless Discipline this phase.",
+      "synergies": "Conflicts with Supreme Lord of the Bonereaper Legions on the same unit in the same phase.",
+      "verified": false },
+
+    { "id": "inviolate-legions", "name": "Inviolate Legions", "source": "army", "kind": "reaction",
+      "phases": ["shooting", "combat"], "whose": "opp", "restriction": "repeatable", "cost": { "rdp": 1 }, "relentless": true,
+      "effects": [ { "on": "actor", "name": "Ward 5+ vs this attack", "until": "endOfPhase", "kind": "buff" } ],
+      "summary": "Reaction, 1 RDP: the targeted unit gets Ward 5+ vs that attack.",
+      "timing": "Reaction: your opponent declared an Attack ability targeting an eligible friendly OBR unit.",
+      "declare": "Full declaration requirements: TO VERIFY (screenshot needed).",
+      "effect": "The target receives Ward 5+ against damage inflicted by that Attack ability. Can be used more than once per phase.",
+      "range": "-", "keywords": ["Reaction"], "targets": "The friendly unit being attacked (pick it as the user)",
+      "advice": "Save RDP in your opponent's turn for this when your key unit is targeted.", "synergies": "",
+      "verified": false, "todo": "Full declaration requirements." },
+
+    { "id": "grim-sentinels", "name": "Grim Sentinels", "source": "army", "kind": "passive",
+      "phases": ["combat"], "whose": "any", "restriction": "passive", "requires": { "formation": "grim-sentinels" },
+      "summary": "Formation: melee weapons gain Anti-charge (+1 Rend) in neutral territory.",
+      "timing": "Battle formation (passive).",
+      "declare": "Only if you chose the Grim Sentinels formation.",
+      "effect": "Friendly units' melee weapons gain Anti-charge (+1 Rend) while wholly within neutral territory, or wholly within 6\" of both friendly and enemy territory.",
+      "range": "-", "keywords": [], "targets": "-", "advice": "Hold the middle of the board and let them charge you.", "synergies": "", "verified": false },
+
+    /* ---------- KATAKROS ---------- */
+    { "id": "aviarch-spymaster", "name": "Aviarch Spymaster", "source": "katakros", "kind": "active",
+      "phases": ["hero"], "whose": "any", "restriction": "turn", "cost": null, "target": "enemy", "roll": "D6: 3+",
+      "effects": [ { "on": "enemy", "name": "Cannot use commands (this turn)", "until": "endOfTurn", "kind": "debuff" } ],
+      "summary": "Enemy unit within 18\": on 3+ it cannot use commands this turn.",
+      "timing": "Any Hero Phase.",
+      "declare": "Select a visible enemy unit within 18\". Roll a D6.",
+      "effect": "On a 3+, that enemy unit cannot use commands for the rest of the turn.",
+      "range": "18\"", "keywords": [], "targets": "Visible enemy unit within 18\"",
+      "advice": "Use it on a dangerous enemy unit before it gets All-out Attack / All-out Defence or a key command.",
+      "synergies": "", "verified": false, "todo": "Usage restriction not given in spec (set to once per turn)." },
+
+    { "id": "katakros-battle-damaged", "name": "Battle Damaged (Katakros)", "source": "katakros", "kind": "passive",
+      "phases": ["any"], "whose": "any", "restriction": "passive",
+      "summary": "10+ damage allocated: Relentless Discipline becomes 4.",
+      "timing": "Passive.", "declare": "-",
+      "effect": "While Katakros has 10 or more damage points allocated, his Relentless Discipline characteristic is 4.",
+      "range": "-", "keywords": [], "targets": "-", "advice": "", "synergies": "Immortal Elite", "verified": false },
+
+    { "id": "mortarch-of-the-necropolis", "name": "Mortarch of the Necropolis", "source": "katakros", "kind": "passive",
+      "phases": ["any"], "whose": "any", "restriction": "passive",
+      "summary": "+3 control to visible friendly OBR units that used Relentless Discipline this turn.",
+      "timing": "Passive.", "declare": "-",
+      "effect": "Add 3 to the control scores of visible friendly OBR units that have used a Relentless Discipline ability during the current turn. No distance given in the screenshot.",
+      "range": "Visible", "keywords": [], "targets": "-",
+      "advice": "Spend 1 RDP (e.g. Remorseless March) on units sitting on objectives to win control.",
+      "synergies": "Any Relentless Discipline ability.", "verified": false },
+
+    { "id": "supreme-lord-legions", "name": "Supreme Lord of the Bonereaper Legions", "source": "katakros", "kind": "active",
+      "phases": ["combat"], "whose": "any", "restriction": "repeatable", "cost": { "rdp": "targetHealth" }, "target": "friendly",
+      "special": "fightTwice",
+      "summary": "RDP = target's Health per model: that unit can Fight twice (Strike-last after the first).",
+      "timing": "Any Combat Phase.",
+      "declare": "Katakros must not be in combat. Target: visible friendly OBR unit wholly within 12\" of Katakros, in combat, that has not used a Relentless Discipline ability this phase.",
+      "effect": "The unit can use two Fight abilities this phase. After its first Fight it has Strike-last for the rest of the turn. It cannot use Relentless Discipline abilities for the rest of the phase. Cost = Health of ONE model (20 Mortek Guard with Health 1 = 1 RDP).",
+      "range": "Wholly within 12\"", "keywords": [], "targets": "Friendly OBR unit in combat",
+      "advice": "Reinforced units with low Health per model are the most efficient targets.",
+      "synergies": "Necrotic Blast first to gain RDP. Don't use Pitiless Assault on that unit before (it would have used Relentless Discipline).",
+      "verified": false, "todo": "Usage restriction (set to repeatable as long as you have RDP)." },
+
+    { "id": "you-dare", "name": "You Dare?!", "source": "katakros", "kind": "active",
+      "phases": ["turnStart"], "whose": "any", "restriction": "battle", "cost": null, "special": "youDare",
+      "effects": [ { "on": "actor", "name": "Inda-Khaat +5 attacks", "until": "endOfRound", "kind": "buff" },
+                   { "on": "actor", "name": "Shield Immortis +3 attacks", "until": "endOfRound", "kind": "buff" },
+                   { "on": "actor", "name": "No Supreme Lord of the Bonereaper Legions", "until": "endOfRound", "kind": "debuff" } ],
+      "summary": "Once per battle, when half your starting units are destroyed: big attack boost this round.",
+      "timing": "Start of any turn. Once per battle.",
+      "declare": "At least half of the units of your starting army have been destroyed.",
+      "effect": "For the rest of the battle round: +5 attacks to Inda-Khaat, +3 attacks to The Shield Immortis, Katakros cannot use Supreme Lord of the Bonereaper Legions.",
+      "range": "-", "keywords": [], "targets": "-",
+      "advice": "It turns off fight-twice for the round: use it when Katakros himself must kill something.",
+      "synergies": "", "verified": false },
+
+    /* ---------- NAGASH ---------- */
+    { "id": "nagash-battle-damaged", "name": "Battle Damaged (Nagash)", "source": "nagash", "kind": "passive",
+      "phases": ["any"], "whose": "any", "restriction": "passive",
+      "summary": "10+ damage allocated: power level -3. Ward 5+, Relentless Discipline 3.",
+      "timing": "Passive.", "declare": "-",
+      "effect": "While Nagash has 10 or more damage points allocated, subtract 3 from his power level. Nagash has Ward 5+ and Relentless Discipline 3.",
+      "range": "-", "keywords": [], "targets": "-", "advice": "", "synergies": "", "verified": false, "todo": "Normal power level." },
+
+    { "id": "hand-of-dust", "name": "Hand of Dust", "source": "nagash", "kind": "active",
+      "phases": ["endTurn"], "whose": "any", "restriction": "turnArmy", "cost": null, "target": "enemy", "roll": "Opponent picks the empty hand",
+      "special": "handOfDust",
+      "summary": "Rampage: hide a die; if the opponent picks the empty hand, the enemy Hero/Monster is destroyed.",
+      "timing": "End of any turn. Once per turn (army).",
+      "declare": "Select a visible enemy Hero or Monster in combat with Nagash.",
+      "effect": "Hide a die in one of two hands. The opponent picks one. Die picked: nothing happens. Empty hand picked: the target is destroyed.",
+      "range": "In combat", "keywords": ["Rampage"], "targets": "Enemy Hero or Monster in combat with Nagash",
+      "advice": "Ignores the target's remaining Health: perfect against huge monsters.", "synergies": "", "verified": false },
+
+    { "id": "supreme-lord-undead", "name": "Supreme Lord of the Undead", "source": "nagash", "kind": "active",
+      "phases": ["hero"], "whose": "mine", "restriction": "battle", "cost": null, "target": "destroyedFriendly",
+      "targetFilter": { "notHero": true, "notUnique": true }, "special": "replaceFull",
+      "summary": "Once per battle: bring back an identical copy of a destroyed non-Hero, non-Unique unit.",
+      "timing": "Your Hero Phase. Once per battle.",
+      "declare": "Select a destroyed friendly non-Hero, non-Unique Death unit.",
+      "effect": "Create an identical replacement unit wholly within 12\" of Nagash and more than 9\" from all enemy units. It comes back with ALL its models, not half.",
+      "range": "Wholly within 12\" of Nagash, more than 9\" from enemies", "keywords": [], "targets": "Destroyed friendly unit",
+      "advice": "Save it for an expensive, reinforced elite unit.", "synergies": "", "verified": false },
+
+    { "id": "staff-of-power", "name": "The Staff of Power", "source": "nagash", "kind": "passive",
+      "phases": ["hero"], "whose": "any", "restriction": "passive",
+      "summary": "+2 to casting rolls until Nagash miscasts this turn.",
+      "timing": "Passive.", "declare": "-",
+      "effect": "Add 2 to Nagash's casting rolls while he has not miscast this turn. After a miscast he loses the bonus for the rest of the turn but can still cast.",
+      "range": "-", "keywords": [], "targets": "-", "advice": "Mark a miscast in the Magic tab: the modifier updates.", "synergies": "Discharge Armour: up to +3 total.", "verified": false },
+
+    { "id": "invocation-of-nagash", "name": "Invocation of Nagash", "source": "nagash", "kind": "spell", "castValue": 7,
+      "phases": ["hero"], "whose": "mine", "restriction": "repeatable", "cost": null, "target": "friendlyOrEnemy",
+      "special": "invocation",
+      "summary": "CV 7: enemy D3 mortal damage, OR friendly Death unit: return models (Health up to 3) or Ward 5+.",
+      "timing": "Your Hero Phase. Can be cast several times per phase, each target only once per turn.",
+      "declare": "Target wholly within 18\" and visible.",
+      "effect": "Enemy unit: D3 mortal damage. Friendly Death unit, choose: return slain models with a combined Health of up to 3, OR Ward 5+ until the start of your next turn. Returning Health 3 is NOT healing 3 damage.",
+      "range": "Wholly within 18\"", "keywords": ["Spell"], "targets": "Any unit, each once per turn",
+      "advice": "Ward 5+ on a key unit before the enemy turn, or return 3 Mortek Guard.", "synergies": "Cast after Discharge Armour.", "verified": false },
+
+    /* ---------- GOTHIZZAR HARVESTER ---------- */
+    { "id": "bone-harvest", "name": "Bone Harvest", "source": "gothizzar-harvester", "kind": "active",
+      "phases": ["endTurn"], "whose": "any", "restriction": "turnArmy", "cost": null, "roll": "Any result of 4+", "special": "boneHarvest",
+      "summary": "Roll a D6 per enemy unit destroyed this BATTLE (+1 if it fought this turn): any 4+ = Full.",
+      "timing": "End of any turn. Once per turn (army).", "declare": "-",
+      "effect": "Roll one D6 for every enemy unit destroyed during the whole battle. Add 1 to each roll if the Harvester used a Fight ability this turn. Any 4+: the Harvester becomes Full.",
+      "range": "-", "keywords": [], "targets": "-", "advice": "Mark enemy units destroyed on the dashboard so the dice count is right.", "synergies": "Repair Construct", "verified": false },
+
+    { "id": "repair-construct", "name": "Repair Construct", "source": "gothizzar-harvester", "kind": "active",
+      "phases": ["hero"], "whose": "mine", "restriction": "turnArmy", "cost": null, "target": "friendly", "special": "repairConstruct",
+      "summary": "Harvester must be Full: return 1 slain model (3 if Health 1), then it becomes Empty.",
+      "timing": "Your Hero Phase. Once per turn (army).",
+      "declare": "The Harvester must be Full. Select a visible friendly OBR unit wholly within 12\".",
+      "effect": "Return one slain model to it. If its Health characteristic is 1, return three slain models instead. The Harvester becomes Empty.",
+      "range": "Wholly within 12\"", "keywords": [], "targets": "Friendly OBR unit",
+      "advice": "One Morghast Archai model is worth more than three Mortek Guard.", "synergies": "Bone Harvest", "verified": false },
+
+    /* ---------- IMMORTIS GUARD ---------- */
+    { "id": "immortal-bulwark", "name": "Immortal Bulwark", "source": "immortis-guard", "kind": "active",
+      "phases": ["combat"], "whose": "any", "restriction": "turnArmy", "cost": null, "target": "enemy",
+      "effects": [ { "on": "enemy", "name": "Combat weapon abilities have no effect (except Companion)", "until": "endOfTurn", "kind": "debuff" } ],
+      "summary": "Enemy that charged this turn: its combat weapon abilities do nothing this turn (except Companion).",
+      "timing": "Any Combat Phase. Once per turn (army).",
+      "declare": "Select an enemy unit in combat with the Immortis Guard that charged this turn.",
+      "effect": "The enemy's combat weapon abilities have no effect for the rest of the turn, except Companion. Immortis Guard also have Ward 6+.",
+      "range": "In combat", "keywords": [], "targets": "Enemy unit that charged",
+      "advice": "Shuts off crit effects and Anti-X bonuses on the unit that just charged you.", "synergies": "", "verified": false },
+
+    /* ---------- KAVALOS DEATHRIDERS ---------- */
+    { "id": "deathrider-wedge", "name": "Deathrider Wedge", "source": "kavalos-deathriders", "kind": "active",
+      "phases": ["combat"], "whose": "any", "restriction": "turn", "cost": null, "target": "enemy", "special": "deathriderWedge",
+      "summary": "FIGHT ability after charging: D3 mortal (+D3 with a Liege-Kavalos), then move 10\".",
+      "timing": "Any Combat Phase.",
+      "declare": "The Deathriders charged this turn. Select an enemy unit in combat with them. Optionally pick a friendly Liege-Kavalos within their combat range.",
+      "effect": "D3 mortal damage to the enemy (+D3 if a Liege-Kavalos was picked). Then the Deathriders (and the Liege) can move 10\", through enemy combat ranges, but not end in combat. This IS their Fight: no normal Fight after it.",
+      "range": "In combat", "keywords": ["Core", "Attack", "Fight"], "targets": "Enemy unit in combat",
+      "advice": "Hit-and-run: damage, then jump onto an objective or out of danger.", "synergies": "Impassive Retreat", "verified": false, "todo": "Usage restriction (set to once per turn per unit)." },
+
+    /* ---------- MORGHAST ARCHAI ---------- */
+    { "id": "discharge-armour", "name": "Discharge Armour", "source": "morghast-archai", "kind": "active",
+      "phases": ["hero"], "whose": "any", "restriction": "turnArmy", "cost": null, "target": "friendlyWizard", "roll": "D6: 3+",
+      "effects": [ { "on": "target", "name": "+1 to casting rolls (Discharge Armour)", "until": "endOfTurn", "kind": "buff", "castBonus": 1 } ],
+      "summary": "Wizard within 12\": on 3+, +1 to its casting rolls this turn.",
+      "timing": "Any Hero Phase. Once per turn (army).",
+      "declare": "Select a visible friendly OBR Wizard wholly within 12\". Roll a D6.",
+      "effect": "On a 3+, add 1 to that Wizard's casting rolls for the rest of the turn.",
+      "range": "Wholly within 12\"", "keywords": [], "targets": "Friendly Wizard",
+      "advice": "Use it BEFORE Nagash casts: Staff of Power + this = +3.", "synergies": "The Staff of Power", "verified": false },
+
+    { "id": "ebon-wrought-armour", "name": "Ebon-wrought Armour", "source": "morghast-archai", "kind": "passive",
+      "phases": ["any"], "whose": "any", "restriction": "passive",
+      "summary": "Ward 3+ vs spells, prayers and manifestations only.",
+      "timing": "Passive.", "declare": "-",
+      "effect": "Ward 3+ against damage from Spell abilities, Prayer abilities and abilities used by Manifestations. Not a Ward against everything.",
+      "range": "-", "keywords": [], "targets": "-", "advice": "", "synergies": "", "verified": false },
+
+    /* ---------- MORTEK GUARD ---------- */
+    { "id": "shields-of-the-legion", "name": "Shields of the Legion", "source": "mortek-guard", "kind": "reaction",
+      "phases": ["shooting", "combat"], "whose": "opp", "restriction": "phaseArmy", "cost": null,
+      "summary": "Reaction: -1 Rend vs friendly units in the Mortek Guard's combat range.",
+      "timing": "Reaction: opponent declares an Attack ability targeting a visible friendly OBR unit within the Mortek Guard's combat range. Once per phase (army).",
+      "declare": "-",
+      "effect": "Subtract 1 from the Rend of weapons used in that Attack ability against friendly OBR units within the Mortek Guard's combat range.",
+      "range": "Combat range", "keywords": ["Reaction"], "targets": "-",
+      "advice": "Protects nearby units too, not only the Mortek Guard.", "synergies": "", "verified": false },
+
+    /* ---------- MORTISAN BONESHAPER ---------- */
+    { "id": "legion-quartermaster", "name": "Legion Quartermaster", "source": "mortisan-boneshaper", "kind": "passive",
+      "phases": ["hero"], "whose": "any", "restriction": "passive",
+      "summary": "Non-Hero OBR units wholly within 12\" roll 3 extra dice for Rally.",
+      "timing": "Passive.", "declare": "-",
+      "effect": "Whenever a friendly non-Hero OBR unit wholly within 12\" uses Rally, roll three additional D6 for Rally.",
+      "range": "Wholly within 12\"", "keywords": [], "targets": "-", "advice": "", "synergies": "Rally", "verified": false },
+
+    { "id": "boneshaper-rebuild", "name": "Boneshaper", "source": "mortisan-boneshaper", "kind": "active",
+      "phases": ["hero"], "whose": "mine", "restriction": "turn", "cost": { "cp": 1 }, "target": "destroyedFriendly",
+      "targetUnits": ["mortek-guard", "mortek-triaxes"], "special": "replaceHalf",
+      "summary": "1 CP: rebuild a destroyed Mortek Guard / Triaxes unit at half size.",
+      "timing": "Your Hero Phase.",
+      "declare": "The Boneshaper is not in combat. Select a destroyed friendly Mortek Guard or Mortek Triaxes unit.",
+      "effect": "Create a replacement unit with half the original models (round up), wholly within 12\" of the Boneshaper and not in combat.",
+      "range": "Wholly within 12\"", "keywords": [], "targets": "Destroyed Mortek Guard / Triaxes",
+      "advice": "Best with reinforced Mortek Guard.", "synergies": "", "verified": false, "todo": "Usage restriction (set to once per turn)." },
+
+    /* ---------- MORTISAN OSSIFECTOR ---------- */
+    { "id": "refined-creations", "name": "Refined Creations", "source": "mortisan-ossifector", "kind": "active",
+      "phases": ["hero"], "whose": "mine", "restriction": "turnArmy", "cost": null, "target": "friendly", "roll": "D6: 3+",
+      "targetUnits": ["mortek-crawler", "gothizzar-harvester", "morghast-archai", "morghast-harbingers"],
+      "effects": [ { "on": "target", "name": "+1 Rend (Refined Creations)", "until": "startOfMyNextTurn", "kind": "buff" } ],
+      "summary": "Crawler / Harvester / Morghast within 12\": on 3+, +1 Rend until your next turn.",
+      "timing": "Your Hero Phase. Once per turn (army).",
+      "declare": "Select a visible eligible friendly unit wholly within 12\": Mortek Crawler, Gothizzar Harvester, Morghast Archai or Morghast Harbingers. Roll a D6.",
+      "effect": "On a 3+, add 1 to the Rend of the target's weapons until the start of your next turn. The Ossifector has Wizard (1).",
+      "range": "Wholly within 12\"", "keywords": [], "targets": "Eligible constructs", "advice": "", "synergies": "", "verified": false },
+
+    /* ---------- MORTISAN SOULREAPER ---------- */
+    { "id": "necrotic-blast", "name": "Necrotic Blast", "source": "mortisan-soulreaper", "kind": "active",
+      "phases": ["combat"], "whose": "any", "restriction": "turnArmy", "cost": null, "special": "necroticBlast",
+      "summary": "D3 per enemy in combat (2+ = that much mortal damage); gain RDP = damage actually allocated.",
+      "timing": "Any Combat Phase. Once per turn (army).",
+      "declare": "Select every enemy unit in combat with the Soulreaper.",
+      "effect": "Roll a D3 for each target. On 2+, inflict mortal damage equal to the roll. Then gain RDP equal to the damage points actually allocated (after Ward rolls).",
+      "range": "In combat", "keywords": [], "targets": "All enemy units in combat with it",
+      "advice": "Use it EARLY in the Combat Phase so the RDP can fuel other abilities.", "synergies": "Supreme Lord of the Bonereaper Legions, Pitiless Assault", "verified": false },
+
+    { "id": "soulreaper-aura", "name": "Soulreaper", "source": "mortisan-soulreaper", "kind": "passive",
+      "phases": ["combat"], "whose": "any", "restriction": "passive",
+      "summary": "Enemies in combat with it: -1 to wound with ALL their combat attacks.",
+      "timing": "Passive.", "declare": "-",
+      "effect": "Subtract 1 from wound rolls for combat attacks made by enemy units while they are in combat with the Soulreaper (whatever they target).",
+      "range": "In combat", "keywords": [], "targets": "-", "advice": "", "synergies": "", "verified": false },
+
+    /* ---------- NECROPOLIS STALKERS ---------- */
+    { "id": "fourfold-slayers", "name": "Fourfold Slayers", "source": "necropolis-stalkers", "kind": "active",
+      "phases": ["combat"], "whose": "any", "restriction": "turnArmy", "cost": null, "target": "enemy", "special": "fourfold",
+      "summary": "D6 per enemy model: mortal on 6 (on 5+ if 3+ Stalkers).",
+      "timing": "Any Combat Phase. Once per turn (army).",
+      "declare": "Select an enemy unit in combat with the Stalkers.",
+      "effect": "Roll one D6 per model in the enemy unit. Fewer than 3 Stalkers: 1 mortal damage per 6. At least 3 Stalkers: 1 mortal damage per 5+.",
+      "range": "In combat", "keywords": [], "targets": "Enemy unit in combat",
+      "advice": "Excellent against big infantry hordes.", "synergies": "", "verified": false },
+
+    /* ---------- MORTIS REAPERS ---------- */
+    { "id": "terminate-their-command", "name": "Terminate Their Command", "source": "mortis-reapers", "kind": "active",
+      "phases": ["charge"], "whose": "any", "restriction": "turnArmy", "cost": null, "target": "enemy", "roll": "Automatic if the Hero is isolated (3\"), else D6: 3+",
+      "summary": "In combat: jump next to an enemy Hero within 12\".",
+      "timing": "Any Charge Phase. Once per turn (army).",
+      "declare": "The Mortis Reapers are in combat. Select a visible enemy Hero within 12\".",
+      "effect": "If that Hero is more than 3\" from every other enemy unit, it works automatically; otherwise roll a D6, 3+. Remove the Mortis Reapers and set them up within 1\" of the target.",
+      "range": "12\"", "keywords": [], "targets": "Enemy Hero",
+      "advice": "Escape a bad combat and threaten a Hero.", "synergies": "", "verified": false },
+
+    { "id": "coldness-of-death", "name": "The Coldness of Death", "source": "mortis-reapers", "kind": "active",
+      "phases": ["endTurn"], "whose": "any", "restriction": "turnArmy", "cost": null, "requires": { "fury": true },
+      "summary": "If they killed an enemy Hero in combat this turn: opponent's fury goes to 0.",
+      "timing": "End of any turn. Once per turn (army).",
+      "declare": "An enemy Hero was destroyed by this unit's combat attacks this turn.",
+      "effect": "The opponent reduces their fury level to 0.",
+      "range": "-", "keywords": [], "targets": "-", "advice": "", "synergies": "", "verified": false },
+
+    /* ---------- SPELL LORE ---------- */
+    { "id": "drain-vitality", "name": "Drain Vitality", "source": "lore", "kind": "spell", "castValue": 7,
+      "phases": ["hero"], "whose": "mine", "restriction": "turnArmy", "cost": null, "target": "enemy",
+      "effects": [ { "on": "enemy", "name": "-1 to hit and -1 to save", "until": "startOfMyNextTurn", "kind": "debuff" } ],
+      "summary": "CV 7: enemy within 12\": -1 to hit and save until your next turn.",
+      "timing": "Your Hero Phase.", "declare": "Visible enemy unit within 12\" of the caster.",
+      "effect": "Subtract 1 from its hit rolls and save rolls until the start of your next turn.",
+      "range": "12\"", "keywords": ["Spell"], "targets": "Enemy unit", "advice": "", "synergies": "", "verified": false, "todo": "Usage restriction (set to once per turn for the army)." },
+
+    { "id": "empower-nadirite-weapons", "name": "Empower Nadirite Weapons", "source": "lore", "kind": "spell", "castValue": 5,
+      "phases": ["hero"], "whose": "mine", "restriction": "repeatable", "cost": null, "target": "friendly",
+      "effects": [ { "on": "target", "name": "Melee Crit (2 Hits) / crit on 5+", "until": "startOfMyNextTurn", "kind": "buff" } ],
+      "summary": "CV 5, Unlimited: friendly unit's melee weapons gain Crit (2 Hits).",
+      "timing": "Your Hero Phase. Unlimited.", "declare": "Visible friendly OBR unit wholly within 12\".",
+      "effect": "Its melee weapons gain Crit (2 Hits) until the start of your next turn. If all its non-Companion melee weapons already have Crit (2 Hits), crits happen on unmodified 5+ instead.",
+      "range": "Wholly within 12\"", "keywords": ["Spell", "Unlimited"], "targets": "Friendly unit", "advice": "", "synergies": "", "verified": false },
+
+    { "id": "immolating-flames", "name": "Immolating Flames", "source": "lore", "kind": "spell", "castValue": 6,
+      "phases": ["hero"], "whose": "mine", "restriction": "turnArmy", "cost": null, "target": "friendly",
+      "effects": [ { "on": "target", "name": "Immolating Flames (slain models hit back)", "until": "startOfMyNextTurn", "kind": "buff" } ],
+      "summary": "CV 6: when a model of the target is slain in combat, roll Health dice: 5+ = 1 mortal back.",
+      "timing": "Your Hero Phase.", "declare": "Visible friendly OBR unit wholly within 12\".",
+      "effect": "Until the start of your next turn, when a model from the target is slain by a combat attack, roll dice equal to the target's Health. Each 5+ inflicts 1 mortal damage on the attacking unit after the Fight is resolved.",
+      "range": "Wholly within 12\"", "keywords": ["Spell"], "targets": "Friendly unit",
+      "advice": "Best on high-Health models (Morghast, Immortis Guard).", "synergies": "", "verified": false, "todo": "Usage restriction (set to once per turn for the army)." },
+
+    /* ---------- UNIVERSAL (core rules, short summaries, all to verify) ---------- */
+    { "id": "rally", "name": "Rally", "source": "universal", "kind": "active",
+      "phases": ["hero"], "whose": "mine", "restriction": "phaseArmy", "cost": { "cp": 1 },
+      "summary": "Command: unit not in combat rolls 6 dice, 4+ = rally points to heal or return models.",
+      "timing": "Your Hero Phase. Command.", "declare": "A friendly unit not in combat.",
+      "effect": "Roll six D6. Each 4+ = 1 rally point. Spend them to heal (1 point = 1 damage) or to return slain models (points = Health of the model).",
+      "range": "-", "keywords": ["Command"], "targets": "Your unit", "advice": "", "synergies": "Legion Quartermaster (+3 dice).", "verified": false },
+    { "id": "redeploy", "name": "Redeploy", "source": "universal", "kind": "reaction",
+      "phases": ["movement"], "whose": "opp", "restriction": "phaseArmy", "cost": { "cp": 1 },
+      "summary": "Command: after an enemy moves within 9\", one of your units not in combat moves D6\".",
+      "timing": "Opponent's Movement Phase. Command.", "declare": "-", "effect": "Move up to D6\", cannot end in combat.",
+      "range": "-", "keywords": ["Command"], "targets": "Your unit", "advice": "", "synergies": "", "verified": false },
+    { "id": "counter-charge", "name": "Counter-charge", "source": "universal", "kind": "reaction",
+      "phases": ["charge"], "whose": "opp", "restriction": "phaseArmy", "cost": { "cp": 2 },
+      "summary": "Command: one of your units can Charge in the opponent's Charge Phase.",
+      "timing": "Opponent's Charge Phase. Command.", "declare": "-", "effect": "Your unit can use a Charge ability.",
+      "range": "-", "keywords": ["Command"], "targets": "Your unit", "advice": "", "synergies": "", "verified": false },
+    { "id": "all-out-attack", "name": "All-out Attack", "source": "universal", "kind": "reaction",
+      "phases": ["shooting", "combat"], "whose": "any", "restriction": "phaseArmy", "cost": { "cp": 1 },
+      "summary": "Command: +1 to hit for that Fight / Shoot.",
+      "timing": "Reaction: you declared a Fight or Shoot ability. Command.", "declare": "-", "effect": "Add 1 to hit rolls for that attack.",
+      "range": "-", "keywords": ["Command"], "targets": "Attacking unit", "advice": "", "synergies": "", "verified": false },
+    { "id": "all-out-defence", "name": "All-out Defence", "source": "universal", "kind": "reaction",
+      "phases": ["shooting", "combat"], "whose": "any", "restriction": "phaseArmy", "cost": { "cp": 1 },
+      "summary": "Command: +1 to save rolls against that attack.",
+      "timing": "Reaction: an enemy declared an Attack ability targeting your unit. Command.", "declare": "-", "effect": "Add 1 to save rolls for that attack.",
+      "range": "-", "keywords": ["Command"], "targets": "Your unit", "advice": "", "synergies": "", "verified": false },
+    { "id": "magical-intervention", "name": "Magical Intervention", "source": "universal", "kind": "reaction",
+      "phases": ["hero"], "whose": "opp", "restriction": "phaseArmy", "cost": { "cp": 1 },
+      "summary": "Command: a Wizard casts a spell in the opponent's Hero Phase (-1 to cast).",
+      "timing": "Opponent's Hero Phase. Command.", "declare": "A friendly Wizard.", "effect": "Cast a spell, with -1 to the casting roll.",
+      "range": "-", "keywords": ["Command"], "targets": "Your Wizard", "advice": "", "synergies": "", "verified": false },
+    { "id": "covering-fire", "name": "Covering Fire", "source": "universal", "kind": "reaction",
+      "phases": ["charge"], "whose": "opp", "restriction": "phaseArmy", "cost": { "cp": 1 },
+      "summary": "Command: shoot the closest enemy in the opponent's Charge Phase (-1 to hit).",
+      "timing": "Opponent's Charge Phase. Command.", "declare": "A unit not in combat.", "effect": "Shoot, targeting the closest enemy, -1 to hit.",
+      "range": "-", "keywords": ["Command"], "targets": "Your unit", "advice": "", "synergies": "Ruthless Extermination", "verified": false },
+    { "id": "at-the-double", "name": "At the Double", "source": "universal", "kind": "active",
+      "phases": ["movement"], "whose": "mine", "restriction": "phaseArmy", "cost": { "cp": 1 },
+      "summary": "Command: a unit that Runs moves 6\" instead of rolling.",
+      "timing": "Your Movement Phase. Command.", "declare": "-", "effect": "Don't roll for the Run: it is 6\".",
+      "range": "-", "keywords": ["Command"], "targets": "Your unit", "advice": "Can't be used by a unit that used Remorseless March (it cannot Run).", "synergies": "", "verified": false },
+    { "id": "forward-to-victory", "name": "Forward to Victory", "source": "universal", "kind": "active",
+      "phases": ["charge"], "whose": "mine", "restriction": "phaseArmy", "cost": { "cp": 1 },
+      "summary": "Command: re-roll a charge roll.",
+      "timing": "Your Charge Phase. Command.", "declare": "-", "effect": "Re-roll the charge roll.",
+      "range": "-", "keywords": ["Command"], "targets": "Your unit", "advice": "", "synergies": "", "verified": false },
+    { "id": "power-through", "name": "Power Through", "source": "universal", "kind": "active",
+      "phases": ["combat"], "whose": "any", "restriction": "phaseArmy", "cost": { "cp": 2 },
+      "summary": "Command at end of combat: D3 mortal to an enemy and move through it (to verify).",
+      "timing": "End of any Combat Phase. Command.", "declare": "To verify.", "effect": "To verify against the core rules.",
+      "range": "-", "keywords": ["Command"], "targets": "-", "advice": "", "synergies": "", "verified": false },
+
+    /* ---------- MANIFESTATIONS (shown only while on the battlefield) ---------- */
+    { "id": "no-escape", "name": "No Escape", "source": "manifestation", "manifestation": "bone-tithe-shrieker", "kind": "passive",
+      "phases": ["any"], "whose": "any", "restriction": "passive",
+      "summary": "Bone-tithe Shrieker: enemy units within 12\" subtract 1 from ward rolls.",
+      "timing": "Passive, while the Bone-tithe Shrieker is on the battlefield.", "declare": "-",
+      "effect": "Subtract 1 from ward rolls for enemy units while they are within 12\" of this manifestation.",
+      "range": "12\"", "keywords": [], "targets": "Enemy units within 12\"",
+      "advice": "Park it near enemy units that rely on a Ward save before you attack them.", "synergies": "Ruthless Extermination (also vs Ward)", "verified": true },
+    { "id": "aviarch-sentry", "name": "Aviarch Sentry", "source": "manifestation", "manifestation": "soulstealer-carrion", "kind": "passive",
+      "phases": ["any"], "whose": "any", "restriction": "passive",
+      "summary": "Soulstealer Carrion: enemy units within 6\" get -10 control score.",
+      "timing": "Passive, while the Soulstealer Carrion is on the battlefield.", "declare": "-",
+      "effect": "Subtract 10 from the control scores of enemy units while they are within 6\" of this manifestation.",
+      "range": "6\"", "keywords": [], "targets": "Enemy units within 6\"",
+      "advice": "Fly it (Move 10\") onto a contested objective to steal it before the end of the turn.", "synergies": "Mortarch of the Necropolis (+3 control)", "verified": true }
+  ],
+
+  "manifestations": [
+    { "id": "bone-tithe-shrieker", "name": "Bone-tithe Shrieker", "castValue": 6, "setup": "Wholly within 12\" of the caster, visible, more than 9\" from enemy units (to verify).",
+      "move": "8\"", "health": 7, "save": "5+", "banishment": "7+", "ward": "6+", "keywords": ["Manifestation", "Endless Spell", "Fly", "Ward (6+)"],
+      "weapons": "Soul-rending Shriek: ranged 12\" (Shoot in Combat) and melee, 4 attacks, Hit 3+, Wound 4+, Rend 1, Damage D3.",
+      "abilities": "No Escape (passive): enemy units within 12\" subtract 1 from their ward rolls.", "verified": true },
+    { "id": "nightmare-predator", "name": "Nightmare Predator", "castValue": 6, "setup": "Wholly within 12\" of the caster, visible, more than 9\" from enemy units (to verify).",
+      "move": "8\"", "health": 7, "save": "5+", "banishment": "7+", "ward": "6+", "keywords": ["Manifestation", "Endless Spell", "Fly", "Ward (6+)"],
+      "weapons": "Lacerating Claws: melee, 6 attacks, Hit 4+, Wound 2+, Rend 2, Damage 2.",
+      "abilities": "Death Incarnate (end of any turn): if destroyed or banished this turn and its summoner is still on the battlefield, roll a dice (+1 if it slew enemy models in combat this turn). On 4+ it comes back.", "verified": true },
+    { "id": "soulstealer-carrion", "name": "Soulstealer Carrion", "castValue": 6, "setup": "Wholly within 12\" of the caster, visible, more than 9\" from enemy units (to verify).",
+      "move": "10\"", "health": 7, "save": "5+", "banishment": "7+", "ward": "6+", "keywords": ["Manifestation", "Endless Spell", "Fly", "Ward (6+)"],
+      "weapons": "Spectral Claws and Beak: melee, 6 attacks, Hit 4+, Wound 2+, Rend 1, Damage D3.",
+      "abilities": "Aviarch Sentry (passive): enemy units within 6\" get -10 to their control scores.", "verified": true }
+  ],
+
+  /* Static order-of-operations checklists, shown in the Battle tab.
+     Key: profile -> phase -> "mine" / "opp". These are SUGGESTIONS, not rules. */
+  "reminders": {
+    "all": {
+      "roundStart": { "mine": ["Choose who takes the first turn (roll-off).", "Immortal Elite: pick ONE Hero to generate RDP.", "Add this round's CP."], "opp": ["Choose who takes the first turn (roll-off).", "Immortal Elite: pick ONE Hero to generate RDP.", "Add this round's CP."] },
+      "turnStart": { "mine": ["Check start-of-turn abilities.", "Effects 'until the start of your next turn' end now."], "opp": ["Check start-of-turn abilities."] },
+      "movement": { "mine": ["Spend RDP: Remorseless March (+3\") or Impassive Retreat.", "A unit can only use ONE Relentless Discipline ability per phase.", "Units on objectives that used RDP get +3 control with Katakros."], "opp": ["Redeploy (1 CP) if an enemy ends a move within 9\"."] },
+      "shooting": { "mine": ["Ruthless Extermination vs units with a Ward."], "opp": ["Keep RDP for Inviolate Legions (Ward 5+).", "Shields of the Legion: -1 Rend near the Mortek Guard."] },
+      "charge": { "mine": ["Terminate Their Command (Mortis Reapers in combat)."], "opp": ["Covering Fire / Counter-charge if useful."] },
+      "endTurn": { "mine": ["Bone Harvest (Harvester).", "Hand of Dust (Nagash in combat with a Hero/Monster)."], "opp": ["Bone Harvest (Harvester).", "Hand of Dust (Nagash in combat with a Hero/Monster)."] }
+    },
+    "katakros": {
+      "hero": { "mine": ["Aviarch Spymaster on the most dangerous enemy unit.", "Refined Creations (Ossifector) on a Harvester / Morghast.", "Repair Construct if the Harvester is Full.", "Boneshaper: rebuild destroyed Mortek Guard (1 CP)."], "opp": ["Aviarch Spymaster: stop a key enemy unit from using commands."] },
+      "combat": { "mine": ["1. Is Katakros OUT of combat? (needed for fight-twice)", "2. Which friendly units in combat are wholly within 12\" of him?", "3. Necrotic Blast FIRST to gain RDP.", "4. Fight twice on a unit with low Health per model (cheap).", "5. Immortal Bulwark vs a unit that charged you.", "6. Fourfold Slayers vs a big unit.", "7. Pitiless Assault (+1 to wound) on units that won't fight twice.", "8. Track Strike-last after a first Fight.", "9. +3 control for units that used RDP (Katakros)."], "opp": ["Inviolate Legions when a key unit is attacked.", "Shields of the Legion (-1 Rend).", "Necrotic Blast early for RDP.", "Fight twice is usable in ANY Combat Phase."] }
+    },
+    "nagash": {
+      "hero": { "mine": ["1. Is Nagash Battle Damaged? (power level)", "2. Discharge Armour (Morghast) on Nagash BEFORE casting.", "3. Is the Harvester Full? Repair Construct.", "4. Supreme Lord of the Undead: bring back an expensive unit?", "5. Cast spells: Invocation (each target once per turn), lore spells.", "6. Summon manifestations.", "7. Check remaining casts per Wizard."], "opp": ["Magical Intervention (1 CP) to cast in the enemy Hero Phase."] },
+      "combat": { "mine": ["Immortal Bulwark vs a unit that charged.", "Pitiless Assault (+1 to wound).", "Plan Hand of Dust at end of turn: is Nagash in combat with a Hero/Monster?"], "opp": ["Inviolate Legions when a key unit is attacked.", "Ebon-wrought Armour: Ward 3+ vs spells only.", "Plan Hand of Dust at end of turn."] }
+    }
+  },
+
+  /* Pre-game checklist, shown in the Battle tab before round 1.
+     "input" = something the app lets you fill in at that step. To verify against your battle pack. */
+  "setupSteps": [
+    { "id": "army", "text": "Check your army list", "detail": "Army tab: units, model counts, Health, Relentless Discipline and Wizard levels. Fill in anything marked ?." },
+    { "id": "battleplan", "text": "Pick the battleplan / battle pack", "detail": "Note if this game uses the fury mechanic (Settings).", "input": "fury" },
+    { "id": "formation", "text": "Choose your battle formation", "detail": "Grim Sentinels activates Anti-charge (+1 Rend) in neutral territory.", "input": "formation" },
+    { "id": "enhancements", "text": "Note your enhancements, spell lore and manifestation lore", "detail": "Heroic trait, artefact, spell lore, manifestation lore (Army tab notes)." },
+    { "id": "tactics", "text": "Choose the battle tactic cards in play", "detail": "Untick the cards you are not using this game.", "input": "tactics" },
+    { "id": "terrain", "text": "Set up terrain and objectives", "detail": "As shown on the battleplan map." },
+    { "id": "deploy", "text": "Roll off, pick territories and deploy", "detail": "Alternate deployment. Use Deployment Phase abilities." },
+    { "id": "startOfBattle", "text": "Start-of-battle choices", "detail": "After Deployment Phase abilities, before deciding who goes first: hideout (Blazing Onslaught), fugitive (Burning for Vengeance).", "input": "startOfBattle" },
+    { "id": "first", "text": "Decide who takes the first turn", "detail": "Then press Start the battle: round 1 begins with Immortal Elite." }
+  ],
+
+  /* Battle tactic cards. Short summaries in my own words: check the exact wording on your cards.
+     "vp" is added to your score when you mark a tactic as completed. */
+  "battleTactics": {
+    "rules": "At the start of your turn, pick 1 battle tactic. At the end of your turn, check if you completed it. Assumed: a tactic you completed cannot be picked again (to verify with your battle pack).",
+    "cards": [
+      { "id": "blazing-onslaught", "number": 1, "name": "Blazing Onslaught",
+        "setup": "Start of battle (after Deployment Phase abilities, before choosing who goes first): your opponent picks 1 non-Faction Terrain feature in their territory as their hideout. It cannot be removed.",
+        "setupField": "hideout", "setupLabel": "Enemy hideout (terrain feature)",
+        "tactics": [
+          { "id": "master-of-arms", "type": "Affray", "name": "Master of Arms", "vp": 5, "text": "The same enemy unit had damage allocated to it in 3 different phases this turn." },
+          { "id": "break-their-defences", "type": "Strike", "name": "Break Their Defences", "vp": 5, "text": "You control the enemy hideout." },
+          { "id": "no-survivors", "type": "Domination", "name": "No Survivors", "vp": 5, "text": "2+ enemy units were destroyed this turn AND you control the enemy hideout." }
+        ] },
+      { "id": "siege-of-ashes", "number": 2, "name": "Siege of Ashes",
+        "tactics": [
+          { "id": "form-a-wall", "type": "Affray", "name": "Form a Wall", "vp": 5, "text": "2+ friendly units wholly outside friendly territory, wholly within 6\" of it, and within 3\" of each other." },
+          { "id": "outpost-resupply", "type": "Strike", "name": "Outpost Resupply", "vp": 5, "text": "You control an objective in enemy territory contested by a friendly unit that did not use a Move ability this turn AND another friendly unit that charged this turn." },
+          { "id": "repel-the-attackers", "type": "Domination", "name": "Repel the Attackers", "vp": 5, "text": "3+ friendly units within 3\" of the centre of the battlefield, not in combat." }
+        ] },
+      { "id": "flanking-firestorm", "number": 3, "name": "Flanking Firestorm",
+        "tactics": [
+          { "id": "ambuscade", "type": "Affray", "name": "Ambuscade", "vp": 5, "text": "2+ objectives or non-Faction terrain features you control are each contested by a different friendly unit that is more than 6\" from friendly territory and was not set up this turn." },
+          { "id": "surround-the-enemy", "type": "Strike", "name": "Surround the Enemy", "vp": 5, "text": "2+ friendly units (not set up this turn) are each within 9\" of a different battlefield corner and wholly outside friendly territory." },
+          { "id": "claim-whats-yours", "type": "Domination", "name": "Claim What's Yours", "vp": 5, "text": "More friendly than enemy units in enemy territory AND at least 1 friendly Hero wholly within enemy territory." }
+        ] },
+      { "id": "smokescreen", "number": 4, "name": "Smokescreen",
+        "tactics": [
+          { "id": "keep-the-enemy-close", "type": "Affray", "name": "Keep the Enemy Close", "vp": 5, "text": "You control an objective that is contested by at least 1 enemy unit." },
+          { "id": "feign-weakness", "type": "Strike", "name": "Feign Weakness", "vp": 5, "text": "More friendly units than enemy units were destroyed this turn." },
+          { "id": "execute-the-plan", "type": "Domination", "name": "Execute the Plan", "vp": 5, "text": "You control every objective in enemy territory." }
+        ] },
+      { "id": "burning-for-vengeance", "number": 5, "name": "Burning for Vengeance",
+        "setup": "Start of battle (after Deployment Phase abilities, before choosing who goes first): pick an enemy Hero (on the battlefield or in reserve) to be the fugitive for the rest of the battle.",
+        "setupField": "fugitive", "setupLabel": "Enemy fugitive (Hero)",
+        "tactics": [
+          { "id": "search-every-inch", "type": "Affray", "name": "Search Every Inch", "vp": 5, "text": "A different friendly unit wholly within each large quarter, all more than 9\" from the centre, and no more than 1 of them set up this turn." },
+          { "id": "quick-pursuit", "type": "Strike", "name": "Quick Pursuit", "vp": 5, "text": "EITHER 3+ friendly units not in combat within 12\" of the fugitive, OR the fugitive is not on the battlefield." },
+          { "id": "bring-them-in", "type": "Domination", "name": "Bring Them In", "vp": 5, "text": "EITHER 3+ friendly units in combat with the fugitive, OR no fugitive on the battlefield and 3+ friendly units contest the same objective wholly outside friendly territory." }
+        ] },
+      { "id": "legend-of-the-parch", "number": 6, "name": "Legend of the Parch",
+        "tactics": [
+          { "id": "daring-rescue", "type": "Affray", "name": "Daring Rescue", "vp": 5, "text": "An enemy unit that was in combat at the start of the turn was destroyed by a combat attack from a friendly unit that charged this turn." },
+          { "id": "command-from-the-front", "type": "Strike", "name": "Command from the Front", "vp": 5, "text": "2+ friendly Heroes on the battlefield, all of them within 9\" of a visible enemy unit, and no friendly Hero was slain this turn." },
+          { "id": "hero-of-legend", "type": "Domination", "name": "Hero of Legend", "vp": 5, "text": "You control an objective wholly outside your territory that you did not control at the start of the turn, and a friendly Hero is contesting it." }
+        ] }
+    ]
+  },
+
+  "glossary": [
+    { "term": "Wholly within", "text": "Every part of every model's base is within the distance." },
+    { "term": "Combat range", "text": "Distance within which a unit counts as in combat with an enemy (usually 3\")." },
+    { "term": "Ward", "text": "A roll made for each damage point: on the value or more, that damage point is ignored." },
+    { "term": "Rend", "text": "Subtracted from the target's save roll." },
+    { "term": "Mortal damage", "text": "Damage that skips hit, wound and save rolls (Ward still applies)." },
+    { "term": "Strike-first / Strike-last", "text": "Changes the order in which units fight in the Combat Phase." },
+    { "term": "Crit (2 Hits)", "text": "An unmodified hit roll of 6 scores 2 hits instead of 1." },
+    { "term": "Anti-charge (+1 Rend)", "text": "+1 Rend against a unit that charged this turn." },
+    { "term": "Control score", "text": "Used to decide who controls an objective." },
+    { "term": "Reaction", "text": "An ability used in response to something (e.g. an enemy declaring an attack)." },
+    { "term": "Command", "text": "An ability that costs Command Points (CP). Each command once per phase per army." },
+    { "term": "Miscast", "text": "Casting roll that fails badly: Nagash loses the Staff of Power bonus for the turn." },
+    { "term": "Relentless Discipline (RDP)", "text": "OBR resource gained at the start of each round (Immortal Elite). Lost at the end of the round. A unit can use only one Relentless Discipline ability per phase." }
+  ]
+};

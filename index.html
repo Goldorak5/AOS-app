@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14110d">
+  <title>OBR Battle Assistant</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="top">
+    <div class="top-row">
+      <div class="top-title">
+        <span id="top-army">Army</span>
+        <span id="top-where" class="muted"></span>
+      </div>
+      <button id="btn-undo" class="btn small" data-action="undo">↶ Undo</button>
+    </div>
+    <div id="top-counters" class="top-counters"></div>
+  </header>
+
+  <main id="view"></main>
+
+  <div id="toast" hidden></div>
+
+  <nav id="tabs">
+    <button data-tab="battle" class="active">⚔<span>Battle</span></button>
+    <button data-tab="army">☠<span>Army</span></button>
+    <button data-tab="magic">✦<span>Magic</span></button>
+    <button data-tab="reference">☰<span>Reference</span></button>
+    <button data-tab="settings">⚙<span>Settings</span></button>
+  </nav>
+
+  <!-- Data first, then logic, then the screen code -->
+  <script src="rules.js"></script>
+  <script src="engine.js"></script>
+  <script src="tests.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

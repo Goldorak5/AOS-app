@@ -303,26 +303,30 @@
 
   /* ---------------- battle tactic block (my turn) ---------------- */
   function tacticBlock() {
-    var pick = OBR.tacticThisTurn(S), h = '<h2>Battle tactic</h2>';
-    if (pick) {
-      var f = OBR.findTactic(pick.tacticId);
+    var picks = OBR.tacticsThisTurn(S), h = '<h2>Battle tactics</h2>';
+    picks.forEach(function (pick) {
+      var f = OBR.findTactic(pick.tacticId), d = ' data-tactic="' + pick.tacticId + '"';
       h += '<div class="card"><div class="card-head"><span class="card-title">' + esc(f.tactic.type) + ': ' + esc(f.tactic.name) + '</span><span class="card-sub">' + esc(f.card.name) + '</span></div>';
       h += '<div class="chips"><span class="chip cost">' + f.tactic.vp + ' VP</span><span class="chip">Check at the end of your turn</span></div><div>' + esc(f.tactic.text) + '</div>';
       if (pick.result) h += '<div class="' + (pick.result === 'done' ? 'status-ok' : 'status-no') + '">' + (pick.result === 'done' ? 'Completed: +' + f.tactic.vp + ' VP' : 'Not completed') + '</div>';
-      else if (S.phase === 'endTurn') h += '<div class="row" style="margin-top:8px"><button class="btn ok grow" data-action="tactic-result" data-done="1">Completed (+' + f.tactic.vp + ' VP)</button><button class="btn bad grow" data-action="tactic-result" data-done="0">Not completed</button></div>';
-      else h += '<div class="row" style="margin-top:8px"><button class="btn small" data-action="tactic-drop">Change tactic</button><button class="btn small" data-action="goto" data-phase="endTurn">Go to End of turn to check it</button></div>';
-      return h + '</div>';
-    }
+      else if (S.phase === 'endTurn') h += '<div class="row" style="margin-top:8px"><button class="btn ok grow" data-action="tactic-result" data-done="1"' + d + '>Completed (+' + f.tactic.vp + ' VP)</button><button class="btn bad grow" data-action="tactic-result" data-done="0"' + d + '>Not completed</button></div>';
+      else h += '<div class="row" style="margin-top:8px"><button class="btn small" data-action="tactic-drop"' + d + '>Change tactic</button><button class="btn small" data-action="goto" data-phase="endTurn">Go to End of turn to check it</button></div>';
+      h += '</div>';
+    });
     var cards = OBR.tacticCards(S);
     if (!cards.length) return h + '<div class="muted">No battle tactic card in play (Settings › pre-game checklist).</div>';
-    h += '<details class="card"' + (S.phase === 'turnStart' ? ' open' : '') + '><summary>Pick a battle tactic for this turn</summary>';
+    var free = cards.filter(function (c) { return !picks.some(function (p) { return p.cardId === c.id; }); });
+    if (!free.length) return h;
+    h += '<details class="card"' + (S.phase === 'turnStart' ? ' open' : '') + '><summary>' + (picks.length ? 'Pick another battle tactic (other card)' : 'Pick your battle tactics for this turn (1 per card)') + '</summary>';
     h += '<div class="legend train-only">' + esc(RULES.battleTactics.rules) + '</div>';
-    cards.forEach(function (c) {
+    free.forEach(function (c) {
       h += '<h3>' + c.number + '. ' + esc(c.name) + '</h3>';
       c.tactics.forEach(function (t) {
-        var done = OBR.tacticCompleted(S, t.id);
-        h += '<div class="card' + (done ? ' blocked' : '') + '"><div class="card-head"><span class="card-title">' + esc(t.type) + ': ' + esc(t.name) + '</span><span class="chip cost">' + t.vp + ' VP</span></div><div class="small-text">' + esc(t.text) + '</div>' +
-          (done ? '<div class="status-ok">Already completed</div>' : '<button class="btn small gold" style="margin-top:6px" data-action="tactic-pick" data-tactic="' + t.id + '">Pick this tactic</button>') + '</div>';
+        var done = OBR.tacticCompleted(S, t.id), lock = done ? null : OBR.tacticLockedBy(S, t.id);
+        h += '<div class="card' + (done || lock ? ' blocked' : '') + '"><div class="card-head"><span class="card-title">' + esc(t.type) + ': ' + esc(t.name) + '</span><span class="chip cost">' + t.vp + ' VP</span></div><div class="small-text">' + esc(t.text) + '</div>' +
+          (done ? '<div class="status-ok">Already completed</div>' :
+           lock ? '<div class="status-no">Locked: complete ' + esc(lock.type + ': ' + lock.name) + ' first</div>' :
+           '<button class="btn small gold" style="margin-top:6px" data-action="tactic-pick" data-tactic="' + t.id + '">Pick this tactic</button>') + '</div>';
       });
     });
     return h + '</details>';
@@ -373,6 +377,26 @@
       }).join('');
     });
     return h + '</details>';
+  }
+
+  /* Movement Phase: every unit with its Move */
+  function movementBlock() {
+    var h = '<h2>My units\' movement</h2><div class="legend">Tap a Move value to set it. Normal move = Move. Run = Move + D6 (no Charge or Shoot after, unless an ability says so). A unit in combat can only Retreat.</div><div class="card">';
+    OBR.aliveUnits(S).forEach(function (u) {
+      var m = OBR.moveOf(S, u), d = OBR.unitDef(u.unitId), fly = (d.keywords || []).indexOf('Fly') >= 0;
+      var val = m.total == null ? '?' : m.total + '"';
+      h += '<div class="effect-line"><span><b>' + esc(u.name) + '</b>' +
+        (fly ? ' <span class="chip green">Fly</span>' : '') +
+        (u.inCombat ? ' <span class="chip red">In combat: Retreat only</span>' : '') +
+        (OBR.hasFlag(S, u, 'cannotRun') ? ' <span class="chip warn">Cannot Run</span>' : '') +
+        (m.bonus ? '<br><span class="small-text buff">' + esc(m.base + '" + ' + m.bonus + '" (' + m.why.join(', ') + ')') + '</span>' : '') +
+        '</span><button class="btn small ' + (m.bonus ? 'gold' : '') + '" data-action="set" data-uid="' + u.uid + '" data-field="move">' + val + '</button></div>';
+    });
+    RULES.manifestations.forEach(function (def) {
+      var mm = S.manifestations[def.id];
+      if (mm && mm.onField) h += '<div class="effect-line"><span><b>' + esc(def.name) + '</b> <span class="chip green">Fly</span> <span class="muted small-text">manifestation</span></span><span class="btn small">' + esc(def.move) + '</span></div>';
+    });
+    return h + '</div>';
   }
 
   /* ---------------- BATTLE tab ---------------- */
@@ -427,6 +451,7 @@
     function keyOf(i) { return i.ab.id + '|' + (i.uid || 'army'); }
     var notSkipped = function (i) { return skipped.indexOf(keyOf(i)) < 0; };
 
+    if (S.phase === 'movement' && who === 'me') h += movementBlock();
     h += '<h2>Abilities now</h2>';
     var heroWiz = OBR.aliveUnits(S).filter(OBR.isWizard);
     if (S.phase === 'hero' && who === 'me' && !heroWiz.length) h += '<div class="banner">No Wizard in this army: no spells and no manifestations this Hero Phase.</div>';
@@ -487,7 +512,7 @@
       '<div class="counter"><div class="label">Models (start ' + u.startModels + ')</div><div class="val-row"><button class="btn tiny" data-action="models" data-uid="' + u.uid + '" data-delta="-1">−</button><span class="val">' + u.models + '</span><button class="btn tiny" data-action="models" data-uid="' + u.uid + '" data-delta="1">+</button></div></div>' +
       '<div class="counter"><div class="label">Allocated damage</div><div class="val-row"><button class="btn tiny" data-action="dmg" data-uid="' + u.uid + '" data-delta="-1">−</button><span class="val">' + u.damage + '</span><button class="btn tiny" data-action="dmg" data-uid="' + u.uid + '" data-delta="1">+</button></div></div>' +
       '</div>';
-    h += '<div class="row"><button class="btn small" data-action="set" data-uid="' + u.uid + '" data-field="health">Health per model: <b>' + (u.health == null ? '? (to verify)' : u.health) + '</b></button>';
+    h += '<div class="row"><button class="btn small" data-action="set" data-uid="' + u.uid + '" data-field="move">Move: <b>' + (u.move == null ? '?' : u.move + '"') + '</b></button><button class="btn small" data-action="set" data-uid="' + u.uid + '" data-field="health">Health per model: <b>' + (u.health == null ? '? (to verify)' : u.health) + '</b></button>';
     if (d.hero) h += '<button class="btn small" data-action="set" data-uid="' + u.uid + '" data-field="rd">Relentless Discipline: <b>' + (OBR.heroRD(S, u) == null ? '?' : OBR.heroRD(S, u)) + '</b></button>';
     if (OBR.isWizard(u)) h += '<button class="btn small" data-action="set" data-uid="' + u.uid + '" data-field="wizard">Wizard level: <b>' + (u.wizard == null ? '?' : u.wizard) + '</b></button>';
     h += '<button class="btn small" data-action="set" data-uid="' + u.uid + '" data-field="startModels">Starting models</button></div>';
@@ -790,7 +815,7 @@
       case 'dmg': OBR.addDamage(S, uid, Number(el.getAttribute('data-delta'))); changed(); return;
       case 'set':
         var field = el.getAttribute('data-field'), un = OBR.getUnit(S, uid);
-        var label = { health: 'Health of ONE model', rd: 'Relentless Discipline', wizard: 'Wizard level (spells per phase)', startModels: 'Starting number of models' }[field];
+        var label = { move: 'Move characteristic in inches', health: 'Health of ONE model', rd: 'Relentless Discipline', wizard: 'Wizard level (spells per phase)', startModels: 'Starting number of models' }[field];
         var val = prompt(label + ' for ' + un.name + ' (leave empty = unknown):', un[field] == null ? '' : un[field]);
         if (val === null) return;
         if (val.trim() === '') { if (field !== 'startModels') { OBR.updateUnit(S, uid, field, null); changed(); } return; }
@@ -848,8 +873,8 @@
       case 'finish-setup': OBR.finishSetup(S); toast('Battle started: choose who goes first, then Immortal Elite.'); changed(); window.scrollTo(0, 0); return;
       case 'reopen-setup': OBR.reopenSetup(S); ui.tab = 'battle'; changed(); window.scrollTo(0, 0); return;
       case 'tactic-pick': var tp = OBR.pickTactic(S, el.getAttribute('data-tactic')); if (!tp.ok) toast(tp.error, true); changed(); return;
-      case 'tactic-drop': OBR.dropTactic(S); changed(); return;
-      case 'tactic-result': var tr = OBR.resolveTactic(S, el.getAttribute('data-done') === '1'); if (!tr.ok) toast(tr.error, true); else toast(tr.text); changed(); return;
+      case 'tactic-drop': OBR.dropTactic(S, el.getAttribute('data-tactic')); changed(); return;
+      case 'tactic-result': var tr = OBR.resolveTactic(S, el.getAttribute('data-done') === '1', el.getAttribute('data-tactic')); if (!tr.ok) toast(tr.error, true); else toast(tr.text); changed(); return;
       case 'export': downloadBackup(); return;
       case 'tests':
         var saved = JSON.stringify(RULES);

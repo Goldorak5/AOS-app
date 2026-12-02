@@ -269,25 +269,32 @@
       assert(!OBR.recordFight(s, u.uid).ok, 'no third fight');
     });
 
-    test('21. Battle tactics: one per turn, VP added, completed tactics cannot be picked again', function () {
+    test('21. Battle tactics: 1 per card per turn, top to bottom, VP added, completed ones blocked', function () {
       var s = OBR.newBattle('katakros');
       OBR.finishSetup(s);
       goTo(s, 1, 0, 'turnStart');
-      assert(OBR.pickTactic(s, 'keep-the-enemy-close').ok, 'pick');
-      assert(!OBR.pickTactic(s, 'feign-weakness').ok, 'only one per turn');
-      assert(OBR.dropTactic(s).ok && OBR.pickTactic(s, 'feign-weakness').ok, 'can change before checking');
+      var r = OBR.pickTactic(s, 'feign-weakness');
+      assert(!r.ok && /Keep the Enemy Close/.test(r.error), 'Strike locked until Affray is done: ' + r.error);
+      assert(OBR.pickTactic(s, 'keep-the-enemy-close').ok, 'pick Affray of Smokescreen');
+      assert(!OBR.pickTactic(s, 'execute-the-plan').ok, 'only one per card');
+      assert(OBR.pickTactic(s, 'form-a-wall').ok, 'one from another card too');
+      assert(OBR.tacticsThisTurn(s).length === 2, 'two tactics this turn');
+      assert(OBR.dropTactic(s, 'form-a-wall').ok && OBR.pickTactic(s, 'master-of-arms').ok, 'can change one before checking');
       goTo(s, 1, 0, 'endTurn');
-      assert(OBR.resolveTactic(s, true).ok && s.vp.me === 5, 'VP should be 5, got ' + s.vp.me);
+      assert(OBR.resolveTactic(s, true, 'keep-the-enemy-close').ok && s.vp.me === 5, 'VP should be 5, got ' + s.vp.me);
+      assert(OBR.resolveTactic(s, true, 'master-of-arms').ok && s.vp.me === 10, 'VP should be 10, got ' + s.vp.me);
       goTo(s, 1, 1, 'turnStart');
-      assert(!OBR.pickTactic(s, 'keep-the-enemy-close').ok, 'not in the opponent turn');
+      assert(!OBR.pickTactic(s, 'feign-weakness').ok, 'not in the opponent turn');
       goTo(s, 2, 0, 'turnStart');
-      assert(!OBR.pickTactic(s, 'feign-weakness').ok, 'completed tactic blocked');
-      assert(OBR.pickTactic(s, 'keep-the-enemy-close').ok, 'other tactic ok');
+      assert(!OBR.pickTactic(s, 'keep-the-enemy-close').ok, 'completed tactic blocked');
+      assert(OBR.pickTactic(s, 'feign-weakness').ok, 'Strike unlocked after Affray');
       goTo(s, 2, 0, 'endTurn');
-      OBR.resolveTactic(s, false);
-      assert(s.vp.me === 5, 'failed tactic gives no VP');
-      s = OBR.undo(s);
-      assert(OBR.tacticThisTurn(s).result === null, 'undo un-checks the tactic');
+      OBR.resolveTactic(s, false, 'feign-weakness');
+      assert(s.vp.me === 10, 'failed tactic gives no VP');
+      var s2 = OBR.undo(JSON.parse(JSON.stringify(s)));
+      assert(OBR.tacticThisTurn(s2).result === null, 'undo un-checks the tactic');
+      goTo(s, 3, 0, 'turnStart');
+      assert(!OBR.pickTactic(s, 'execute-the-plan').ok, 'Domination still locked: Strike failed');
     });
 
     test('22. Tactic cards not in play cannot be picked', function () {
@@ -370,6 +377,17 @@
       assert(OBR.castingMod(s, o).total === -1, '-1 to cast');
       assert(use(s, 'drain-vitality', { uid: o.uid, targetName: 'Enemy', result: 'success' }).ok, 'cast the spell');
       assert(ids().indexOf('drain-vitality') < 0, 'only one spell');
+    });
+
+    test('28. Move values: Nagash 10", Remorseless March adds 3" for the phase', function () {
+      var s = OBR.newBattle('nagash'); OBR.finishSetup(s);
+      var n = find(s, 'nagash');
+      assert(OBR.moveOf(s, n).total === 10, 'Nagash moves 10"');
+      goTo(s, 1, 0, 'movement'); s.rdp = 1;
+      assert(use(s, 'remorseless-march', { uid: n.uid }).ok, 'Remorseless March');
+      assert(OBR.moveOf(s, n).total === 13, '13" this phase');
+      OBR.nextPhase(s);
+      assert(OBR.moveOf(s, n).total === 10, 'back to 10" after the phase');
     });
 
     return results;

@@ -34,7 +34,7 @@
                  until = "endOfPhase" | "endOfTurn" | "endOfRound" | "startOfMyNextTurn"
 */
 window.OBR_RULES = {
-  "version": "0.8.0",
+  "version": "0.10.0",
   "lastUpdated": "2026-12-01",
   "source": "Spec from the user's Age of Sigmar app screenshots and previous battle assistant. Nothing here is verified yet.",
 
@@ -62,18 +62,18 @@ window.OBR_RULES = {
   ],
 
   "units": {
-    "katakros":        { "name": "Katakros", "hero": true, "unique": true, "wizard": null, "health": 20, "defaultModels": 1, "rd": 10, "rdDamaged": 4, "damagedAt": 10, "ward": "6+", "control": 10, "keywords": ["Hero", "Unique", "Death", "Ossiarch Bonereapers"], "verified": true },
-    "nagash":          { "name": "Nagash", "hero": true, "unique": true, "wizard": 9, "isWizard": true, "health": 18, "move": "10\"", "save": "3+", "control": 10, "defaultModels": 1, "rd": 3, "damagedAt": 10, "powerLevelDamaged": -3, "ward": "5+", "castBonus": { "value": 2, "name": "Staff of Power", "lostOnMiscast": true }, "ignoresMiscastStop": true, "keywords": ["Hero", "Unique", "Wizard", "Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Power level = the number in Wizard (9). Battle Damaged: -3, so 6 spells per phase (check the Battle Damaged box on his warscroll)." },
-    "mortek-guard":    { "name": "Mortek Guard", "health": 1, "defaultModels": 10, "control": null, "keywords": ["Infantry", "Death", "Ossiarch Bonereapers"], "verified": false, "todo": "Unit size and Control. Health 1 comes from the spec example." },
-    "immortis-guard":  { "name": "Immortis Guard", "health": 4, "defaultModels": 3, "ward": "6+", "keywords": ["Infantry", "Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Unit size." },
-    "kavalos-deathriders": { "name": "Kavalos Deathriders", "health": 3, "defaultModels": 5, "keywords": ["Cavalry", "Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Unit size." },
-    "necropolis-stalkers": { "name": "Necropolis Stalkers", "health": 4, "defaultModels": 3, "keywords": ["Infantry", "Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Unit size." },
-    "morghast-archai": { "name": "Morghast Archai", "health": 6, "defaultModels": 2, "ward": "3+ vs spells, prayers, manifestations", "keywords": ["Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Unit size." },
-    "gothizzar-harvester": { "name": "Gothizzar Harvester", "health": 10, "defaultModels": 1, "tracksFull": true, "keywords": ["Monster", "Death", "Ossiarch Bonereapers"], "verified": true },
-    "mortisan-boneshaper": { "name": "Mortisan Boneshaper", "hero": true, "wizard": 1, "isWizard": true, "health": 6, "defaultModels": 1, "rd": 2, "keywords": ["Hero", "Wizard", "Death", "Ossiarch Bonereapers"], "verified": true },
-    "mortisan-ossifector": { "name": "Mortisan Ossifector", "hero": true, "wizard": 1, "isWizard": true, "health": 6, "defaultModels": 1, "rd": 2, "keywords": ["Hero", "Wizard", "Death", "Ossiarch Bonereapers"], "verified": true },
-    "mortisan-soulreaper": { "name": "Mortisan Soulreaper", "hero": true, "wizard": 1, "isWizard": true, "health": 6, "defaultModels": 1, "rd": 2, "keywords": ["Hero", "Wizard", "Death", "Ossiarch Bonereapers"], "verified": true },
-    "mortis-reapers":  { "name": "Scourge of Aqshy: Mortis Reapers", "health": 2, "defaultModels": 3, "keywords": ["Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Unit size, keywords." }
+    "katakros":        { "name": "Katakros", "move": 4, "hero": true, "unique": true, "wizard": null, "health": 20, "defaultModels": 1, "rd": 10, "rdDamaged": 4, "damagedAt": 10, "ward": "6+", "control": 10, "keywords": ["Hero", "Unique", "Death", "Ossiarch Bonereapers"], "verified": true },
+    "nagash":          { "name": "Nagash", "hero": true, "unique": true, "wizard": 9, "isWizard": true, "health": 18, "move": 10, "save": "3+", "control": 10, "defaultModels": 1, "rd": 3, "damagedAt": 10, "powerLevelDamaged": -3, "ward": "5+", "castBonus": { "value": 2, "name": "Staff of Power", "lostOnMiscast": true }, "ignoresMiscastStop": true, "keywords": ["Hero", "Unique", "Wizard", "Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Power level = the number in Wizard (9). Battle Damaged: -3, so 6 spells per phase (check the Battle Damaged box on his warscroll)." },
+    "mortek-guard":    { "name": "Mortek Guard", "move": 5, "health": 1, "defaultModels": 10, "control": null, "keywords": ["Infantry", "Death", "Ossiarch Bonereapers"], "verified": false, "todo": "Unit size and Control. Health 1 comes from the spec example." },
+    "immortis-guard":  { "name": "Immortis Guard", "move": 5, "health": 4, "defaultModels": 3, "ward": "6+", "keywords": ["Infantry", "Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Unit size." },
+    "kavalos-deathriders": { "name": "Kavalos Deathriders", "move": 10, "health": 3, "defaultModels": 5, "keywords": ["Cavalry", "Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Unit size." },
+    "necropolis-stalkers": { "name": "Necropolis Stalkers", "move": 7, "health": 4, "defaultModels": 3, "keywords": ["Infantry", "Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Unit size." },
+    "morghast-archai": { "name": "Morghast Archai", "move": 10, "health": 6, "defaultModels": 2, "ward": "3+ vs spells, prayers, manifestations", "keywords": ["Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Unit size." },
+    "gothizzar-harvester": { "name": "Gothizzar Harvester", "move": 6, "health": 10, "defaultModels": 1, "tracksFull": true, "keywords": ["Monster", "Death", "Ossiarch Bonereapers"], "verified": true },
+    "mortisan-boneshaper": { "name": "Mortisan Boneshaper", "move": 5, "hero": true, "wizard": 1, "isWizard": true, "health": 6, "defaultModels": 1, "rd": 2, "keywords": ["Hero", "Wizard", "Death", "Ossiarch Bonereapers"], "verified": true },
+    "mortisan-ossifector": { "name": "Mortisan Ossifector", "move": 5, "hero": true, "wizard": 1, "isWizard": true, "health": 6, "defaultModels": 1, "rd": 2, "keywords": ["Hero", "Wizard", "Infantry", "Fly", "Death", "Ossiarch Bonereapers"], "verified": true },
+    "mortisan-soulreaper": { "name": "Mortisan Soulreaper", "move": 5, "hero": true, "wizard": 1, "isWizard": true, "health": 6, "defaultModels": 1, "rd": 2, "keywords": ["Hero", "Wizard", "Death", "Ossiarch Bonereapers"], "verified": true },
+    "mortis-reapers":  { "name": "Scourge of Aqshy: Mortis Reapers", "move": 6, "health": 2, "defaultModels": 3, "keywords": ["Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Unit size, keywords." }
   },
 
   "profiles": {
@@ -117,8 +117,8 @@ window.OBR_RULES = {
 
     { "id": "remorseless-march", "name": "Remorseless March", "source": "army", "kind": "active",
       "phases": ["movement"], "whose": "mine", "restriction": "repeatable", "cost": { "rdp": 1 }, "relentless": true,
-      "effects": [ { "on": "actor", "name": "+3\" Move (this phase)", "until": "endOfPhase", "kind": "buff" },
-                   { "on": "actor", "name": "Cannot Run (this turn)", "until": "endOfTurn", "kind": "debuff" } ],
+      "effects": [ { "on": "actor", "name": "+3\" Move (this phase)", "until": "endOfPhase", "kind": "buff", "moveBonus": 3 },
+                   { "on": "actor", "name": "Cannot Run (this turn)", "until": "endOfTurn", "kind": "debuff", "flag": "cannotRun" } ],
       "summary": "1 RDP: a unit gets +3\" Move this phase but cannot Run this turn.",
       "timing": "Your Movement Phase.",
       "declare": "Select a friendly OBR unit that has not used a Relentless Discipline ability this phase.",
@@ -569,7 +569,8 @@ window.OBR_RULES = {
   /* Battle tactic cards. Short summaries in my own words: check the exact wording on your cards.
      "vp" is added to your score when you mark a tactic as completed. */
   "battleTactics": {
-    "rules": "At the start of your turn, pick 1 battle tactic. At the end of your turn, check if you completed it. Assumed: a tactic you completed cannot be picked again (to verify with your battle pack).",
+    "rules": "At the start of your turn, you can pick 1 battle tactic from EACH card in play. On a card, go from the top down: Strike unlocks once Affray is completed, Domination once Strike is completed. At the end of your turn, check each one. A completed tactic cannot be picked again (to verify with your battle pack).",
+    "inOrder": true,
     "cards": [
       { "id": "blazing-onslaught", "number": 1, "name": "Blazing Onslaught",
         "setup": "Start of battle (after Deployment Phase abilities, before choosing who goes first): your opponent picks 1 non-Faction Terrain feature in their territory as their hideout. It cannot be removed.",

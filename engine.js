@@ -91,6 +91,7 @@
       health: template.health != null ? template.health : (d.health != null ? d.health : null),
       rd: template.rd != null ? template.rd : (d.rd != null ? d.rd : null),
       wizard: template.wizard != null ? template.wizard : (d.wizard != null ? d.wizard : null),
+      move: template.move != null ? template.move : (typeof d.move === 'number' ? d.move : null),
       damage: 0,
       destroyed: false,
       replacement: !!template.replacement,
@@ -141,6 +142,7 @@
       if (u.health == null && d.health != null) u.health = d.health;
       if (u.rd == null && d.rd != null) u.rd = d.rd;
       if (u.wizard == null && d.wizard != null) u.wizard = d.wizard;
+      if (u.move == null && typeof d.move === 'number') u.move = d.move;
     });
     if (!s.setup) s.setup = { done: true, checked: {}, hideout: '', fugitive: '', cards: R.battleTactics.cards.map(function (c) { return c.id; }) };
     if (!s.tactics) s.tactics = [];
@@ -172,30 +174,48 @@
     R.battleTactics.cards.forEach(function (c) { c.tactics.forEach(function (t) { if (t.id === tacticId) out = { card: c, tactic: t }; }); });
     return out;
   }
-  function tacticThisTurn(s) { var tk = turnKey(s); return s.tactics.filter(function (p) { return p.turnKey === tk; })[0] || null; }
+  /* Every tactic picked this turn (at most 1 per card in play) */
+  function tacticsThisTurn(s) { var tk = turnKey(s); return s.tactics.filter(function (p) { return p.turnKey === tk; }); }
+  function tacticThisTurn(s) { return tacticsThisTurn(s)[0] || null; }
+  function pickOf(s, tacticId) {
+    var list = tacticsThisTurn(s);
+    if (tacticId) return list.filter(function (p) { return p.tacticId === tacticId; })[0] || null;
+    return list.filter(function (p) { return !p.result; })[0] || list[0] || null;
+  }
   function tacticCompleted(s, tacticId) { return s.tactics.some(function (p) { return p.tacticId === tacticId && p.result === 'done'; }); }
   function tacticCards(s) { return R.battleTactics.cards.filter(function (c) { return s.setup.cards.indexOf(c.id) >= 0; }); }
+  /* A card is done from the top down: Affray, then Strike, then Domination.
+     Returns the tactic that must be completed first, or null if this one is unlocked. */
+  function tacticLockedBy(s, tacticId) {
+    var f = findTactic(tacticId);
+    if (!f || !R.battleTactics.inOrder) return null;
+    var i = f.card.tactics.indexOf(f.tactic);
+    for (var k = 0; k < i; k++) if (!tacticCompleted(s, f.card.tactics[k].id)) return f.card.tactics[k];
+    return null;
+  }
   function pickTactic(s, tacticId) {
     var f = findTactic(tacticId);
     if (!f) return { ok: false, error: 'Unknown battle tactic' };
     if (activePlayer(s) !== 'me') return { ok: false, error: 'Battle tactics are picked in your own turn' };
     if (s.setup.cards.indexOf(f.card.id) < 0) return { ok: false, error: f.card.name + ' is not in play' };
-    if (tacticThisTurn(s)) return { ok: false, error: 'You already picked a battle tactic this turn' };
+    if (tacticsThisTurn(s).some(function (p) { return p.cardId === f.card.id; })) return { ok: false, error: 'You already picked a tactic from ' + f.card.name + ' this turn' };
     if (tacticCompleted(s, tacticId)) return { ok: false, error: f.tactic.name + ' is already completed' };
+    var lock = tacticLockedBy(s, tacticId);
+    if (lock) return { ok: false, error: 'Complete ' + lock.type + ': ' + lock.name + ' first' };
     pushUndo(s, 'Pick ' + f.tactic.name);
     s.tactics.push({ tacticId: tacticId, cardId: f.card.id, turnKey: turnKey(s), round: s.round, result: null });
     log(s, 'Battle tactic picked: ' + f.tactic.name + ' (' + f.card.name + ')');
     return { ok: true };
   }
-  function dropTactic(s) {
-    var p = tacticThisTurn(s);
+  function dropTactic(s, tacticId) {
+    var p = pickOf(s, tacticId);
     if (!p || p.result) return { ok: false, error: 'Nothing to change' };
     pushUndo(s, 'Change battle tactic');
     s.tactics = s.tactics.filter(function (x) { return x !== p; });
     return { ok: true };
   }
-  function resolveTactic(s, done) {
-    var p = tacticThisTurn(s);
+  function resolveTactic(s, done, tacticId) {
+    var p = pickOf(s, tacticId);
     if (!p) return { ok: false, error: 'No battle tactic picked this turn' };
     if (p.result) return { ok: false, error: 'Already checked' };
     var f = findTactic(p.tacticId);
@@ -208,7 +228,7 @@
 
   function armyTemplateOf(s) {
     return s.units.filter(function (u) { return !u.replacement; }).map(function (u) {
-      return { unitId: u.unitId, name: u.name, startModels: u.startModels, health: u.health, rd: u.rd, wizard: u.wizard, reinforced: u.reinforced, notes: u.notes };
+      return { unitId: u.unitId, name: u.name, startModels: u.startModels, health: u.health, rd: u.rd, wizard: u.wizard, move: u.move, reinforced: u.reinforced, notes: u.notes };
     });
   }
 
@@ -284,6 +304,7 @@
     var out = { name: e.name, until: e.until, kind: e.kind || 'buff', at: pos(s) };
     if (e.flag) out.flag = e.flag;
     if (e.castBonus) out.castBonus = e.castBonus;
+    if (e.moveBonus) out.moveBonus = e.moveBonus;
     if (extra) for (var k in extra) out[k] = extra[k];
     return out;
   }
@@ -323,6 +344,12 @@
     var d = unitDef(u.unitId);
     if (d.rdDamaged && d.damagedAt && u.damage >= d.damagedAt) return d.rdDamaged;
     return u.rd;
+  }
+  /* Move characteristic with active bonuses (e.g. Remorseless March +3") */
+  function moveOf(s, u) {
+    var bonus = 0, why = [];
+    activeEffects(s, u).forEach(function (e) { if (e.moveBonus) { bonus += e.moveBonus; why.push(e.name); } });
+    return { base: u.move, bonus: bonus, total: u.move == null ? null : u.move + bonus, why: why };
   }
   function isBattleDamaged(u) { var d = unitDef(u.unitId); return !!(d.damagedAt && u.damage >= d.damagedAt); }
   /* Power level = the X in Wizard (X). Nagash loses 3 when Battle Damaged. */
@@ -796,13 +823,14 @@
     if (s.manifestations) R.manifestations.forEach(function (def) { var m = s.manifestations[def.id]; if (m && m.onField && ph === 'movement' && who === 'me') add('tip', def.name + ' is on the battlefield: you can move it (Move ' + def.move + ').'); });
     if (ph === 'endTurn' && s.turn === 1 && s.rdp > 0) add('warn', s.rdp + ' RDP will be lost at the end of this battle round.');
     if (who === 'me' && s.tactics) {
-      var bt = tacticThisTurn(s);
-      if (!bt && ph === 'turnStart') add('rule', 'Pick a battle tactic for this turn (see Battle tactic below).');
-      if (bt && !bt.result) {
+      var bts = tacticsThisTurn(s);
+      if (ph === 'turnStart' && bts.length < tacticCards(s).length) add('rule', 'Pick your battle tactics for this turn: 1 per card, top to bottom (see Battle tactics below).');
+      bts.forEach(function (bt) {
+        if (bt.result) return;
         var ft = findTactic(bt.tacticId);
         if (ph === 'endTurn') add('rule', 'Check your battle tactic: ' + ft.tactic.name + ' (' + ft.tactic.text + ')');
         else add('tip', 'Battle tactic this turn: ' + ft.tactic.name + ': ' + ft.tactic.text);
-      }
+      });
     }
     if (s.setup && s.setup.hideout && s.setup.cards.indexOf('blazing-onslaught') >= 0 && who === 'me') add('tip', 'Enemy hideout: ' + s.setup.hideout);
     if (s.setup && s.setup.fugitive && s.setup.cards.indexOf('burning-for-vengeance') >= 0 && who === 'me') add('tip', 'Enemy fugitive: ' + s.setup.fugitive);
@@ -906,14 +934,14 @@
     pos: pos, turnKey: turnKey, phaseKey: phaseKey, activePlayer: activePlayer, isDoubleTurn: isDoubleTurn, phaseDef: phaseDef,
     newBattle: newBattle, armyTemplateOf: armyTemplateOf, undo: undo, log: log, migrate: migrate,
     setupCheck: setupCheck, setSetupField: setSetupField, toggleCard: toggleCard, finishSetup: finishSetup, reopenSetup: reopenSetup,
-    findTactic: findTactic, tacticThisTurn: tacticThisTurn, tacticCompleted: tacticCompleted, tacticCards: tacticCards,
+    findTactic: findTactic, tacticThisTurn: tacticThisTurn, tacticsThisTurn: tacticsThisTurn, tacticLockedBy: tacticLockedBy, tacticCompleted: tacticCompleted, tacticCards: tacticCards,
     pickTactic: pickTactic, dropTactic: dropTactic, resolveTactic: resolveTactic,
     unitDef: unitDef, getUnit: getUnit, aliveUnits: aliveUnits, isHero: isHero, isWizard: isWizard,
     addUnit: addUnit, removeUnit: removeUnit, duplicateUnit: duplicateUnit, reinforceUnit: reinforceUnit, updateUnit: updateUnit,
     setDestroyed: setDestroyed, addDamage: addDamage, setInCombat: setInCombat, tflags: tflags, setTurnFlag: setTurnFlag, setFull: setFull,
     effectActive: effectActive, activeEffects: activeEffects, hasFlag: hasFlag, activeEnemyEffects: activeEnemyEffects,
     addManualEffect: addManualEffect, removeEffect: removeEffect, untilText: untilText,
-    heroRD: heroRD, isBattleDamaged: isBattleDamaged, powerLevel: powerLevel, castLimit: castLimit, rdUsedThisPhase: rdUsedThisPhase, rdUsedThisTurn: rdUsedThisTurn, rdBlocked: rdBlocked,
+    heroRD: heroRD, isBattleDamaged: isBattleDamaged, powerLevel: powerLevel, moveOf: moveOf, castLimit: castLimit, rdUsedThisPhase: rdUsedThisPhase, rdUsedThisTurn: rdUsedThisTurn, rdBlocked: rdBlocked,
     controlMods: controlMods, friendlyDestroyed: friendlyDestroyed, youDareThreshold: youDareThreshold,
     castsThisPhase: castsThisPhase, miscastThisTurn: miscastThisTurn, castingMod: castingMod, setMiscast: setMiscast,
     getAbility: getAbility, isUnitSource: isUnitSource, relevantAbilities: relevantAbilities, instances: instances, requiresOk: requiresOk, phaseMatch: phaseMatch, interveners: interveners,

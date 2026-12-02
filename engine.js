@@ -494,6 +494,7 @@
         break;
     }
     if (ab.kind === 'spell' && actor) {
+      if (miscastThisTurn(s, actor.uid) && !unitDef(actor.unitId).ignoresMiscastStop) reasons.push(actor.name + ' miscast this turn: it cannot cast more spells this turn');
       var lvl = castLimit(actor);
       if (lvl != null && castsThisPhase(s, actor.uid) >= lvl) reasons.push(actor.name + ' has used all its casts this phase (' + lvl + ')');
       if (lvl == null) warnings.push('Wizard level of ' + actor.name + ' unknown: check how many spells it can cast.');
@@ -659,6 +660,7 @@
     if (!m || !caster) return { ok: false, error: 'Select a Wizard' };
     if (m.onField) return { ok: false, error: def.name + ' is already on the battlefield' };
     if (!m.canSummon) return { ok: false, error: def.name + ' cannot be summoned again' };
+    if (miscastThisTurn(s, casterUid) && !unitDef(caster.unitId).ignoresMiscastStop) return { ok: false, error: caster.name + ' miscast this turn: it cannot cast more spells this turn' };
     if (castLimit(caster) != null && castsThisPhase(s, casterUid) >= castLimit(caster)) return { ok: false, error: caster.name + ' has used all its casts this phase' };
     if (['success', 'fail', 'miscast'].indexOf(result) < 0) return { ok: false, error: 'Say if the cast succeeded' };
     pushUndo(s, 'Summon ' + def.name);

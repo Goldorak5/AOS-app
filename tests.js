@@ -347,6 +347,16 @@
       assert(k().round === 2 && n().round === 2 && k().rdp === 0 && n().rdp === 0, 'round 2 on both, RDP reset');
     });
 
+    test('26. A miscast stops a Wizard casting for the turn, except Nagash (Staff of Power)', function () {
+      var s = OBR.newBattle('nagash'); OBR.finishSetup(s);
+      goTo(s, 1, 0, 'hero');
+      var o = find(s, 'mortisan-ossifector'), n = find(s, 'nagash');
+      OBR.setMiscast(s, o.uid, true); OBR.setMiscast(s, n.uid, true);
+      assert(!OBR.availability(s, OBR.getAbility('drain-vitality'), o.uid).ok, 'Ossifector blocked after a miscast');
+      assert(OBR.availability(s, OBR.getAbility('drain-vitality'), n.uid).ok, 'Nagash can still cast');
+      assert(!OBR.summonManifestation(s, 'nightmare-predator', o.uid, 'success').ok, 'Ossifector cannot summon after a miscast');
+    });
+
     return results;
   }
 

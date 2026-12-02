@@ -355,6 +355,30 @@
       '<button class="btn small" style="margin-top:6px" data-action="side" data-side="' + oid + '">Switch to the ' + esc(sideName(oid)) + '</button></div>';
   }
 
+  /* Every ability of this army, grouped by phase, so you can read them in any phase */
+  function allAbilitiesBlock(rel) {
+    var nowKeys = {}; rel.forEach(function (i) { nowKeys[i.ab.id + '|' + (i.uid || 'army')] = true; });
+    var groups = {}, order = ['any'].concat(OBR.PHASES), count = 0;
+    RULES.abilities.forEach(function (ab) {
+      if (ab.source === 'universal' || !OBR.requiresOk(S, ab)) return;
+      OBR.instances(S, ab).forEach(function (i) {
+        var key = ab.phases.indexOf('any') >= 0 ? 'any' : ab.phases[0];
+        (groups[key] = groups[key] || []).push(i); count++;
+      });
+    });
+    var h = '<details class="card"' + (ui.allOpen ? ' open' : '') + ' id="all-abilities"><summary>All abilities of this army, by phase (' + count + ')</summary>';
+    h += '<div class="legend">Everything this army can do in the battle. Highlighted ones can be used now.</div>';
+    order.forEach(function (p) {
+      if (!groups[p]) return;
+      h += '<h3>' + esc(p === 'any' ? 'Passive / any phase' : OBR.phaseDef(p).name) + '</h3>';
+      h += groups[p].map(function (i) {
+        var now = nowKeys[i.ab.id + '|' + (i.uid || 'army')];
+        return '<div class="effect-line"' + (now ? ' style="font-weight:bold"' : '') + '><span>' + (now ? '▶ ' : '') + esc(i.ab.name) + ' <span class="muted small-text">' + esc(i.uid ? OBR.getUnit(S, i.uid).name : sourceName(i.ab)) + ' · ' + esc(phaseNames(i.ab)) + '</span><br><span class="small-text">' + esc(i.ab.summary) + '</span></span></div>';
+      }).join('');
+    });
+    return h + '</details>';
+  }
+
   /* ---------------- BATTLE tab ---------------- */
   function renderBattle() {
     if (!S.setup.done) { renderSetup(); return; }
@@ -421,6 +445,7 @@
     if (sk.length) h += '<details class="card"><summary>Skipped this phase (' + sk.length + ')</summary>' + sk.map(function (i) { return abilityCard(i, 'play'); }).join('') + '</details>';
     if (commands.length) h += '<details class="card"><summary>Core commands & universal abilities (' + commands.length + ')</summary>' + commands.map(function (i) { return abilityCard(i, 'play'); }).join('') + '</details>';
     if (passives.length) h += '<details class="card"><summary>Passive & always-on (' + passives.length + ')</summary>' + passives.map(function (i) { return abilityCard(i, 'read'); }).join('') + '</details>';
+    h += allAbilitiesBlock(rel);
 
     // fight tracker
     if (S.phase === 'combat') {
@@ -845,6 +870,7 @@
     var uid = e.target.getAttribute && e.target.getAttribute('data-unit');
     if (uid) ui.openUnits[uid] = e.target.open;
     if (e.target.id === 'dash') ui.dashOpen = e.target.open;
+    if (e.target.id === 'all-abilities') ui.allOpen = e.target.open;
   }, true);
   view.addEventListener('input', function (e) {
     if (e.target.id === 'ref-search') { ui.refQuery = e.target.value; fillReference(); }

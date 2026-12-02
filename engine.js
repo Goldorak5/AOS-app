@@ -380,8 +380,13 @@
     if (ab.requires.fury && !s.settings.fury) return false;
     return true;
   }
+  /* Magical Intervention: a Wizard can cast in the opponent's Hero Phase */
+  function interveners(s) { return aliveUnits(s).filter(function (u) { return isWizard(u) && hasFlag(s, u, 'magicalIntervention'); }); }
+  function spellByIntervention(s, ab) { return ab.kind === 'spell' && s.phase === 'hero' && activePlayer(s) === 'opp' && ab.phases.indexOf('hero') >= 0 && interveners(s).length > 0; }
+  function endIntervention(s, u) { u.effects = u.effects.filter(function (e) { return e.flag !== 'magicalIntervention'; }); }
   function phaseMatch(s, ab) {
     if (ab.phases.indexOf('any') >= 0) return true;
+    if (spellByIntervention(s, ab)) return true;
     if (ab.phases.indexOf(s.phase) < 0) return false;
     return ab.whose === 'any' || ab.whose === whoseKey(s);
   }
@@ -408,7 +413,7 @@
     var alive = aliveUnits(s);
     if (isUnitSource(ab)) return alive.filter(function (u) { return u.unitId === ab.source; });
     if (ab.special === 'immortalElite') return alive.filter(isHero);
-    if (ab.kind === 'spell') return alive.filter(isWizard);
+    if (ab.kind === 'spell') return activePlayer(s) === 'opp' ? interveners(s) : alive.filter(isWizard);
     return alive;
   }
   function targetChoices(s, ab, actorUid) {
@@ -493,6 +498,7 @@
         if (!aliveUnits(s).some(isHero)) reasons.push('No friendly Hero on the battlefield');
         break;
     }
+    if (ab.kind === 'spell' && actor && activePlayer(s) === 'opp' && !hasFlag(s, actor, 'magicalIntervention')) reasons.push('In the opponent\'s Hero Phase, use Magical Intervention (1 CP) on ' + actor.name + ' first');
     if (ab.kind === 'spell' && actor) {
       if (miscastThisTurn(s, actor.uid) && !unitDef(actor.unitId).ignoresMiscastStop) reasons.push(actor.name + ' miscast this turn: it cannot cast more spells this turn');
       var lvl = castLimit(actor);
@@ -550,6 +556,7 @@
     if (cost.rdp > s.rdp) return { ok: false, error: 'Not enough RDP (' + s.rdp + '/' + cost.rdp + ')' };
     if (cost.cp > s.cp) return { ok: false, error: 'Not enough CP (' + s.cp + '/' + cost.cp + ')' };
 
+    var castingNote = null;
     var needsRoll = !!ab.roll || ab.kind === 'spell';
     var result = needsRoll ? (opts.result || null) : 'done';
     if (needsRoll && ['success', 'fail', 'miscast'].indexOf(result) < 0) return { ok: false, error: 'Say if the roll succeeded or failed', needs: 'result' };
@@ -568,6 +575,7 @@
 
     if (ab.kind === 'spell' && actor) {
       addCast(s, actor.uid);
+      if (activePlayer(s) === 'opp') { castingNote = castingMod(s, actor).total; endIntervention(s, actor); text += ' (Magical Intervention)'; }
       if (result === 'miscast') { var tk0 = turnKey(s); s.miscasts[tk0] = s.miscasts[tk0] || {}; s.miscasts[tk0][actor.uid] = true; }
     }
 
@@ -660,11 +668,13 @@
     if (!m || !caster) return { ok: false, error: 'Select a Wizard' };
     if (m.onField) return { ok: false, error: def.name + ' is already on the battlefield' };
     if (!m.canSummon) return { ok: false, error: def.name + ' cannot be summoned again' };
+    if (activePlayer(s) === 'opp' && !hasFlag(s, caster, 'magicalIntervention')) return { ok: false, error: 'In the opponent\'s Hero Phase, use Magical Intervention (1 CP) on ' + caster.name + ' first' };
     if (miscastThisTurn(s, casterUid) && !unitDef(caster.unitId).ignoresMiscastStop) return { ok: false, error: caster.name + ' miscast this turn: it cannot cast more spells this turn' };
     if (castLimit(caster) != null && castsThisPhase(s, casterUid) >= castLimit(caster)) return { ok: false, error: caster.name + ' has used all its casts this phase' };
     if (['success', 'fail', 'miscast'].indexOf(result) < 0) return { ok: false, error: 'Say if the cast succeeded' };
     pushUndo(s, 'Summon ' + def.name);
     addCast(s, casterUid);
+    if (activePlayer(s) === 'opp') endIntervention(s, caster);
     if (result === 'miscast') { var tk = turnKey(s); s.miscasts[tk] = s.miscasts[tk] || {}; s.miscasts[tk][casterUid] = true; }
     if (result === 'success') { m.onField = true; m.summonedBy = caster.name; m.summonerUid = caster.uid; m.damage = 0; m.status = 'onField'; m.removedTurn = null; }
     log(s, 'Summon ' + def.name + ' (' + caster.name + ') [' + result + ']');
@@ -906,7 +916,7 @@
     heroRD: heroRD, isBattleDamaged: isBattleDamaged, powerLevel: powerLevel, castLimit: castLimit, rdUsedThisPhase: rdUsedThisPhase, rdUsedThisTurn: rdUsedThisTurn, rdBlocked: rdBlocked,
     controlMods: controlMods, friendlyDestroyed: friendlyDestroyed, youDareThreshold: youDareThreshold,
     castsThisPhase: castsThisPhase, miscastThisTurn: miscastThisTurn, castingMod: castingMod, setMiscast: setMiscast,
-    getAbility: getAbility, isUnitSource: isUnitSource, relevantAbilities: relevantAbilities, instances: instances, requiresOk: requiresOk,
+    getAbility: getAbility, isUnitSource: isUnitSource, relevantAbilities: relevantAbilities, instances: instances, requiresOk: requiresOk, phaseMatch: phaseMatch, interveners: interveners,
     actorChoices: actorChoices, targetChoices: targetChoices, costOf: costOf, availability: availability, restrictionReason: restrictionReason,
     useAbility: useAbility, recordFight: recordFight, fightsAllowed: fightsAllowed,
     summonManifestation: summonManifestation, removeManifestation: removeManifestation, updateManifestation: updateManifestation, canReform: canReform, reformManifestation: reformManifestation,

@@ -34,7 +34,7 @@
                  until = "endOfPhase" | "endOfTurn" | "endOfRound" | "startOfMyNextTurn"
 */
 window.OBR_RULES = {
-  "version": "0.7.0",
+  "version": "0.8.0",
   "lastUpdated": "2026-12-01",
   "source": "Spec from the user's Age of Sigmar app screenshots and previous battle assistant. Nothing here is verified yet.",
 
@@ -473,9 +473,10 @@ window.OBR_RULES = {
       "timing": "Reaction: an enemy declared an Attack ability targeting your unit. Command.", "declare": "-", "effect": "Add 1 to save rolls for that attack.",
       "range": "-", "keywords": ["Command"], "targets": "Your unit", "advice": "", "synergies": "", "verified": false },
     { "id": "magical-intervention", "name": "Magical Intervention", "source": "universal", "kind": "reaction",
-      "phases": ["hero"], "whose": "opp", "restriction": "phaseArmy", "cost": { "cp": 1 },
-      "summary": "Command: a Wizard casts a spell in the opponent's Hero Phase (-1 to cast).",
-      "timing": "Opponent's Hero Phase. Command.", "declare": "A friendly Wizard.", "effect": "Cast a spell, with -1 to the casting roll.",
+      "phases": ["hero"], "whose": "opp", "restriction": "phaseArmy", "cost": { "cp": 1 }, "target": "friendlyWizard",
+      "effects": [ { "on": "target", "name": "Magical Intervention: can cast 1 spell or summon now (-1 to cast)", "until": "endOfPhase", "kind": "buff", "flag": "magicalIntervention", "castBonus": -1 } ],
+      "summary": "Command, 1 CP: one Wizard can cast a spell (or summon a manifestation) in the opponent's Hero Phase, -1 to cast.",
+      "timing": "Opponent's Hero Phase. Command.", "declare": "Pick a friendly Wizard.", "effect": "That Wizard can use one Spell ability as if it were your Hero Phase. Subtract 1 from the casting roll. After you choose it, its spells and the manifestation summons are unlocked in the Battle tab until it casts.",
       "range": "-", "keywords": ["Command"], "targets": "Your Wizard", "advice": "", "synergies": "", "verified": false },
     { "id": "covering-fire", "name": "Covering Fire", "source": "universal", "kind": "reaction",
       "phases": ["charge"], "whose": "opp", "restriction": "phaseArmy", "cost": { "cp": 1 },

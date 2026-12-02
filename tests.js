@@ -357,6 +357,21 @@
       assert(!OBR.summonManifestation(s, 'nightmare-predator', o.uid, 'success').ok, 'Ossifector cannot summon after a miscast');
     });
 
+    test('27. Magical Intervention unlocks one spell or summon in the opponent Hero Phase', function () {
+      var s = OBR.newBattle('nagash'); OBR.finishSetup(s);
+      goTo(s, 1, 1, 'hero'); s.cp = 2;
+      var o = find(s, 'mortisan-ossifector'), drain = OBR.getAbility('drain-vitality');
+      var ids = function () { return OBR.relevantAbilities(s).map(function (i) { return i.ab.id; }); };
+      assert(ids().indexOf('drain-vitality') < 0, 'no spells in the opponent Hero Phase without it');
+      assert(!OBR.summonManifestation(s, 'soulstealer-carrion', o.uid, 'success').ok, 'no summon without it');
+      assert(use(s, 'magical-intervention', { targetUid: o.uid }).ok, 'Magical Intervention used');
+      assert(s.cp === 1, '1 CP spent');
+      assert(ids().indexOf('drain-vitality') >= 0, 'spells unlocked');
+      assert(OBR.castingMod(s, o).total === -1, '-1 to cast');
+      assert(use(s, 'drain-vitality', { uid: o.uid, targetName: 'Enemy', result: 'success' }).ok, 'cast the spell');
+      assert(ids().indexOf('drain-vitality') < 0, 'only one spell');
+    });
+
     return results;
   }
 

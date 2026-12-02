@@ -91,11 +91,7 @@
     if (ab.manifestation) { var md = RULES.manifestations.filter(function (m) { return m.id === ab.manifestation; })[0]; if (md) return md.name; }
     return { army: 'Battle trait', universal: 'Core rules', lore: 'Spell lore' }[ab.source] || ab.source;
   }
-  function isNow(ab) {
-    if (!OBR.requiresOk(S, ab)) return false;
-    if (ab.phases.indexOf('any') >= 0) return true;
-    return ab.phases.indexOf(S.phase) >= 0 && (ab.whose === 'any' || ab.whose === (OBR.activePlayer(S) === 'me' ? 'mine' : 'opp'));
-  }
+  function isNow(ab) { return OBR.requiresOk(S, ab) && OBR.phaseMatch(S, ab); }
   function skippedNow() { return S.skipped[OBR.phaseKey(S)] || []; }
 
   /* ---------------- header ---------------- */
@@ -344,7 +340,7 @@
     if (!o.setup.done) return '';
     var seen = {}, names = [];
     OBR.relevantAbilities(o).forEach(function (i) {
-      if (i.ab.kind === 'passive' || i.ab.source === 'universal') return;
+      if (i.ab.kind === 'passive' || (i.ab.source === 'universal' && i.ab.id !== 'magical-intervention')) return;
       if (!OBR.availability(o, i.ab, i.uid).ok) return;
       var n = i.ab.name + (i.uid ? ' (' + OBR.getUnit(o, i.uid).name + ')' : '');
       if (!seen[n]) { seen[n] = true; names.push(n); }
@@ -436,7 +432,10 @@
     if (S.phase === 'hero' && who === 'me' && !heroWiz.length) h += '<div class="banner">No Wizard in this army: no spells and no manifestations this Hero Phase.</div>';
     var list = actives.filter(notSkipped);
     h += list.length ? list.map(function (i) { return abilityCard(i, 'play'); }).join('') : '<div class="muted">No active ability for your army in this phase.</div>';
-    if (S.phase === 'hero' && who === 'me' && heroWiz.length) {
+    var castWiz = who === 'me' ? heroWiz : OBR.interveners(S);
+    if (S.phase === 'hero' && who === 'opp' && castWiz.length) h += '<div class="banner"><b>Magical Intervention:</b> ' + esc(castWiz.map(function (u) { return u.name; }).join(', ')) + ' can cast ONE spell or summon ONE manifestation now (-1 to the casting roll). The spells are in Abilities now.</div>';
+    if (S.phase === 'hero' && castWiz.length) {
+      heroWiz = castWiz;
       var mfs = RULES.manifestations.filter(function (d) { var mm = S.manifestations[d.id] || {}; return !mm.onField && mm.canSummon !== false; });
       if (mfs.length) h += '<h2>Manifestations you can summon</h2><div class="legend">Manifestation lore: casting roll 2D6 against the casting value, by a Wizard (counts as one of its spells).</div>' + mfs.map(function (d) { return manifestationCard(d, heroWiz); }).join('');
     }

@@ -34,7 +34,7 @@
                  until = "endOfPhase" | "endOfTurn" | "endOfRound" | "startOfMyNextTurn"
 */
 window.OBR_RULES = {
-  "version": "0.10.0",
+  "version": "0.11.0",
   "lastUpdated": "2026-12-01",
   "source": "Spec from the user's Age of Sigmar app screenshots and previous battle assistant. Nothing here is verified yet.",
 
@@ -62,18 +62,18 @@ window.OBR_RULES = {
   ],
 
   "units": {
-    "katakros":        { "name": "Katakros", "move": 4, "hero": true, "unique": true, "wizard": null, "health": 20, "defaultModels": 1, "rd": 10, "rdDamaged": 4, "damagedAt": 10, "ward": "6+", "control": 10, "keywords": ["Hero", "Unique", "Death", "Ossiarch Bonereapers"], "verified": true },
-    "nagash":          { "name": "Nagash", "hero": true, "unique": true, "wizard": 9, "isWizard": true, "health": 18, "move": 10, "save": "3+", "control": 10, "defaultModels": 1, "rd": 3, "damagedAt": 10, "powerLevelDamaged": -3, "ward": "5+", "castBonus": { "value": 2, "name": "Staff of Power", "lostOnMiscast": true }, "ignoresMiscastStop": true, "keywords": ["Hero", "Unique", "Wizard", "Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Power level = the number in Wizard (9). Battle Damaged: -3, so 6 spells per phase (check the Battle Damaged box on his warscroll)." },
-    "mortek-guard":    { "name": "Mortek Guard", "move": 5, "health": 1, "defaultModels": 10, "control": null, "keywords": ["Infantry", "Death", "Ossiarch Bonereapers"], "verified": false, "todo": "Unit size and Control. Health 1 comes from the spec example." },
-    "immortis-guard":  { "name": "Immortis Guard", "move": 5, "health": 4, "defaultModels": 3, "ward": "6+", "keywords": ["Infantry", "Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Unit size." },
-    "kavalos-deathriders": { "name": "Kavalos Deathriders", "move": 10, "health": 3, "defaultModels": 5, "keywords": ["Cavalry", "Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Unit size." },
-    "necropolis-stalkers": { "name": "Necropolis Stalkers", "move": 7, "health": 4, "defaultModels": 3, "keywords": ["Infantry", "Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Unit size." },
-    "morghast-archai": { "name": "Morghast Archai", "move": 10, "health": 6, "defaultModels": 2, "ward": "3+ vs spells, prayers, manifestations", "keywords": ["Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Unit size." },
-    "gothizzar-harvester": { "name": "Gothizzar Harvester", "move": 6, "health": 10, "defaultModels": 1, "tracksFull": true, "keywords": ["Monster", "Death", "Ossiarch Bonereapers"], "verified": true },
-    "mortisan-boneshaper": { "name": "Mortisan Boneshaper", "move": 5, "hero": true, "wizard": 1, "isWizard": true, "health": 6, "defaultModels": 1, "rd": 2, "keywords": ["Hero", "Wizard", "Death", "Ossiarch Bonereapers"], "verified": true },
-    "mortisan-ossifector": { "name": "Mortisan Ossifector", "move": 5, "hero": true, "wizard": 1, "isWizard": true, "health": 6, "defaultModels": 1, "rd": 2, "keywords": ["Hero", "Wizard", "Infantry", "Fly", "Death", "Ossiarch Bonereapers"], "verified": true },
-    "mortisan-soulreaper": { "name": "Mortisan Soulreaper", "move": 5, "hero": true, "wizard": 1, "isWizard": true, "health": 6, "defaultModels": 1, "rd": 2, "keywords": ["Hero", "Wizard", "Death", "Ossiarch Bonereapers"], "verified": true },
-    "mortis-reapers":  { "name": "Scourge of Aqshy: Mortis Reapers", "move": 6, "health": 2, "defaultModels": 3, "keywords": ["Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Unit size, keywords." }
+    "katakros":        { "name": "Katakros", "save": "3+", "ward": "6+", "control": 10, "weaponList": [{"name":"Inda-Khaat","a":3,"hit":"3+","w":"3+","r":2,"d":3,"tags":["Crit (2 Hits)"]},{"name":"Retinue Blades","a":10,"hit":"3+","w":"4+","r":1,"d":1},{"name":"The Shield Immortis","a":3,"hit":"3+","w":"3+","r":2,"d":2}], "move": 4, "hero": true, "unique": true, "wizard": null, "health": 20, "defaultModels": 1, "rd": 10, "rdDamaged": 4, "damagedAt": 10, "keywords": ["Hero", "Unique", "Death", "Ossiarch Bonereapers"], "verified": true },
+    "nagash":          { "name": "Nagash", "weaponList": [{"name":"Alakanash, the Staff of Power","a":4,"hit":"3+","w":"3+","r":2,"d":"D6"},{"name":"Zefet-nebtar, the Mortis Blade","a":4,"hit":"3+","w":"3+","r":2,"d":3}], "weaponsTodo": "Check if a weapon ability or another weapon is below the Mortis Blade.", "hero": true, "unique": true, "wizard": 9, "isWizard": true, "health": 18, "move": 10, "save": "3+", "control": 10, "defaultModels": 1, "rd": 3, "damagedAt": 10, "powerLevelDamaged": -3, "ward": "5+", "castBonus": { "value": 2, "name": "Staff of Power", "lostOnMiscast": true }, "ignoresMiscastStop": true, "keywords": ["Hero", "Unique", "Wizard", "Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Power level = the number in Wizard (9). Battle Damaged: -3, so 6 spells per phase (check the Battle Damaged box on his warscroll)." },
+    "mortek-guard":    { "name": "Mortek Guard", "save": "4+", "ward": "6+", "control": 1, "weaponList": [{"name":"Nadirite Weapons","a":2,"hit":"3+","w":"4+","r":0,"d":1,"tags":["Anti-Cavalry (+1 Rend)"]}], "move": 4, "was": { "move": 5 }, "health": 1, "defaultModels": 10, "keywords": ["Infantry", "Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Unit size." },
+    "immortis-guard":  { "name": "Immortis Guard", "save": "3+", "ward": "6+", "control": 1, "weaponList": [{"name":"Dread Halberd","a":3,"hit":"3+","w":"3+","r":1,"d":2}], "weaponsTodo": "Check if the Dread Halberd has a weapon ability (it was at the edge of the screenshot).", "move": 5, "health": 4, "defaultModels": 3, "keywords": ["Infantry", "Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Unit size." },
+    "kavalos-deathriders": { "name": "Kavalos Deathriders", "save": "4+", "ward": "6+", "control": 1, "weaponList": [{"name":"Kavalos Blades","a":3,"hit":"3+","w":"4+","r":1,"d":1}], "weaponsTodo": "A second weapon (the steed) was cut off in the screenshot: send it.", "move": 10, "health": 3, "defaultModels": 5, "keywords": ["Cavalry", "Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Unit size." },
+    "necropolis-stalkers": { "name": "Necropolis Stalkers", "save": "4+", "ward": "6+", "control": 1, "weaponList": [{"name":"Stalker Blades","a":4,"hit":"3+","w":"3+","r":2,"d":1}], "move": 7, "health": 4, "defaultModels": 3, "keywords": ["Infantry", "Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Unit size." },
+    "morghast-archai": { "name": "Morghast Archai", "save": "3+", "control": 2, "weaponList": [{"name":"Spirit Weapons","a":3,"hit":"3+","w":"2+","r":2,"d":3,"tags":["Anti-Monster (+1 Rend)","Crit (2 Hits)"]}], "move": 10, "health": 6, "defaultModels": 2, "ward": "6+", "keywords": ["Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Unit size." },
+    "gothizzar-harvester": { "name": "Gothizzar Harvester", "save": "4+", "ward": "6+", "control": 5, "weaponList": [{"name":"Soulcrusher Weapons","a":6,"hit":"4+","w":"2+","r":2,"d":3}], "weaponsTodo": "Check if Soulcrusher Weapons has a weapon ability (it was at the edge of the screenshot).", "move": 6, "health": 10, "defaultModels": 1, "tracksFull": true, "keywords": ["Monster", "Death", "Ossiarch Bonereapers"], "verified": true },
+    "mortisan-boneshaper": { "name": "Mortisan Boneshaper", "save": "4+", "ward": "6+", "control": 2, "weaponList": [{"name":"Ossified Talons","a":3,"hit":"4+","w":"4+","r":0,"d":"D3"}], "move": 5, "hero": true, "wizard": 1, "isWizard": true, "health": 5, "was": { "health": 6 }, "defaultModels": 1, "rd": 2, "keywords": ["Hero", "Wizard", "Death", "Ossiarch Bonereapers"], "verified": true },
+    "mortisan-ossifector": { "name": "Mortisan Ossifector", "save": "4+", "ward": "6+", "control": 2, "weaponList": [{"name":"Ossified Talons","a":3,"hit":"4+","w":"4+","r":0,"d":"D3"}], "move": 5, "hero": true, "wizard": 1, "isWizard": true, "health": 5, "was": { "health": 6 }, "defaultModels": 1, "rd": 2, "keywords": ["Hero", "Wizard", "Infantry", "Fly", "Death", "Ossiarch Bonereapers"], "verified": true },
+    "mortisan-soulreaper": { "name": "Mortisan Soulreaper", "save": "4+", "ward": "6+", "control": 2, "weaponList": [{"name":"Soulreaper Scythe","a":4,"hit":"3+","w":"4+","r":2,"d":"D3","tags":["Crit (2 Hits)"]}], "move": 5, "hero": true, "wizard": 1, "isWizard": true, "health": 5, "was": { "health": 6 }, "defaultModels": 1, "rd": 2, "keywords": ["Hero", "Wizard", "Death", "Ossiarch Bonereapers"], "verified": true },
+    "mortis-reapers":  { "name": "Scourge of Aqshy: Mortis Reapers", "save": "5+", "ward": "6+", "control": 1, "weaponList": [{"name":"Reaper's Blades","a":3,"hit":"3+","w":"4+","r":1,"d":1,"tags":["Anti-Hero (+1 Rend)"]}], "move": 6, "health": 2, "defaultModels": 3, "keywords": ["Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Unit size, keywords." }
   },
 
   "profiles": {
@@ -152,7 +152,7 @@ window.OBR_RULES = {
 
     { "id": "pitiless-assault", "name": "Pitiless Assault", "source": "army", "kind": "reaction",
       "phases": ["combat"], "whose": "any", "restriction": "repeatable", "cost": { "rdp": 1 }, "relentless": true,
-      "effects": [ { "on": "actor", "name": "+1 to wound (this Fight)", "until": "endOfPhase", "kind": "buff" } ],
+      "effects": [ { "on": "actor", "name": "+1 to wound (this Fight)", "until": "endOfPhase", "kind": "buff", "weaponMod": { "w": 1 } } ],
       "summary": "Reaction, 1 RDP: +1 to wound for that Fight.",
       "timing": "Reaction: you declared a Fight ability.",
       "declare": "The unit must not have used a Relentless Discipline ability this phase.",
@@ -223,8 +223,8 @@ window.OBR_RULES = {
 
     { "id": "you-dare", "name": "You Dare?!", "source": "katakros", "kind": "active",
       "phases": ["turnStart"], "whose": "any", "restriction": "battle", "cost": null, "special": "youDare",
-      "effects": [ { "on": "actor", "name": "Inda-Khaat +5 attacks", "until": "endOfRound", "kind": "buff" },
-                   { "on": "actor", "name": "Shield Immortis +3 attacks", "until": "endOfRound", "kind": "buff" },
+      "effects": [ { "on": "actor", "name": "Inda-Khaat +5 attacks", "until": "endOfRound", "kind": "buff", "weaponMod": { "weapon": "Inda-Khaat", "a": 5 } },
+                   { "on": "actor", "name": "Shield Immortis +3 attacks", "until": "endOfRound", "kind": "buff", "weaponMod": { "weapon": "The Shield Immortis", "a": 3 } },
                    { "on": "actor", "name": "No Supreme Lord of the Bonereaper Legions", "until": "endOfRound", "kind": "debuff" } ],
       "summary": "Once per battle, when half your starting units are destroyed: +5 attacks Inda-Khaat, +3 attacks Shield Immortis this round; no Supreme Lord of the Bonereaper Legions.",
       "timing": "Start of any turn. Once per battle.",
@@ -367,7 +367,7 @@ window.OBR_RULES = {
     { "id": "refined-creations", "name": "Refined Creations", "source": "mortisan-ossifector", "kind": "active",
       "phases": ["hero"], "whose": "mine", "restriction": "turnArmy", "cost": null, "target": "friendly", "roll": "D6: 3+",
       "targetUnits": ["mortek-crawler", "gothizzar-harvester", "morghast-archai", "morghast-harbingers"],
-      "effects": [ { "on": "target", "name": "+1 Rend (Refined Creations)", "until": "startOfMyNextTurn", "kind": "buff" } ],
+      "effects": [ { "on": "target", "name": "+1 Rend (Refined Creations)", "until": "startOfMyNextTurn", "kind": "buff", "weaponMod": { "r": 1 } } ],
       "summary": "Crawler / Harvester / Morghast within 12\": on 3+, +1 Rend until your next turn.",
       "timing": "Your Hero Phase. Once per turn (army).",
       "declare": "Select a visible eligible friendly unit wholly within 12\": Mortek Crawler, Gothizzar Harvester, Morghast Archai or Morghast Harbingers. Roll a D6.",
@@ -519,15 +519,15 @@ window.OBR_RULES = {
   "manifestations": [
     { "id": "bone-tithe-shrieker", "name": "Bone-tithe Shrieker", "castValue": 6, "setup": "Wholly within 12\" of the caster, visible, more than 9\" from enemy units (to verify).",
       "move": "8\"", "health": 7, "save": "5+", "banishment": "7+", "ward": "6+", "keywords": ["Manifestation", "Endless Spell", "Fly", "Ward (6+)"],
-      "weapons": "Soul-rending Shriek: ranged 12\" (Shoot in Combat) and melee, 4 attacks, Hit 3+, Wound 4+, Rend 1, Damage D3.",
+      "weapons": "Soul-rending Shriek: ranged 12\" (Shoot in Combat) and melee, 4 attacks, Hit 3+, Wound 4+, Rend 1, Damage D3.", "weaponList": [{"name":"Soul-rending Shriek","a":4,"hit":"3+","w":"4+","r":1,"d":"D3","range":"12\"","tags":["Shoot in Combat"]},{"name":"Soul-rending Shriek","a":4,"hit":"3+","w":"4+","r":1,"d":"D3"}],
       "abilities": "No Escape (passive): enemy units within 12\" subtract 1 from their ward rolls.", "verified": true },
     { "id": "nightmare-predator", "name": "Nightmare Predator", "castValue": 6, "setup": "Wholly within 12\" of the caster, visible, more than 9\" from enemy units (to verify).",
       "move": "8\"", "health": 7, "save": "5+", "banishment": "7+", "ward": "6+", "keywords": ["Manifestation", "Endless Spell", "Fly", "Ward (6+)"],
-      "weapons": "Lacerating Claws: melee, 6 attacks, Hit 4+, Wound 2+, Rend 2, Damage 2.",
+      "weapons": "Lacerating Claws: melee, 6 attacks, Hit 4+, Wound 2+, Rend 2, Damage 2.", "weaponList": [{"name":"Lacerating Claws","a":6,"hit":"4+","w":"2+","r":2,"d":2}],
       "abilities": "Death Incarnate (end of any turn): if destroyed or banished this turn and its summoner is still on the battlefield, roll a dice (+1 if it slew enemy models in combat this turn). On 4+ it comes back.", "verified": true },
     { "id": "soulstealer-carrion", "name": "Soulstealer Carrion", "castValue": 6, "setup": "Wholly within 12\" of the caster, visible, more than 9\" from enemy units (to verify).",
       "move": "10\"", "health": 7, "save": "5+", "banishment": "7+", "ward": "6+", "keywords": ["Manifestation", "Endless Spell", "Fly", "Ward (6+)"],
-      "weapons": "Spectral Claws and Beak: melee, 6 attacks, Hit 4+, Wound 2+, Rend 1, Damage D3.",
+      "weapons": "Spectral Claws and Beak: melee, 6 attacks, Hit 4+, Wound 2+, Rend 1, Damage D3.", "weaponList": [{"name":"Spectral Claws and Beak","a":6,"hit":"4+","w":"2+","r":1,"d":"D3"}],
       "abilities": "Aviarch Sentry (passive): enemy units within 6\" get -10 to their control scores.", "verified": true }
   ],
 

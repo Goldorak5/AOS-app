@@ -143,6 +143,8 @@
       if (u.rd == null && d.rd != null) u.rd = d.rd;
       if (u.wizard == null && d.wizard != null) u.wizard = d.wizard;
       if (u.move == null && typeof d.move === 'number') u.move = d.move;
+      /* values corrected from the warscrolls: replace the old default, keep values the user changed */
+      if (d.was) for (var wk in d.was) if (u[wk] === d.was[wk]) u[wk] = d[wk];
     });
     if (!s.setup) s.setup = { done: true, checked: {}, hideout: '', fugitive: '', cards: R.battleTactics.cards.map(function (c) { return c.id; }) };
     if (!s.tactics) s.tactics = [];
@@ -305,6 +307,7 @@
     if (e.flag) out.flag = e.flag;
     if (e.castBonus) out.castBonus = e.castBonus;
     if (e.moveBonus) out.moveBonus = e.moveBonus;
+    if (e.weaponMod) out.weaponMod = e.weaponMod;
     if (extra) for (var k in extra) out[k] = extra[k];
     return out;
   }
@@ -350,6 +353,21 @@
     var bonus = 0, why = [];
     activeEffects(s, u).forEach(function (e) { if (e.moveBonus) { bonus += e.moveBonus; why.push(e.name); } });
     return { base: u.move, bonus: bonus, total: u.move == null ? null : u.move + bonus, why: why };
+  }
+  /* Weapons of a unit with active bonuses (You Dare?!, Pitiless Assault, Refined Creations) */
+  function addRoll(v, n) { if (!n) return v; if (typeof v === 'number') return v + n; var m = /^(\d)\+$/.exec(v); return m ? Math.max(2, +m[1] - n) + '+' : v; }
+  function weaponsOf(s, u, ranged) {
+    var d = unitDef(u.unitId), list = d.weaponList || [], mods = activeEffects(s, u).filter(function (e) { return e.weaponMod; });
+    return list.filter(function (w) { return ranged ? !!w.range : !w.range; }).map(function (w) {
+      var o = { name: w.name, range: w.range, a: w.a, hit: w.hit, w: w.w, r: w.r, d: w.d, tags: w.tags || [], why: [] };
+      mods.forEach(function (e) {
+        var m = e.weaponMod; if (m.weapon && m.weapon !== w.name) return;
+        if (m.a) o.a = addRoll(o.a, m.a); if (m.r) o.r = addRoll(o.r, m.r);
+        if (m.w) o.w = addRoll(o.w, m.w); if (m.hit) o.hit = addRoll(o.hit, m.hit);
+        o.why.push(e.name);
+      });
+      return o;
+    });
   }
   function isBattleDamaged(u) { var d = unitDef(u.unitId); return !!(d.damagedAt && u.damage >= d.damagedAt); }
   /* Power level = the X in Wizard (X). Nagash loses 3 when Battle Damaged. */
@@ -941,7 +959,7 @@
     setDestroyed: setDestroyed, addDamage: addDamage, setInCombat: setInCombat, tflags: tflags, setTurnFlag: setTurnFlag, setFull: setFull,
     effectActive: effectActive, activeEffects: activeEffects, hasFlag: hasFlag, activeEnemyEffects: activeEnemyEffects,
     addManualEffect: addManualEffect, removeEffect: removeEffect, untilText: untilText,
-    heroRD: heroRD, isBattleDamaged: isBattleDamaged, powerLevel: powerLevel, moveOf: moveOf, castLimit: castLimit, rdUsedThisPhase: rdUsedThisPhase, rdUsedThisTurn: rdUsedThisTurn, rdBlocked: rdBlocked,
+    heroRD: heroRD, isBattleDamaged: isBattleDamaged, powerLevel: powerLevel, moveOf: moveOf, weaponsOf: weaponsOf, castLimit: castLimit, rdUsedThisPhase: rdUsedThisPhase, rdUsedThisTurn: rdUsedThisTurn, rdBlocked: rdBlocked,
     controlMods: controlMods, friendlyDestroyed: friendlyDestroyed, youDareThreshold: youDareThreshold,
     castsThisPhase: castsThisPhase, miscastThisTurn: miscastThisTurn, castingMod: castingMod, setMiscast: setMiscast,
     getAbility: getAbility, isUnitSource: isUnitSource, relevantAbilities: relevantAbilities, instances: instances, requiresOk: requiresOk, phaseMatch: phaseMatch, interveners: interveners,

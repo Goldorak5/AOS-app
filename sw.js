@@ -1,6 +1,6 @@
 /* Service worker: keeps a copy of the app so it works offline.
    When you change any file, change CACHE (e.g. obr-v2) so phones get the new version. */
-var CACHE = 'obr-v13';
+var CACHE = 'obr-v14';
 var FILES = ['./', './index.html', './style.css', './rules.js', './engine.js', './tests.js', './app.js', './manifest.json', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', function (e) {

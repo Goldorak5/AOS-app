@@ -390,6 +390,25 @@
       assert(OBR.moveOf(s, n).total === 10, 'back to 10" after the phase');
     });
 
+    test('29. Weapons: Katakros profiles, You Dare?! +5 attacks Inda-Khaat, Pitiless Assault +1 to wound', function () {
+      var s = OBR.newBattle('katakros');
+      var k = find(s, 'katakros');
+      var ws = OBR.weaponsOf(s, k, false);
+      assert(ws.length === 3 && ws[0].name === 'Inda-Khaat' && ws[0].a === 3, '3 weapons, Inda-Khaat 3 attacks');
+      assert(OBR.weaponsOf(s, k, true).length === 0, 'no ranged weapons');
+      s.units.filter(function (u) { return u !== k; }).slice(0, 6).forEach(function (u) { OBR.setDestroyed(s, u.uid, true); });
+      goTo(s, 1, 0, 'turnStart');
+      assert(use(s, 'you-dare', { uid: k.uid }).ok, 'You Dare?!');
+      goTo(s, 1, 0, 'combat'); s.rdp = 5;
+      assert(use(s, 'pitiless-assault', { uid: k.uid }).ok, 'Pitiless Assault');
+      ws = OBR.weaponsOf(s, k, false);
+      assert(ws[0].a === 8 && ws[0].w === '2+', 'Inda-Khaat 8 attacks, wound 2+: ' + ws[0].a + ' ' + ws[0].w);
+      assert(ws[1].a === 10 && ws[1].w === '3+', 'Retinue Blades only +1 to wound');
+      var m = find(s, 'mortek-guard');
+      assert(m.move === 4 && OBR.unitDef('mortek-guard').save === '4+', 'Mortek Guard Move 4, Save 4+');
+      assert(find(s, 'mortisan-boneshaper').health === 5, 'Mortisans have Health 5');
+    });
+
     return results;
   }
 

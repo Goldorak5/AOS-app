@@ -399,6 +399,44 @@
     return h + '</div>';
   }
 
+  /* Combat / Shooting Phase: every unit with its weapons */
+  function weaponRows(list, models) {
+    return list.map(function (w) {
+      var tot = typeof w.a === 'number' && models > 1 ? ' <span class="muted">(x' + models + ' = ' + (w.a * models) + ' attacks)</span>' : '';
+      return '<div class="small-text' + (w.why.length ? ' buff' : '') + '" style="margin-top:4px"><b>' + esc(w.name) + '</b>' + (w.range ? ' ' + esc(w.range) : '') + ': ' +
+        'A ' + w.a + ' · Hit ' + esc(w.hit) + ' · W ' + esc(w.w) + ' · R ' + (w.r ? w.r : '-') + ' · D ' + w.d + tot +
+        (w.tags.length ? ' ' + w.tags.map(function (t) { return '<span class="chip">' + esc(t) + '</span>'; }).join(' ') : '') +
+        (w.why.length ? '<br>' + esc('Includes: ' + w.why.join(', ')) : '') + '</div>';
+    }).join('');
+  }
+  function attackBlock(ranged) {
+    var title = ranged ? 'My units\' shooting' : 'My units in combat';
+    var legend = ranged ? 'Ranged weapons only. A unit in combat cannot shoot, unless the weapon has Shoot in Combat.' :
+      'Per model: multiply the attacks by the models still alive. Gold = a bonus active now. Anti-X (+1 Rend) applies only against that kind of target. Crit (2 Hits): an unmodified 6 to hit scores 2 hits.';
+    var h = '', any = false;
+    OBR.aliveUnits(S).forEach(function (u) {
+      var d = OBR.unitDef(u.unitId), list = OBR.weaponsOf(S, u, ranged);
+      if (ranged && !list.length) return;
+      any = true;
+      var models = u.models || 1;
+      h += '<div class="card"><div class="card-head"><span class="card-title">' + esc(u.name) + '</span><span class="card-sub">Save ' + esc(d.save || '?') + (d.ward ? ' · Ward ' + esc(d.ward) : '') + '</span></div>' +
+        '<div class="chips">' + (models > 1 ? '<span class="chip">' + models + ' models</span>' : '') + (u.inCombat ? '<span class="chip red">In combat</span>' : '') + (d.weaponsTodo ? '<span class="chip warn">to verify</span>' : '') + '</div>';
+      h += list.length ? weaponRows(list, models) : '<div class="muted small-text">Weapons not entered yet.</div>';
+      if (d.weaponsTodo) h += '<div class="small-text muted">' + esc(d.weaponsTodo) + '</div>';
+      h += '</div>';
+    });
+    RULES.manifestations.forEach(function (def) {
+      var mm = S.manifestations[def.id];
+      if (!mm || !mm.onField || !def.weaponList) return;
+      var list = def.weaponList.filter(function (w) { return ranged ? !!w.range : !w.range; }).map(function (w) { return { name: w.name, range: w.range, a: w.a, hit: w.hit, w: w.w, r: w.r, d: w.d, tags: w.tags || [], why: [] }; });
+      if (!list.length) return;
+      any = true;
+      h += '<div class="card"><div class="card-head"><span class="card-title">' + esc(def.name) + '</span><span class="card-sub">Save ' + esc(def.save) + ' · Ward ' + esc(def.ward) + ' · manifestation</span></div>' + weaponRows(list, 1) + '</div>';
+    });
+    if (!any) return '';
+    return '<details class="card" id="attack-list" open><summary>' + title + '</summary><div class="legend">' + legend + '</div>' + h + '</details>';
+  }
+
   /* ---------------- BATTLE tab ---------------- */
   function renderBattle() {
     if (!S.setup.done) { renderSetup(); return; }
@@ -452,6 +490,8 @@
     var notSkipped = function (i) { return skipped.indexOf(keyOf(i)) < 0; };
 
     if (S.phase === 'movement' && who === 'me') h += movementBlock();
+    if (S.phase === 'shooting' && who === 'me') h += attackBlock(true);
+    if (S.phase === 'combat') h += attackBlock(false);
     h += '<h2>Abilities now</h2>';
     var heroWiz = OBR.aliveUnits(S).filter(OBR.isWizard);
     if (S.phase === 'hero' && who === 'me' && !heroWiz.length) h += '<div class="banner">No Wizard in this army: no spells and no manifestations this Hero Phase.</div>';

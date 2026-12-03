@@ -100,7 +100,8 @@
       full: false,
       t: null,
       effects: [],
-      notes: template.notes || ''
+      notes: template.notes || '',
+      enhancements: (template.enhancements || []).slice()
     };
     s.units.push(u);
     return u;
@@ -145,6 +146,8 @@
       if (u.move == null && typeof d.move === 'number') u.move = d.move;
       /* values corrected from the warscrolls: replace the old default, keep values the user changed */
       if (d.was) for (var wk in d.was) if (u[wk] === d.was[wk]) u[wk] = d[wk];
+      if (d.wasModels && u.startModels === d.wasModels * (u.reinforced ? 2 : 1)) { var full = u.models === u.startModels; u.startModels = d.defaultModels * (u.reinforced ? 2 : 1); if (full) u.models = u.startModels; }
+      if (!u.enhancements) u.enhancements = [];
     });
     if (!s.setup) s.setup = { done: true, checked: {}, hideout: '', fugitive: '', cards: R.battleTactics.cards.map(function (c) { return c.id; }) };
     if (!s.tactics) s.tactics = [];
@@ -230,7 +233,7 @@
 
   function armyTemplateOf(s) {
     return s.units.filter(function (u) { return !u.replacement; }).map(function (u) {
-      return { unitId: u.unitId, name: u.name, startModels: u.startModels, health: u.health, rd: u.rd, wizard: u.wizard, move: u.move, reinforced: u.reinforced, notes: u.notes };
+      return { unitId: u.unitId, name: u.name, startModels: u.startModels, health: u.health, rd: u.rd, wizard: u.wizard, move: u.move, reinforced: u.reinforced, notes: u.notes, enhancements: u.enhancements || [] };
     });
   }
 
@@ -359,9 +362,11 @@
   function weaponsOf(s, u, ranged) {
     var d = unitDef(u.unitId), list = d.weaponList || [], mods = activeEffects(s, u).filter(function (e) { return e.weaponMod; });
     return list.filter(function (w) { return ranged ? !!w.range : !w.range; }).map(function (w) {
-      var o = { name: w.name, range: w.range, a: w.a, hit: w.hit, w: w.w, r: w.r, d: w.d, tags: w.tags || [], why: [] };
+      var o = { name: w.name, range: w.range, a: w.a, hit: w.hit, w: w.w, r: w.r, d: w.d, tags: (w.tags || []).slice(), why: [] };
+      if (!w.range) (u.enhancements || []).forEach(function (id) { var en = getAbility(id); if (en && en.weaponTag && o.tags.indexOf(en.weaponTag) < 0) { o.tags.push(en.weaponTag); o.why.push(en.name); } });
       mods.forEach(function (e) {
         var m = e.weaponMod; if (m.weapon && m.weapon !== w.name) return;
+        if (!m.weapon && !m.companion && (w.tags || []).indexOf('Companion') >= 0) return; /* Companion: not affected by the unit's buffs */
         if (m.a) o.a = addRoll(o.a, m.a); if (m.r) o.r = addRoll(o.r, m.r);
         if (m.w) o.w = addRoll(o.w, m.w); if (m.hit) o.hit = addRoll(o.hit, m.hit);
         o.why.push(e.name);
@@ -418,7 +423,21 @@
 
   /* ---------------- abilities ---------------- */
   function getAbility(id) { return R.abilities.filter(function (a) { return a.id === id; })[0]; }
-  function isUnitSource(ab) { return !!R.units[ab.source]; }
+  function isUnitSource(ab) { return !!R.units[ab.source] || ab.source === 'enhancement'; }
+  function owns(u, ab) { return ab.source === 'enhancement' ? (u.enhancements || []).indexOf(ab.enhancement) >= 0 : u.unitId === ab.source; }
+  /* Enhancements: one per group per unit, and each one only once in the army */
+  function enhancementGroupsFor(u) { var hero = isHero(u); return (R.enhancementGroups || []).filter(function (g) { return g.hero === hero; }); }
+  function enhancementOf(u, groupId) { var e = (u.enhancements || []).map(getAbility).filter(function (a) { return a && a.group === groupId; })[0]; return e || null; }
+  function setEnhancement(s, uid, groupId, enhId) {
+    var u = getUnit(s, uid); if (!u) return;
+    pushUndo(s, 'Enhancement ' + u.name);
+    u.enhancements = (u.enhancements || []).filter(function (id) { var a = getAbility(id); return a && a.group !== groupId; });
+    if (enhId) {
+      s.units.forEach(function (o) { if (o.enhancements) o.enhancements = o.enhancements.filter(function (id) { return id !== enhId; }); });
+      u.enhancements.push(enhId);
+      log(s, u.name + ': ' + getAbility(enhId).name);
+    }
+  }
   function requiresOk(s, ab) {
     if (!ab.requires) return true;
     if (ab.requires.formation && s.settings.formation !== ab.requires.formation) return false;
@@ -440,7 +459,8 @@
   /* One "instance" per unit that owns the ability (each tracked separately).
      Army / universal / lore abilities have one instance; the user picks who uses it. */
   function instances(s, ab) {
-    if (isUnitSource(ab)) return aliveUnits(s).filter(function (u) { return u.unitId === ab.source; }).map(function (u) { return { ab: ab, uid: u.uid }; });
+    if (ab.selfDestroyed) return s.units.filter(function (u) { return owns(u, ab); }).map(function (u) { return { ab: ab, uid: u.uid }; });
+    if (isUnitSource(ab)) return aliveUnits(s).filter(function (u) { return owns(u, ab); }).map(function (u) { return { ab: ab, uid: u.uid }; });
     if (ab.source === 'lore' && !aliveUnits(s).some(isWizard)) return [];
     if (ab.manifestation) { var mf = s.manifestations && s.manifestations[ab.manifestation]; if (!mf || !mf.onField) return []; }
     return [{ ab: ab, uid: null }];
@@ -456,7 +476,7 @@
   /* Who can be the "user" of an army / universal / lore ability */
   function actorChoices(s, ab) {
     var alive = aliveUnits(s);
-    if (isUnitSource(ab)) return alive.filter(function (u) { return u.unitId === ab.source; });
+    if (isUnitSource(ab)) return (ab.selfDestroyed ? s.units : alive).filter(function (u) { return owns(u, ab); });
     if (ab.special === 'immortalElite') return alive.filter(isHero);
     if (ab.kind === 'spell') return activePlayer(s) === 'opp' ? interveners(s) : alive.filter(isWizard);
     return alive;
@@ -764,8 +784,10 @@
     if (s.round >= s.maxRounds) { s.finished = true; log(s, 'Battle over'); return { ok: true }; }
     s.round++; s.turn = 0; s.phase = 'roundStart';
     s.cp = s.settings.cpPerRound;
+    var underdog = s.vp.me < s.vp.opp;
+    if (underdog) s.cp += (R.defaults.underdogBonus || 0);
     s.turnOwners[turnKey(s)] = s.first;
-    log(s, 'Battle round ' + s.round + ' (CP set to ' + s.cp + ')');
+    log(s, 'Battle round ' + s.round + ' (CP set to ' + s.cp + (underdog ? ', +1 as the underdog' : '') + ')');
     return { ok: true };
   }
   /* Going back only moves the position: usage, resources and effects stay. */
@@ -802,8 +824,8 @@
     function add(kind, text) { out.push({ kind: kind, text: text }); }
     var stat = (R.reminders.all[ph] || {})[whoseKey(s)] || [];
     var prof = [];
-    var pdef = R.profiles[s.profileId] || {};
-    (pdef.remindersFrom || [s.profileId]).forEach(function (pid) { prof = prof.concat(((R.reminders[pid] || {})[ph] || {})[whoseKey(s)] || []); });
+    /* reminders of a general (Katakros, Nagash) when that unit is in the army */
+    Object.keys(R.reminders).forEach(function (pid) { if (pid !== 'all' && aliveUnits(s).some(function (u) { return u.unitId === pid; })) prof = prof.concat(((R.reminders[pid] || {})[ph] || {})[whoseKey(s)] || []); });
     prof.concat(stat).forEach(function (t) { add('tip', t); });
 
     unitsOf(s, 'katakros').forEach(function (k) { if (isBattleDamaged(k)) add('rule', k.name + ' is Battle Damaged (' + k.damage + ' damage): Relentless Discipline is 4.'); });
@@ -947,6 +969,47 @@
   function loadArmy(storage, profileId) { var t = storage.getItem(KEY + 'army:' + profileId); try { return t ? JSON.parse(t) : null; } catch (e) { return null; } }
   function clearArmy(storage, profileId) { storage.removeItem(KEY + 'army:' + profileId); }
 
+  /* ---------------- army lists (saved on this device) ----------------
+     list = { id, name, limit, units: [ { unitId, reinforced, enhancements: [abilityId] } ] } */
+  function loadLists(storage) { var t = storage.getItem(KEY + 'lists'); try { return t ? JSON.parse(t) : []; } catch (e) { return []; } }
+  function saveLists(storage, lists) { storage.setItem(KEY + 'lists', JSON.stringify(lists)); }
+  function canReinforce(unitId) { var d = unitDef(unitId); return !d.hero && (d.defaultModels || 1) > 1; }
+  function entryPoints(e) {
+    var d = unitDef(e.unitId), p = (d.points || 0) * (e.reinforced ? 2 : 1);
+    (e.enhancements || []).forEach(function (id) { var a = getAbility(id); if (a && a.points) p += a.points; });
+    return p;
+  }
+  function listPoints(list) { return list.units.reduce(function (t, e) { return t + entryPoints(e); }, 0); }
+  function newList(name, limit) { return { id: 'l' + Date.now().toString(36) + Math.floor(Math.random() * 1000), name: name || 'New list', limit: limit || (R.listDefaults || {}).limit || 2000, units: [] }; }
+  function listAddUnit(list, unitId) { list.units.push({ unitId: unitId, reinforced: false, enhancements: [] }); }
+  function listSetEnhancement(list, index, groupId, enhId) {
+    var e = list.units[index]; if (!e) return;
+    e.enhancements = (e.enhancements || []).filter(function (id) { var a = getAbility(id); return a && a.group !== groupId; });
+    if (enhId) {
+      list.units.forEach(function (o) { o.enhancements = (o.enhancements || []).filter(function (id) { return id !== enhId; }); });
+      e.enhancements.push(enhId);
+    }
+  }
+  function listToTemplate(list) {
+    return list.units.filter(function (e) { return R.units[e.unitId]; }).map(function (e) {
+      var d = unitDef(e.unitId);
+      return { unitId: e.unitId, startModels: (d.defaultModels || 1) * (e.reinforced ? 2 : 1), reinforced: !!e.reinforced, enhancements: (e.enhancements || []).slice() };
+    });
+  }
+  function listFromBattle(s, name) {
+    var l = newList(name);
+    s.units.filter(function (u) { return !u.replacement; }).forEach(function (u) { l.units.push({ unitId: u.unitId, reinforced: !!u.reinforced, enhancements: (u.enhancements || []).slice() }); });
+    var p = listPoints(l); l.limit = Math.max(l.limit, Math.ceil(p / 500) * 500);
+    return l;
+  }
+  /* A battle played with a saved list: keeps the list's name */
+  function battleFromList(profileId, list) { var s = newBattle(profileId, listToTemplate(list)); s.listName = list.name; s.listId = list.id; return s; }
+  function practiceFromLists(listA, listB) {
+    var P = newPractice(listToTemplate(listA), listToTemplate(listB));
+    P.sides[PRACTICE_IDS[0]].listName = listA.name; P.sides[PRACTICE_IDS[1]].listName = listB.name;
+    return P;
+  }
+
   var api = {
     PHASES: PHASES, setRules: setRules, rules: rules, clone: clone,
     pos: pos, turnKey: turnKey, phaseKey: phaseKey, activePlayer: activePlayer, isDoubleTurn: isDoubleTurn, phaseDef: phaseDef,
@@ -962,14 +1025,14 @@
     heroRD: heroRD, isBattleDamaged: isBattleDamaged, powerLevel: powerLevel, moveOf: moveOf, weaponsOf: weaponsOf, castLimit: castLimit, rdUsedThisPhase: rdUsedThisPhase, rdUsedThisTurn: rdUsedThisTurn, rdBlocked: rdBlocked,
     controlMods: controlMods, friendlyDestroyed: friendlyDestroyed, youDareThreshold: youDareThreshold,
     castsThisPhase: castsThisPhase, miscastThisTurn: miscastThisTurn, castingMod: castingMod, setMiscast: setMiscast,
-    getAbility: getAbility, isUnitSource: isUnitSource, relevantAbilities: relevantAbilities, instances: instances, requiresOk: requiresOk, phaseMatch: phaseMatch, interveners: interveners,
+    getAbility: getAbility, isUnitSource: isUnitSource, owns: owns, enhancementGroupsFor: enhancementGroupsFor, enhancementOf: enhancementOf, setEnhancement: setEnhancement, relevantAbilities: relevantAbilities, instances: instances, requiresOk: requiresOk, phaseMatch: phaseMatch, interveners: interveners,
     actorChoices: actorChoices, targetChoices: targetChoices, costOf: costOf, availability: availability, restrictionReason: restrictionReason,
     useAbility: useAbility, recordFight: recordFight, fightsAllowed: fightsAllowed,
     summonManifestation: summonManifestation, removeManifestation: removeManifestation, updateManifestation: updateManifestation, canReform: canReform, reformManifestation: reformManifestation,
     nextPhase: nextPhase, prevPhase: prevPhase, goToPhase: goToPhase, setFirst: setFirst, adjust: adjust,
     reminders: reminders, forgotten: forgotten,
     saveBattle: saveBattle, loadBattle: loadBattle, currentProfile: currentProfile,
-    PRACTICE_IDS: PRACTICE_IDS, practiceOtherId: practiceOtherId, newPractice: newPractice, practicePush: practicePush, practiceUndo: practiceUndo, practiceSync: practiceSync, practiceActiveId: practiceActiveId, practiceNav: practiceNav, savePractice: savePractice, loadPractice: loadPractice, saveArmy: saveArmy, loadArmy: loadArmy, clearArmy: clearArmy
+    PRACTICE_IDS: PRACTICE_IDS, practiceOtherId: practiceOtherId, newPractice: newPractice, practicePush: practicePush, practiceUndo: practiceUndo, practiceSync: practiceSync, practiceActiveId: practiceActiveId, practiceNav: practiceNav, savePractice: savePractice, loadPractice: loadPractice, saveArmy: saveArmy, loadLists: loadLists, saveLists: saveLists, canReinforce: canReinforce, entryPoints: entryPoints, listPoints: listPoints, newList: newList, listAddUnit: listAddUnit, listSetEnhancement: listSetEnhancement, listToTemplate: listToTemplate, listFromBattle: listFromBattle, battleFromList: battleFromList, practiceFromLists: practiceFromLists, loadArmy: loadArmy, clearArmy: clearArmy
   };
   root.OBR = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

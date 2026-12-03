@@ -34,7 +34,7 @@
                  until = "endOfPhase" | "endOfTurn" | "endOfRound" | "startOfMyNextTurn"
 */
 window.OBR_RULES = {
-  "version": "0.11.0",
+  "version": "0.17.0",
   "lastUpdated": "2026-12-01",
   "source": "Spec from the user's Age of Sigmar app screenshots and previous battle assistant. Nothing here is verified yet.",
 
@@ -52,7 +52,8 @@ window.OBR_RULES = {
   "defaults": {
     "maxRounds": 5,
     "cpPerRound": 4,
-    "cpNote": "CP given at the start of each battle round. Default 4: verify with your battlepack."
+    "underdogBonus": 1,
+    "cpNote": "Each player gets 4 CP at the start of each battle round. The underdog (the player with fewer victory points) gets 5."
   },
 
   "formations": [
@@ -62,19 +63,21 @@ window.OBR_RULES = {
   ],
 
   "units": {
-    "katakros":        { "name": "Katakros", "save": "3+", "ward": "6+", "control": 10, "weaponList": [{"name":"Inda-Khaat","a":3,"hit":"3+","w":"3+","r":2,"d":3,"tags":["Crit (2 Hits)"]},{"name":"Retinue Blades","a":10,"hit":"3+","w":"4+","r":1,"d":1},{"name":"The Shield Immortis","a":3,"hit":"3+","w":"3+","r":2,"d":2}], "move": 4, "hero": true, "unique": true, "wizard": null, "health": 20, "defaultModels": 1, "rd": 10, "rdDamaged": 4, "damagedAt": 10, "keywords": ["Hero", "Unique", "Death", "Ossiarch Bonereapers"], "verified": true },
-    "nagash":          { "name": "Nagash", "weaponList": [{"name":"Alakanash, the Staff of Power","a":4,"hit":"3+","w":"3+","r":2,"d":"D6"},{"name":"Zefet-nebtar, the Mortis Blade","a":4,"hit":"3+","w":"3+","r":2,"d":3}], "weaponsTodo": "Check if a weapon ability or another weapon is below the Mortis Blade.", "hero": true, "unique": true, "wizard": 9, "isWizard": true, "health": 18, "move": 10, "save": "3+", "control": 10, "defaultModels": 1, "rd": 3, "damagedAt": 10, "powerLevelDamaged": -3, "ward": "5+", "castBonus": { "value": 2, "name": "Staff of Power", "lostOnMiscast": true }, "ignoresMiscastStop": true, "keywords": ["Hero", "Unique", "Wizard", "Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Power level = the number in Wizard (9). Battle Damaged: -3, so 6 spells per phase (check the Battle Damaged box on his warscroll)." },
-    "mortek-guard":    { "name": "Mortek Guard", "save": "4+", "ward": "6+", "control": 1, "weaponList": [{"name":"Nadirite Weapons","a":2,"hit":"3+","w":"4+","r":0,"d":1,"tags":["Anti-Cavalry (+1 Rend)"]}], "move": 4, "was": { "move": 5 }, "health": 1, "defaultModels": 10, "keywords": ["Infantry", "Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Unit size." },
-    "immortis-guard":  { "name": "Immortis Guard", "save": "3+", "ward": "6+", "control": 1, "weaponList": [{"name":"Dread Halberd","a":3,"hit":"3+","w":"3+","r":1,"d":2}], "weaponsTodo": "Check if the Dread Halberd has a weapon ability (it was at the edge of the screenshot).", "move": 5, "health": 4, "defaultModels": 3, "keywords": ["Infantry", "Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Unit size." },
-    "kavalos-deathriders": { "name": "Kavalos Deathriders", "save": "4+", "ward": "6+", "control": 1, "weaponList": [{"name":"Kavalos Blades","a":3,"hit":"3+","w":"4+","r":1,"d":1}], "weaponsTodo": "A second weapon (the steed) was cut off in the screenshot: send it.", "move": 10, "health": 3, "defaultModels": 5, "keywords": ["Cavalry", "Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Unit size." },
-    "necropolis-stalkers": { "name": "Necropolis Stalkers", "save": "4+", "ward": "6+", "control": 1, "weaponList": [{"name":"Stalker Blades","a":4,"hit":"3+","w":"3+","r":2,"d":1}], "move": 7, "health": 4, "defaultModels": 3, "keywords": ["Infantry", "Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Unit size." },
-    "morghast-archai": { "name": "Morghast Archai", "save": "3+", "control": 2, "weaponList": [{"name":"Spirit Weapons","a":3,"hit":"3+","w":"2+","r":2,"d":3,"tags":["Anti-Monster (+1 Rend)","Crit (2 Hits)"]}], "move": 10, "health": 6, "defaultModels": 2, "ward": "6+", "keywords": ["Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Unit size." },
-    "gothizzar-harvester": { "name": "Gothizzar Harvester", "save": "4+", "ward": "6+", "control": 5, "weaponList": [{"name":"Soulcrusher Weapons","a":6,"hit":"4+","w":"2+","r":2,"d":3}], "weaponsTodo": "Check if Soulcrusher Weapons has a weapon ability (it was at the edge of the screenshot).", "move": 6, "health": 10, "defaultModels": 1, "tracksFull": true, "keywords": ["Monster", "Death", "Ossiarch Bonereapers"], "verified": true },
-    "mortisan-boneshaper": { "name": "Mortisan Boneshaper", "save": "4+", "ward": "6+", "control": 2, "weaponList": [{"name":"Ossified Talons","a":3,"hit":"4+","w":"4+","r":0,"d":"D3"}], "move": 5, "hero": true, "wizard": 1, "isWizard": true, "health": 5, "was": { "health": 6 }, "defaultModels": 1, "rd": 2, "keywords": ["Hero", "Wizard", "Death", "Ossiarch Bonereapers"], "verified": true },
-    "mortisan-ossifector": { "name": "Mortisan Ossifector", "save": "4+", "ward": "6+", "control": 2, "weaponList": [{"name":"Ossified Talons","a":3,"hit":"4+","w":"4+","r":0,"d":"D3"}], "move": 5, "hero": true, "wizard": 1, "isWizard": true, "health": 5, "was": { "health": 6 }, "defaultModels": 1, "rd": 2, "keywords": ["Hero", "Wizard", "Infantry", "Fly", "Death", "Ossiarch Bonereapers"], "verified": true },
-    "mortisan-soulreaper": { "name": "Mortisan Soulreaper", "save": "4+", "ward": "6+", "control": 2, "weaponList": [{"name":"Soulreaper Scythe","a":4,"hit":"3+","w":"4+","r":2,"d":"D3","tags":["Crit (2 Hits)"]}], "move": 5, "hero": true, "wizard": 1, "isWizard": true, "health": 5, "was": { "health": 6 }, "defaultModels": 1, "rd": 2, "keywords": ["Hero", "Wizard", "Death", "Ossiarch Bonereapers"], "verified": true },
-    "mortis-reapers":  { "name": "Scourge of Aqshy: Mortis Reapers", "save": "5+", "ward": "6+", "control": 1, "weaponList": [{"name":"Reaper's Blades","a":3,"hit":"3+","w":"4+","r":1,"d":1,"tags":["Anti-Hero (+1 Rend)"]}], "move": 6, "health": 2, "defaultModels": 3, "keywords": ["Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Unit size, keywords." }
+    "katakros":        { "name": "Katakros", "points": 450, "save": "3+", "ward": "6+", "control": 10, "weaponList": [{"name":"Inda-Khaat","a":3,"hit":"3+","w":"3+","r":2,"d":3,"tags":["Crit (2 Hits)"]},{"name":"Retinue Blades","a":10,"hit":"3+","w":"4+","r":1,"d":1},{"name":"The Shield Immortis","a":3,"hit":"3+","w":"3+","r":2,"d":2}], "move": 4, "hero": true, "unique": true, "wizard": null, "health": 20, "defaultModels": 1, "rd": 10, "rdDamaged": 4, "damagedAt": 10, "keywords": ["Hero", "Unique", "Death", "Ossiarch Bonereapers"], "verified": true },
+    "nagash":          { "name": "Nagash", "points": 790, "weaponList": [{"name":"Alakanash, the Staff of Power","a":4,"hit":"3+","w":"3+","r":2,"d":"D6"},{"name":"Zefet-nebtar, the Mortis Blade","a":4,"hit":"3+","w":"3+","r":2,"d":3}], "hero": true, "unique": true, "wizard": 9, "isWizard": true, "health": 18, "move": 10, "save": "3+", "control": 10, "defaultModels": 1, "rd": 3, "damagedAt": 10, "powerLevelDamaged": -3, "ward": "5+", "castBonus": { "value": 2, "name": "Staff of Power", "lostOnMiscast": true }, "ignoresMiscastStop": true, "keywords": ["Warmaster", "Unique", "Hero", "Monster", "Wizard", "Fly", "Death", "Ossiarch Bonereapers"], "verified": true, "todo": "Power level = the number in Wizard (9). Battle Damaged: -3, so 6 spells per phase (check the Battle Damaged box on his warscroll)." },
+    "mortek-guard":    { "name": "Mortek Guard", "points": 100, "save": "4+", "ward": "6+", "control": 1, "weaponList": [{"name":"Nadirite Weapons","a":2,"hit":"3+","w":"4+","r":0,"d":1,"tags":["Anti-Cavalry (+1 Rend)"]}], "move": 4, "was": { "move": 5 }, "health": 1, "defaultModels": 10, "keywords": ["Infantry", "Death", "Ossiarch Bonereapers"], "verified": true },
+    "immortis-guard":  { "name": "Immortis Guard", "points": 150, "save": "3+", "ward": "6+", "control": 1, "weaponList": [{"name":"Dread Halberd","a":3,"hit":"3+","w":"3+","r":1,"d":2}], "move": 5, "health": 4, "defaultModels": 3, "keywords": ["Infantry", "Death", "Ossiarch Bonereapers"], "verified": true },
+    "kavalos-deathriders": { "name": "Kavalos Deathriders", "points": 160, "save": "4+", "ward": "6+", "control": 1, "weaponList": [{"name":"Kavalos Blades","a":3,"hit":"3+","w":"4+","r":1,"d":1},{"name":"Kavalos Steed's Hooves and Teeth","a":2,"hit":"5+","w":"3+","r":0,"d":1,"tags":["Companion"]}], "move": 10, "health": 3, "defaultModels": 5, "keywords": ["Cavalry", "Death", "Ossiarch Bonereapers"], "verified": true },
+    "necropolis-stalkers": { "name": "Necropolis Stalkers", "points": 120, "save": "4+", "ward": "6+", "control": 1, "weaponList": [{"name":"Stalker Blades","a":4,"hit":"3+","w":"3+","r":2,"d":1}], "move": 7, "health": 4, "defaultModels": 3, "keywords": ["Infantry", "Death", "Ossiarch Bonereapers"], "verified": true },
+    "morghast-archai": { "name": "Morghast Archai", "points": 240, "save": "3+", "control": 2, "weaponList": [{"name":"Spirit Weapons","a":3,"hit":"3+","w":"2+","r":2,"d":3,"tags":["Anti-Monster (+1 Rend)","Crit (2 Hits)"]}], "move": 10, "health": 6, "defaultModels": 2, "ward": "6+", "keywords": ["Infantry", "Fly", "Death", "Ossiarch Bonereapers"], "verified": true },
+    "gothizzar-harvester": { "name": "Gothizzar Harvester", "points": 180, "save": "4+", "ward": "6+", "control": 5, "weaponList": [{"name":"Soulcrusher Weapons","a":6,"hit":"4+","w":"2+","r":2,"d":3}], "move": 6, "health": 10, "defaultModels": 1, "tracksFull": true, "keywords": ["Monster", "Death", "Ossiarch Bonereapers"], "verified": true },
+    "mortisan-boneshaper": { "name": "Mortisan Boneshaper", "points": 140, "save": "4+", "ward": "6+", "control": 2, "weaponList": [{"name":"Ossified Talons","a":3,"hit":"4+","w":"4+","r":0,"d":"D3"}], "move": 5, "hero": true, "wizard": 1, "isWizard": true, "health": 5, "was": { "health": 6 }, "defaultModels": 1, "rd": 2, "keywords": ["Hero", "Wizard", "Death", "Ossiarch Bonereapers"], "verified": true },
+    "mortisan-ossifector": { "name": "Mortisan Ossifector", "points": 110, "save": "4+", "ward": "6+", "control": 2, "weaponList": [{"name":"Ossified Talons","a":3,"hit":"4+","w":"4+","r":0,"d":"D3"}], "move": 5, "hero": true, "wizard": 1, "isWizard": true, "health": 5, "was": { "health": 6 }, "defaultModels": 1, "rd": 2, "keywords": ["Hero", "Wizard", "Infantry", "Fly", "Death", "Ossiarch Bonereapers"], "verified": true },
+    "mortisan-soulreaper": { "name": "Mortisan Soulreaper", "points": 110, "save": "4+", "ward": "6+", "control": 2, "weaponList": [{"name":"Soulreaper Scythe","a":4,"hit":"3+","w":"4+","r":2,"d":"D3","tags":["Crit (2 Hits)"]}], "move": 5, "hero": true, "wizard": 1, "isWizard": true, "health": 5, "was": { "health": 6 }, "defaultModels": 1, "rd": 2, "keywords": ["Hero", "Wizard", "Death", "Ossiarch Bonereapers"], "verified": true },
+    "mortis-reapers":  { "name": "Scourge of Aqshy: Mortis Reapers", "points": 90, "save": "5+", "ward": "6+", "control": 1, "weaponList": [{"name":"Reaper's Blades","a":3,"hit":"3+","w":"4+","r":1,"d":1,"tags":["Anti-Hero (+1 Rend)"]}], "move": 6, "health": 2, "defaultModels": 5, "wasModels": 3, "keywords": ["Infantry", "Champion", "Death", "Ossiarch Bonereapers"], "verified": true }
   },
+
+  "listDefaults": { "limit": 2000 },
 
   "profiles": {
     /* Your 2890-point collection split into two armies of about the same points, to play against each other.
@@ -101,7 +104,28 @@ window.OBR_RULES = {
   },
 
 
+  /* Enhancement groups: heroes can take 1 artefact + 1 heroic trait, other units 1 refinement */
+  "enhancementGroups": [
+    { "id": "trait", "name": "Heroic trait (Imbuements of the Tithe-Reapers)", "hero": true },
+    { "id": "artefact", "name": "Artefact (Relics of the Empire)", "hero": true },
+    { "id": "refinement", "name": "Mortisan Refinement", "hero": false }
+  ],
+
   "abilities": [
+    /* ---------- ENHANCEMENTS (picked per unit in the Army tab) ---------- */
+    { "source": "enhancement", "advice": "", "synergies": "", "verified": true, "range": "-", "keywords": [], "id": "manufactured-mind", "name": "Manufactured Mind", "group": "trait", "enhancement": "manufactured-mind", "kind": "active", "phases": ["roundStart"], "whose": "any", "restriction": "battle", "cost": null, "summary": "Once per battle, start of the round: Immortal Elite can pick a friendly OBR Hero that was destroyed.", "timing": "Once per battle, start of the battle round.", "declare": "-", "effect": "This battle round, when you pick the Hero for Immortal Elite, you can pick a friendly OBR Hero that has been destroyed.", "targets": "-" },
+    { "source": "enhancement", "advice": "", "synergies": "", "verified": true, "range": "-", "keywords": [], "id": "immaculate-defender", "name": "Immaculate Defender", "group": "trait", "enhancement": "immaculate-defender", "kind": "passive", "phases": ["combat"], "whose": "any", "restriction": "passive", "cost": null, "summary": "Passive: friendly OBR Infantry wholly within 12\" ignore the first damage point allocated to them in the Combat Phase.", "timing": "Passive, Combat Phase.", "declare": "-", "effect": "Ignore the first damage point allocated to each friendly OBR Infantry unit in the Combat Phase while it is wholly within 12\" of this unit.", "targets": "Friendly OBR Infantry within 12\"" },
+    { "source": "enhancement", "advice": "", "synergies": "", "verified": true, "range": "-", "keywords": [], "id": "imperious-will", "name": "Imperious Will", "group": "trait", "points": 20, "enhancement": "imperious-will", "kind": "reaction", "phases": ["combat"], "whose": "any", "restriction": "repeatable", "cost": null, "summary": "Reaction (20 pts): a non-Hero OBR unit wholly within 12\" fights: roll a D3 against an enemy that did not charge; on 2+, that much mortal damage.", "timing": "Reaction: you declared a Fight ability for a non-Hero OBR unit wholly within 12\" of this unit.", "declare": "Target: an enemy unit in combat with that unit that did not charge this turn.", "effect": "Roll a D3. On a 2+, inflict mortal damage on the target equal to the roll. Usable more than once per phase, but only once per Fight ability.", "targets": "Enemy unit" },
+    { "source": "enhancement", "advice": "", "synergies": "Rally", "verified": true, "range": "-", "keywords": [], "id": "banner-of-old-ossia", "name": "Banner of Old Ossia", "group": "artefact", "enhancement": "banner-of-old-ossia", "kind": "reaction", "phases": ["hero"], "whose": "mine", "restriction": "repeatable", "cost": null, "summary": "Reaction to Rally on an OBR unit wholly within 12\": rally points can also heal another unit or return a slain model.", "timing": "Reaction: you declared the Rally command for a visible OBR unit wholly within 12\" of this unit.", "declare": "-", "effect": "When resolving that Rally, you can also spend rally points: 1 point = Heal (1) another visible friendly non-Hero OBR unit wholly within 12\"; or points equal to a unit's Health = return a slain model to a visible friendly OBR unit wholly within 12\".", "targets": "Friendly OBR units within 12\"" },
+    { "source": "enhancement", "advice": "", "synergies": "", "verified": true, "range": "-", "keywords": [], "id": "scarabaean-cloak", "name": "Scarabaean Cloak", "group": "artefact", "enhancement": "scarabaean-cloak", "kind": "active", "phases": ["movement"], "whose": "mine", "restriction": "battle", "cost": null, "summary": "Once per battle, your Movement Phase: remove this unit and set it up again more than 9\" from all enemies.", "timing": "Once per battle, your Movement Phase.", "declare": "-", "effect": "Remove this unit from the battlefield and set it up again more than 9\" from all enemy units.", "targets": "This unit" },
+    { "source": "enhancement", "advice": "", "synergies": "", "verified": true, "range": "-", "keywords": [], "id": "soulweb-gem", "name": "Soulweb Gem", "group": "artefact", "enhancement": "soulweb-gem", "kind": "active", "phases": ["endTurn"], "whose": "any", "restriction": "battle", "cost": null, "selfDestroyed": true, "summary": "Once per battle, end of any turn, if this unit was destroyed this turn: set up a replacement with only 1 Health left.", "timing": "Once per battle, end of any turn. Only if this unit was destroyed this turn.", "declare": "This unit was destroyed this turn.", "effect": "Set up an identical replacement wholly within friendly territory and not in combat. Then allocate damage points equal to its Health minus 1 (no ward rolls for them).", "targets": "This unit (destroyed)" },
+    { "source": "enhancement", "advice": "", "synergies": "", "verified": true, "range": "-", "keywords": [], "id": "shard-of-necris", "name": "Shard of Necris", "group": "artefact", "enhancement": "shard-of-necris", "kind": "passive", "phases": ["shooting","combat"], "whose": "any", "restriction": "passive", "cost": null, "summary": "Passive: an attack against this unit fails on an unmodified hit roll of 1-4, unless this unit charged this turn.", "timing": "Passive.", "declare": "-", "effect": "If the unmodified hit roll for an attack that targets this unit is 1-4 and this unit did not charge in the same turn, the attack fails and the attack sequence ends.", "targets": "This unit" },
+    { "source": "enhancement", "advice": "", "synergies": "", "verified": true, "range": "-", "keywords": [], "id": "blade-of-the-nadir", "name": "Blade of the Nadir", "group": "artefact", "enhancement": "blade-of-the-nadir", "kind": "passive", "phases": ["combat"], "whose": "any", "restriction": "passive", "cost": null, "summary": "Picked at deployment: one non-Companion melee weapon. Unmodified wound roll of 6 = D3 mortal damage after the Fight.", "timing": "Pick the weapon in the Deployment Phase; then passive.", "declare": "-", "effect": "For the rest of the battle, each unmodified wound roll of 6 with that weapon inflicts D3 mortal damage on the target after the Fight ability has been resolved.", "targets": "Enemy target" },
+    { "source": "enhancement", "advice": "", "synergies": "", "verified": true, "range": "-", "keywords": [], "id": "amulet-of-gnosis", "name": "Amulet of Gnosis", "group": "artefact", "enhancement": "amulet-of-gnosis", "kind": "passive", "phases": ["movement"], "whose": "mine", "restriction": "passive", "cost": null, "summary": "Passive: no mortal damage from Retreat for friendly OBR units wholly within 12\".", "timing": "Passive.", "declare": "-", "effect": "No mortal damage is inflicted on friendly OBR units by Retreat abilities while they are wholly within 12\" of this unit.", "targets": "Friendly OBR units within 12\"" },
+    { "source": "enhancement", "advice": "", "synergies": "", "verified": true, "range": "-", "keywords": [], "id": "perpetually-empowered-weapons", "name": "Perpetually Empowered Weapons", "group": "refinement", "points": 10, "enhancement": "perpetually-empowered-weapons", "kind": "passive", "phases": ["combat"], "whose": "any", "restriction": "passive", "cost": null, "weaponTag": "Crit (2 Hits)", "summary": "Refinement (10 pts): this unit's melee weapons, Companion included, have Crit (2 Hits).", "timing": "Passive.", "declare": "-", "effect": "This unit's melee weapons, including Companion weapons, have Crit (2 Hits).", "targets": "This unit" },
+    { "source": "enhancement", "advice": "", "synergies": "", "verified": true, "range": "-", "keywords": [], "id": "elongated-tibias", "name": "Elongated Tibias", "group": "refinement", "points": 10, "enhancement": "elongated-tibias", "kind": "passive", "phases": ["charge"], "whose": "any", "restriction": "passive", "cost": null, "summary": "Refinement (10 pts): +1 to charge rolls for this unit.", "timing": "Passive.", "declare": "-", "effect": "Add 1 to charge rolls for this unit.", "targets": "This unit" },
+    { "source": "enhancement", "advice": "", "synergies": "", "verified": true, "range": "-", "keywords": [], "id": "utterly-unquestioning", "name": "Utterly Unquestioning", "group": "refinement", "points": 10, "enhancement": "utterly-unquestioning", "kind": "passive", "phases": ["any"], "whose": "any", "restriction": "passive", "cost": null, "summary": "Refinement (10 pts): when this unit uses a Relentless Discipline ability, roll a dice: on 5+ it costs 1 point less.", "timing": "Passive (roll as a reaction).", "declare": "-", "effect": "Each time this unit uses a Relentless Discipline ability, roll a dice. On a 5+, subtract 1 from the relentless discipline points needed for that ability.", "targets": "This unit" },
+
     /* ---------- BATTLE TRAITS ---------- */
     { "id": "immortal-elite", "name": "Immortal Elite", "source": "army", "kind": "active",
       "phases": ["roundStart"], "whose": "any", "restriction": "round", "cost": null, "target": "hero",
@@ -126,7 +150,7 @@ window.OBR_RULES = {
       "range": "-", "keywords": [], "targets": "The unit using it",
       "advice": "Great to reach objectives early. Remember it blocks Running.",
       "synergies": "A unit that used it counts as having used Relentless Discipline: +3 control with Katakros (Mortarch of the Necropolis).",
-      "verified": false },
+      "verified": true },
 
     { "id": "impassive-retreat", "name": "Impassive Retreat", "source": "army", "kind": "active",
       "phases": ["movement"], "whose": "mine", "restriction": "repeatable", "cost": { "rdp": 1 }, "relentless": true,
@@ -138,7 +162,7 @@ window.OBR_RULES = {
       "range": "-", "keywords": [], "targets": "The unit using it",
       "advice": "Get out of a bad combat and charge a better target the same turn.",
       "synergies": "Pairs with Deathrider Wedge hit-and-run.",
-      "verified": false },
+      "verified": true },
 
     { "id": "ruthless-extermination", "name": "Ruthless Extermination", "source": "army", "kind": "reaction",
       "phases": ["shooting"], "whose": "any", "restriction": "turnArmy", "cost": { "rdp": 1 }, "relentless": true,
@@ -146,7 +170,7 @@ window.OBR_RULES = {
       "summary": "Reaction, 1 RDP, once per turn (army): -1 to enemy Ward rolls vs that Shoot.",
       "timing": "Reaction: you declared a Shoot ability.",
       "declare": "The shooting unit must not have used a Relentless Discipline ability this phase.",
-      "effect": "Subtract 1 from enemy Ward rolls against damage inflicted by that Shoot ability.",
+      "effect": "Subtract 1 from ward rolls for damage points inflicted by attacks of that Shoot ability.",
       "range": "-", "keywords": ["Reaction"], "targets": "The shooting unit",
       "advice": "Use it against units with a Ward save.", "synergies": "", "verified": true },
 
@@ -160,18 +184,18 @@ window.OBR_RULES = {
       "range": "-", "keywords": ["Reaction"], "targets": "The fighting unit",
       "advice": "Don't use it on a unit you plan to make fight twice with Katakros: that unit must not have used Relentless Discipline this phase.",
       "synergies": "Conflicts with Supreme Lord of the Bonereaper Legions on the same unit in the same phase.",
-      "verified": false },
+      "verified": true },
 
     { "id": "inviolate-legions", "name": "Inviolate Legions", "source": "army", "kind": "reaction",
       "phases": ["shooting", "combat"], "whose": "opp", "restriction": "repeatable", "cost": { "rdp": 1 }, "relentless": true,
       "effects": [ { "on": "actor", "name": "Ward 5+ vs this attack", "until": "endOfPhase", "kind": "buff" } ],
       "summary": "Reaction, 1 RDP: the targeted unit gets Ward 5+ vs that attack.",
       "timing": "Reaction: your opponent declared an Attack ability targeting an eligible friendly OBR unit.",
-      "declare": "Full declaration requirements: TO VERIFY (screenshot needed).",
+      "declare": "Used by a friendly OBR unit targeted by that Attack ability. Several units can use it in the same phase.",
       "effect": "The target receives Ward 5+ against damage inflicted by that Attack ability. Can be used more than once per phase.",
       "range": "-", "keywords": ["Reaction"], "targets": "The friendly unit being attacked (pick it as the user)",
       "advice": "Save RDP in your opponent's turn for this when your key unit is targeted.", "synergies": "",
-      "verified": false, "todo": "Full declaration requirements." },
+      "verified": true },
 
     { "id": "grim-sentinels", "name": "Grim Sentinels", "source": "army", "kind": "passive",
       "phases": ["combat"], "whose": "any", "restriction": "passive", "requires": { "formation": "grim-sentinels" },
@@ -179,7 +203,7 @@ window.OBR_RULES = {
       "timing": "Battle formation (passive).",
       "declare": "Only if you chose the Grim Sentinels formation.",
       "effect": "Friendly units' melee weapons gain Anti-charge (+1 Rend) while wholly within neutral territory, or wholly within 6\" of both friendly and enemy territory.",
-      "range": "-", "keywords": [], "targets": "-", "advice": "Hold the middle of the board and let them charge you.", "synergies": "", "verified": false },
+      "range": "-", "keywords": [], "targets": "-", "advice": "Hold the middle of the board and let them charge you.", "synergies": "", "verified": true },
 
     /* ---------- KATAKROS ---------- */
     { "id": "aviarch-spymaster", "name": "Aviarch Spymaster", "source": "katakros", "kind": "active",
@@ -397,9 +421,9 @@ window.OBR_RULES = {
       "summary": "D6 per enemy model: mortal on 6 (on 5+ if 3+ Stalkers).",
       "timing": "Any Combat Phase. Once per turn (army).",
       "declare": "Select an enemy unit in combat with the Stalkers.",
-      "effect": "Roll one D6 per model in the enemy unit. Fewer than 3 Stalkers: 1 mortal damage per 6. At least 3 Stalkers: 1 mortal damage per 5+.",
+      "effect": "Roll one D6 per model in the target unit. 1 mortal damage on the target for each 6, or for each 5+ if the Stalkers have 3 or more models.",
       "range": "In combat", "keywords": [], "targets": "Enemy unit in combat",
-      "advice": "Excellent against big infantry hordes.", "synergies": "", "verified": false },
+      "advice": "Excellent against big infantry hordes.", "synergies": "", "verified": true },
 
     /* ---------- MORTIS REAPERS ---------- */
     { "id": "terminate-their-command", "name": "Terminate Their Command", "source": "mortis-reapers", "kind": "active",
@@ -447,57 +471,25 @@ window.OBR_RULES = {
 
     /* ---------- UNIVERSAL (core rules, short summaries, all to verify) ---------- */
     { "id": "rally", "name": "Rally", "source": "universal", "kind": "active",
-      "phases": ["hero"], "whose": "mine", "restriction": "phaseArmy", "cost": { "cp": 1 },
-      "summary": "Command: unit not in combat rolls 6 dice, 4+ = rally points to heal or return models.",
-      "timing": "Your Hero Phase. Command.", "declare": "A friendly unit not in combat.",
-      "effect": "Roll six D6. Each 4+ = 1 rally point. Spend them to heal (1 point = 1 damage) or to return slain models (points = Health of the model).",
-      "range": "-", "keywords": ["Command"], "targets": "Your unit", "advice": "", "synergies": "Legion Quartermaster (+3 dice).", "verified": false },
-    { "id": "redeploy", "name": "Redeploy", "source": "universal", "kind": "reaction",
-      "phases": ["movement"], "whose": "opp", "restriction": "phaseArmy", "cost": { "cp": 1 },
-      "summary": "Command: after an enemy moves within 9\", one of your units not in combat moves D6\".",
-      "timing": "Opponent's Movement Phase. Command.", "declare": "-", "effect": "Move up to D6\", cannot end in combat.",
-      "range": "-", "keywords": ["Command"], "targets": "Your unit", "advice": "", "synergies": "", "verified": false },
-    { "id": "counter-charge", "name": "Counter-charge", "source": "universal", "kind": "reaction",
-      "phases": ["charge"], "whose": "opp", "restriction": "phaseArmy", "cost": { "cp": 2 },
-      "summary": "Command: one of your units can Charge in the opponent's Charge Phase.",
-      "timing": "Opponent's Charge Phase. Command.", "declare": "-", "effect": "Your unit can use a Charge ability.",
-      "range": "-", "keywords": ["Command"], "targets": "Your unit", "advice": "", "synergies": "", "verified": false },
-    { "id": "all-out-attack", "name": "All-out Attack", "source": "universal", "kind": "reaction",
-      "phases": ["shooting", "combat"], "whose": "any", "restriction": "phaseArmy", "cost": { "cp": 1 },
-      "summary": "Command: +1 to hit for that Fight / Shoot.",
-      "timing": "Reaction: you declared a Fight or Shoot ability. Command.", "declare": "-", "effect": "Add 1 to hit rolls for that attack.",
-      "range": "-", "keywords": ["Command"], "targets": "Attacking unit", "advice": "", "synergies": "", "verified": false },
-    { "id": "all-out-defence", "name": "All-out Defence", "source": "universal", "kind": "reaction",
-      "phases": ["shooting", "combat"], "whose": "any", "restriction": "phaseArmy", "cost": { "cp": 1 },
-      "summary": "Command: +1 to save rolls against that attack.",
-      "timing": "Reaction: an enemy declared an Attack ability targeting your unit. Command.", "declare": "-", "effect": "Add 1 to save rolls for that attack.",
-      "range": "-", "keywords": ["Command"], "targets": "Your unit", "advice": "", "synergies": "", "verified": false },
+      "phases": ["hero"], "whose": "any", "restriction": "phaseArmy", "cost": { "cp": 1 },
+      "summary": "Command, 1 CP, any Hero Phase: a unit not in combat makes 6 rally rolls; each 4+ = 1 rally point to heal or return models.",
+      "timing": "Any Hero Phase. Command.", "declare": "A friendly unit that is not in combat.",
+      "effect": "Make 6 rally rolls (D6). Each 4+ gives 1 rally point. Spend them in any mix: 1 point = Heal (1) that unit; points equal to its Health = return 1 slain model to it. Unspent points are lost.",
+      "range": "-", "keywords": ["Command"], "targets": "Your unit", "advice": "", "synergies": "Banner of Old Ossia (spend rally points on other units).", "verified": true },
+    { "id": "redeploy", "name": "Redeploy", "source": "universal", "kind": "active", "phases": ["movement"], "whose": "opp", "restriction": "phaseArmy", "cost": {"cp":1}, "summary": "Command, 1 CP: in the enemy Movement Phase, a unit not in combat moves up to D6\".", "timing": "Opponent's Movement Phase. Command.", "declare": "A friendly unit that is not in combat.", "effect": "Each model in that unit can move up to D6\". It cannot pass through or end within the combat range of an enemy unit. Keywords: Run, Move.", "keywords": ["Command","Run","Move"], "targets": "Your unit", "advice": "", "synergies": "", "verified": true },
+    { "id": "counter-charge", "name": "Counter-charge", "source": "universal", "kind": "active", "phases": ["charge"], "whose": "opp", "restriction": "phaseArmy", "cost": {"cp":2}, "summary": "Command, 2 CP: in the enemy Charge Phase, a unit not in combat can Charge.", "timing": "Opponent's Charge Phase. Command.", "declare": "A friendly unit that is not in combat.", "effect": "That unit can use a Charge ability as if it were your Charge Phase.", "keywords": ["Command"], "targets": "Your unit", "advice": "", "synergies": "", "verified": true },
+    { "id": "all-out-attack", "name": "All-out Attack", "source": "universal", "kind": "reaction", "phases": ["shooting","combat"], "whose": "any", "restriction": "phaseArmy", "cost": {"cp":1}, "effects": [{"on":"actor","name":"All-out Attack: +1 to hit (this attack)","until":"endOfPhase","kind":"buff","weaponMod":{"hit":1,"companion":true}},{"on":"actor","name":"All-out Attack: -1 to save rolls (rest of the turn)","until":"endOfTurn","kind":"debuff"}], "summary": "Reaction, 1 CP: +1 to hit for that attack (Companion weapons too), but -1 to save for the rest of the turn.", "timing": "Reaction: you declared an Attack ability. Command.", "declare": "The unit using that Attack ability.", "effect": "Add 1 to hit rolls for that Attack ability, also for Companion weapons. For the rest of the turn, subtract 1 from save rolls for that unit.", "keywords": ["Command"], "targets": "Attacking unit", "advice": "", "synergies": "", "verified": true },
+    { "id": "all-out-defence", "name": "All-out Defence", "source": "universal", "kind": "reaction", "phases": ["shooting","combat"], "whose": "any", "restriction": "phaseArmy", "cost": {"cp":1}, "summary": "Reaction, 1 CP: +1 to save rolls for a unit targeted by an enemy attack.", "timing": "Reaction: your opponent declared an Attack ability. Command.", "declare": "A unit targeted by that Attack ability.", "effect": "Add 1 to save rolls for that unit until that Attack ability has been resolved.", "keywords": ["Command"], "targets": "Your unit", "advice": "", "synergies": "Inviolate Legions (Ward 5+) on the same attack.", "verified": true },
     { "id": "magical-intervention", "name": "Magical Intervention", "source": "universal", "kind": "reaction",
       "phases": ["hero"], "whose": "opp", "restriction": "phaseArmy", "cost": { "cp": 1 }, "target": "friendlyWizard",
       "effects": [ { "on": "target", "name": "Magical Intervention: can cast 1 spell or summon now (-1 to cast)", "until": "endOfPhase", "kind": "buff", "flag": "magicalIntervention", "castBonus": -1 } ],
       "summary": "Command, 1 CP: one Wizard can cast a spell (or summon a manifestation) in the opponent's Hero Phase, -1 to cast.",
-      "timing": "Opponent's Hero Phase. Command.", "declare": "Pick a friendly Wizard.", "effect": "That Wizard can use one Spell ability as if it were your Hero Phase. Subtract 1 from the casting roll. After you choose it, its spells and the manifestation summons are unlocked in the Battle tab until it casts.",
-      "range": "-", "keywords": ["Command"], "targets": "Your Wizard", "advice": "", "synergies": "", "verified": false },
-    { "id": "covering-fire", "name": "Covering Fire", "source": "universal", "kind": "reaction",
-      "phases": ["charge"], "whose": "opp", "restriction": "phaseArmy", "cost": { "cp": 1 },
-      "summary": "Command: shoot the closest enemy in the opponent's Charge Phase (-1 to hit).",
-      "timing": "Opponent's Charge Phase. Command.", "declare": "A unit not in combat.", "effect": "Shoot, targeting the closest enemy, -1 to hit.",
-      "range": "-", "keywords": ["Command"], "targets": "Your unit", "advice": "", "synergies": "Ruthless Extermination", "verified": false },
-    { "id": "at-the-double", "name": "At the Double", "source": "universal", "kind": "active",
-      "phases": ["movement"], "whose": "mine", "restriction": "phaseArmy", "cost": { "cp": 1 },
-      "summary": "Command: a unit that Runs moves 6\" instead of rolling.",
-      "timing": "Your Movement Phase. Command.", "declare": "-", "effect": "Don't roll for the Run: it is 6\".",
-      "range": "-", "keywords": ["Command"], "targets": "Your unit", "advice": "Can't be used by a unit that used Remorseless March (it cannot Run).", "synergies": "", "verified": false },
-    { "id": "forward-to-victory", "name": "Forward to Victory", "source": "universal", "kind": "active",
-      "phases": ["charge"], "whose": "mine", "restriction": "phaseArmy", "cost": { "cp": 1 },
-      "summary": "Command: re-roll a charge roll.",
-      "timing": "Your Charge Phase. Command.", "declare": "-", "effect": "Re-roll the charge roll.",
-      "range": "-", "keywords": ["Command"], "targets": "Your unit", "advice": "", "synergies": "", "verified": false },
-    { "id": "power-through", "name": "Power Through", "source": "universal", "kind": "active",
-      "phases": ["combat"], "whose": "any", "restriction": "phaseArmy", "cost": { "cp": 2 },
-      "summary": "Command at end of combat: D3 mortal to an enemy and move through it (to verify).",
-      "timing": "End of any Combat Phase. Command.", "declare": "To verify.", "effect": "To verify against the core rules.",
-      "range": "-", "keywords": ["Command"], "targets": "-", "advice": "", "synergies": "", "verified": false },
+      "timing": "Enemy Hero Phase. Command.", "declare": "Pick a friendly Wizard (or Priest).", "effect": "That unit can use a Spell (or Prayer, Banish) ability as if it were your Hero Phase, with -1 to the casting (or chanting) roll. After you choose it, its spells and the manifestation summons are unlocked in the Battle tab until it casts.",
+      "range": "-", "keywords": ["Command"], "targets": "Your Wizard", "advice": "", "synergies": "", "verified": true },
+    { "id": "covering-fire", "name": "Covering Fire", "source": "universal", "kind": "active", "phases": ["shooting"], "whose": "opp", "restriction": "phaseArmy", "cost": {"cp":1}, "summary": "Command, 1 CP: in the enemy Shooting Phase, a unit not in combat shoots the closest enemy (-1 to hit).", "timing": "Opponent's Shooting Phase. Command.", "declare": "A friendly unit that did not Run this turn and is not in combat. Target: the closest enemy unit it can shoot (not a manifestation or faction terrain).", "effect": "Resolve shooting attacks against that target, with -1 to the hit rolls.", "keywords": ["Command","Attack","Shoot"], "targets": "Your unit", "advice": "Only units with ranged weapons (in your armies: the Bone-tithe Shrieker).", "synergies": "Ruthless Extermination", "verified": true },
+    { "id": "at-the-double", "name": "At the Double", "source": "universal", "kind": "reaction", "phases": ["movement"], "whose": "mine", "restriction": "phaseArmy", "cost": {"cp":1}, "summary": "Reaction, 1 CP: when a unit Runs, no run roll: it moves Move + 6\".", "timing": "Reaction: you declared a Run ability. Command.", "declare": "The unit using that Run ability.", "effect": "Do not make a run roll. Add 6\" to the Move characteristic for that Run instead.", "keywords": ["Command"], "targets": "Your unit", "advice": "Not for a unit that used Remorseless March (it cannot Run).", "synergies": "", "verified": true },
+    { "id": "forward-to-victory", "name": "Forward to Victory", "source": "universal", "kind": "reaction", "phases": ["charge"], "whose": "any", "restriction": "phaseArmy", "cost": {"cp":1}, "summary": "Reaction, 1 CP: re-roll the charge roll.", "timing": "Reaction: you declared a Charge ability. Command.", "declare": "The unit using that Charge ability.", "effect": "You can re-roll the charge roll.", "keywords": ["Command"], "targets": "Your unit", "advice": "", "synergies": "Counter-charge in the enemy Charge Phase.", "verified": true },
+    { "id": "power-through", "name": "Power Through", "source": "universal", "kind": "active", "phases": ["endTurn"], "whose": "any", "restriction": "phaseArmy", "cost": {"cp":1}, "summary": "Command, 1 CP, end of any turn: a unit that charged deals D3 mortal damage to an enemy in combat with lower Health, then moves.", "timing": "End of any turn. Command.", "declare": "A friendly unit that charged this turn. Target: an enemy unit in combat with it, with a lower Health characteristic.", "effect": "Inflict D3 mortal damage on the target. Then the unit can move up to its Move. It can pass through and end within the combat range of enemies that were in combat with it, but not other enemies. It does not have to end in combat.", "keywords": ["Command","Move"], "targets": "Your unit", "advice": "Great for Kavalos (Health 3) or the Harvester (10) against weaker units.", "synergies": "", "verified": true },
 
     /* ---------- MANIFESTATIONS (shown only while on the battlefield) ---------- */
     { "id": "no-escape", "name": "No Escape", "source": "manifestation", "manifestation": "bone-tithe-shrieker", "kind": "passive",
@@ -516,8 +508,16 @@ window.OBR_RULES = {
       "advice": "Fly it (Move 10\") onto a contested objective to steal it before the end of the turn.", "synergies": "Mortarch of the Necropolis (+3 control)", "verified": true }
   ],
 
+  /* Faction terrain: fights in the Combat Phase like a unit */
+  "terrain": [
+    { "id": "bone-tithe-nexus", "name": "Bone-tithe Nexus", "health": 13, "save": "4+", "terrainAbilities": ["Unstable", "Cover"],
+      "weaponList": [ { "name": "Almighty Obsidian Blade", "a": 2, "hit": "4+", "w": "2+", "r": 2, "d": 3 } ],
+      "auraByRound": [9, 12, 15, 18, 21],
+      "abilities": "Deadly Aura (passive): enemy units cannot be set up within X\" of this terrain feature. X depends on the battle round: 1: 9\", 2: 12\", 3: 15\", 4: 18\", 5: 21\"." }
+  ],
+
   "manifestations": [
-    { "id": "bone-tithe-shrieker", "name": "Bone-tithe Shrieker", "castValue": 6, "setup": "Wholly within 12\" of the caster, visible, more than 9\" from enemy units (to verify).",
+    { "id": "bone-tithe-shrieker", "name": "Bone-tithe Shrieker", "castValue": 6, "setup": "Wholly within 12\" of the caster, visible to them, more than 9\" from all enemy units. Only if there is no friendly Bone-tithe Shrieker on the battlefield.",
       "move": "8\"", "health": 7, "save": "5+", "banishment": "7+", "ward": "6+", "keywords": ["Manifestation", "Endless Spell", "Fly", "Ward (6+)"],
       "weapons": "Soul-rending Shriek: ranged 12\" (Shoot in Combat) and melee, 4 attacks, Hit 3+, Wound 4+, Rend 1, Damage D3.", "weaponList": [{"name":"Soul-rending Shriek","a":4,"hit":"3+","w":"4+","r":1,"d":"D3","range":"12\"","tags":["Shoot in Combat"]},{"name":"Soul-rending Shriek","a":4,"hit":"3+","w":"4+","r":1,"d":"D3"}],
       "abilities": "No Escape (passive): enemy units within 12\" subtract 1 from their ward rolls.", "verified": true },

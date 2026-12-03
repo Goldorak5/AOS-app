@@ -44,7 +44,8 @@
     OBR.PRACTICE_IDS.forEach(function (id) { P.sides[id].skipped = {}; });
     S = P.sides[P.view];
   }
-  function sideName(id) { return RULES.profiles[id].name.replace(/\s*\(.*\)$/, ''); }
+  function sideName(id) { var sd = P && P.sides[id]; return (sd && sd.listName) || RULES.profiles[id].name.replace(/\s*\(.*\)$/, ''); }
+  function armyName(s) { return s.listName || RULES.profiles[s.profileId].name; }
   function otherSide() { return P.sides[OBR.practiceOtherId(S.profileId)]; }
   function turnText(who, upper) {
     var t = P ? sideName(who === 'me' ? S.profileId : OBR.practiceOtherId(S.profileId)) + "'s turn" : (who === 'me' ? 'My turn' : "Opponent's turn");
@@ -89,14 +90,14 @@
   function sourceName(ab) {
     if (RULES.units[ab.source]) return RULES.units[ab.source].name;
     if (ab.manifestation) { var md = RULES.manifestations.filter(function (m) { return m.id === ab.manifestation; })[0]; if (md) return md.name; }
-    return { army: 'Battle trait', universal: 'Core rules', lore: 'Spell lore' }[ab.source] || ab.source;
+    return { army: 'Battle trait', universal: 'Core rules', lore: 'Spell lore', enhancement: 'Enhancement' }[ab.source] || ab.source;
   }
   function isNow(ab) { return OBR.requiresOk(S, ab) && OBR.phaseMatch(S, ab); }
   function skippedNow() { return S.skipped[OBR.phaseKey(S)] || []; }
 
   /* ---------------- header ---------------- */
   function renderTop() {
-    document.getElementById('top-army').textContent = (P ? 'Practice · ' : '') + RULES.profiles[S.profileId].name;
+    document.getElementById('top-army').textContent = (P ? 'Practice · ' : '') + armyName(S);
     var who = turnText(OBR.activePlayer(S));
     document.getElementById('top-where').textContent = 'Round ' + S.round + '/' + S.maxRounds + ' · ' + who + ' · ' + OBR.phaseDef(S.phase).name + (S.finished ? ' · BATTLE OVER' : '');
     document.getElementById('top-counters').innerHTML =
@@ -412,7 +413,7 @@
   function attackBlock(ranged) {
     var title = ranged ? 'My units\' shooting' : 'My units in combat';
     var legend = ranged ? 'Ranged weapons only. A unit in combat cannot shoot, unless the weapon has Shoot in Combat.' :
-      'Per model: multiply the attacks by the models still alive. Gold = a bonus active now. Anti-X (+1 Rend) applies only against that kind of target. Crit (2 Hits): an unmodified 6 to hit scores 2 hits.';
+      'Per model: multiply the attacks by the models still alive. Gold = a bonus active now. Anti-X (+1 Rend) applies only against that kind of target. Crit (2 Hits): an unmodified 6 to hit scores 2 hits. Companion: the bonuses of the unit do not apply to that weapon.';
     var h = '', any = false;
     OBR.aliveUnits(S).forEach(function (u) {
       var d = OBR.unitDef(u.unitId), list = OBR.weaponsOf(S, u, ranged);
@@ -424,6 +425,12 @@
       h += list.length ? weaponRows(list, models) : '<div class="muted small-text">Weapons not entered yet.</div>';
       if (d.weaponsTodo) h += '<div class="small-text muted">' + esc(d.weaponsTodo) + '</div>';
       h += '</div>';
+    });
+    if (!ranged) (RULES.terrain || []).forEach(function (tr) {
+      var list = tr.weaponList.map(function (w) { return { name: w.name, a: w.a, hit: w.hit, w: w.w, r: w.r, d: w.d, tags: w.tags || [], why: [] }; });
+      h += '<div class="card"><div class="card-head"><span class="card-title">' + esc(tr.name) + '</span><span class="card-sub">Save ' + esc(tr.save) + ' · Health ' + tr.health + '</span></div>' +
+        '<div class="chips"><span class="chip">Faction terrain: only if it is on the battlefield</span>' + tr.terrainAbilities.map(function (x) { return '<span class="chip">' + esc(x) + '</span>'; }).join('') + (tr.todo ? '<span class="chip warn">to verify</span>' : '') + '</div>' +
+        weaponRows(list, 1) + (tr.auraByRound ? '<div class="small-text"><b>Deadly Aura now: ' + tr.auraByRound[Math.min(S.round, tr.auraByRound.length) - 1] + '"</b> (enemies cannot be set up that close).</div>' : '') + (tr.abilities ? '<div class="small-text muted">' + esc(tr.abilities) + '</div>' : '') + (tr.todo ? '<div class="small-text muted">' + esc(tr.todo) + '</div>' : '') + '</div>';
     });
     RULES.manifestations.forEach(function (def) {
       var mm = S.manifestations[def.id];
@@ -582,7 +589,17 @@
       '<button class="btn small" data-action="effect-add" data-uid="' + u.uid + '">Add</button></div>';
 
     // ability uses
-    var abs = RULES.abilities.filter(function (a) { return a.source === u.unitId; });
+    h += '<h3>Enhancements</h3>';
+    OBR.enhancementGroupsFor(u).forEach(function (g) {
+      var cur = OBR.enhancementOf(u, g.id);
+      h += '<label class="field">' + esc(g.name) + '<select data-enh="' + g.id + '" data-uid="' + u.uid + '"><option value="">None</option>' +
+        RULES.abilities.filter(function (a) { return a.source === 'enhancement' && a.group === g.id; }).map(function (a) {
+          var other = S.units.filter(function (o) { return o.uid !== u.uid && (o.enhancements || []).indexOf(a.id) >= 0; })[0];
+          return '<option value="' + a.id + '"' + (cur && cur.id === a.id ? ' selected' : '') + '>' + esc(a.name) + (a.points ? ' (' + a.points + ' pts)' : '') + (other ? ' — on ' + esc(other.name) : '') + '</option>';
+        }).join('') + '</select></label>';
+      if (cur) h += '<div class="small-text muted">' + esc(cur.summary) + '</div>';
+    });
+    var abs = RULES.abilities.filter(function (a) { return OBR.owns(u, a); });
     if (abs.length) {
       h += '<h3>Abilities</h3>';
       abs.forEach(function (a) {
@@ -603,8 +620,64 @@
     return '<button class="btn small ' + (on ? 'on' : '') + '" data-action="flag" data-uid="' + u.uid + '" data-flag="' + flag + '">' + (on ? '✔ ' : '') + label + '</button>';
   }
 
+  /* ---------------- LISTS (saved army lists) ---------------- */
+  function getLists() { return OBR.loadLists(store); }
+  function findList(id) { return getLists().filter(function (l) { return l.id === id; })[0] || null; }
+  function updateList(id, fn) { var ls = getLists(); var l = ls.filter(function (x) { return x.id === id; })[0]; if (!l) return; fn(l); OBR.saveLists(store, ls); }
+  function pointsChip(l) { var p = OBR.listPoints(l); return '<span class="chip ' + (p > l.limit ? 'red' : 'green') + '">' + p + ' / ' + l.limit + ' pts</span>'; }
+  function renderLists() {
+    if (ui.editList && findList(ui.editList)) return renderListEditor(findList(ui.editList));
+    var ls = getLists(), h = '';
+    h += '<div class="legend">Make army lists, save them on this phone, then start a battle or a practice game with them. Lists are in the backup file too (Settings).</div>';
+    h += '<div class="row" style="margin:8px 0"><button class="btn gold grow" data-action="list-new">+ New list</button><button class="btn grow" data-action="list-from-battle">Save the current army as a list</button></div>';
+    if (!ls.length) h += '<div class="muted small-text">No list yet.</div>';
+    ls.forEach(function (l) {
+      h += '<div class="card"><div class="card-head"><span class="card-title">' + esc(l.name) + '</span>' + pointsChip(l) + '</div>' +
+        '<div class="small-text muted">' + l.units.map(function (e) { return esc(OBR.unitDef(e.unitId).name) + (e.reinforced ? ' (R)' : ''); }).join(', ') + '</div>' +
+        '<div class="row" style="margin-top:6px"><button class="btn small gold" data-action="list-edit" data-list="' + l.id + '">Edit</button>' +
+        '<button class="btn small" data-action="list-play" data-list="' + l.id + '">Battle with it</button>' +
+        '<button class="btn small" data-action="list-copy" data-list="' + l.id + '">Copy</button>' +
+        '<button class="btn small" data-action="list-delete" data-list="' + l.id + '">Delete</button></div></div>';
+    });
+    if (ls.length >= 2) {
+      var opts = function (sel) { return ls.map(function (l) { return '<option value="' + l.id + '"' + (l.id === sel ? ' selected' : '') + '>' + esc(l.name) + '</option>'; }).join(''); };
+      h += '<h2>Practice game with two lists</h2><div class="stack"><label class="field">First army<select id="practice-list-a">' + opts(ls[0].id) + '</select></label>' +
+        '<label class="field">Second army<select id="practice-list-b">' + opts(ls[1].id) + '</select></label>' +
+        '<button class="btn gold" data-action="list-practice">Start the practice game</button></div>';
+    }
+    return h;
+  }
+  function renderListEditor(l) {
+    var h = '<div class="row" style="margin:6px 0"><button class="btn small" data-action="list-back">‹ All lists</button><button class="btn small gold" data-action="list-play" data-list="' + l.id + '">Battle with it</button></div>';
+    h += '<div class="stack"><label class="field">List name<input type="text" data-listfield="name" value="' + esc(l.name) + '"></label>' +
+      '<label class="field">Points limit<input type="number" inputmode="numeric" min="0" step="10" data-listfield="limit" value="' + l.limit + '"></label></div>';
+    var p = OBR.listPoints(l);
+    h += '<div class="chips" style="margin:8px 0">' + pointsChip(l) + (p > l.limit ? '<span class="chip red">' + (p - l.limit) + ' pts over</span>' : '<span class="chip">' + (l.limit - p) + ' pts left</span>') + '</div>';
+    l.units.forEach(function (e, i) {
+      var d = OBR.unitDef(e.unitId);
+      h += '<div class="card"><div class="card-head"><span class="card-title">' + esc(d.name) + '</span><span class="card-sub">' + OBR.entryPoints(e) + ' pts · ' + ((d.defaultModels || 1) * (e.reinforced ? 2 : 1)) + ' model(s)</span></div>';
+      OBR.enhancementGroupsFor(e).forEach(function (g) {
+        var cur = (e.enhancements || []).filter(function (id) { var ab = OBR.getAbility(id); return ab && ab.group === g.id; })[0] || '';
+        h += '<label class="field">' + esc(g.name) + '<select data-listenh="' + g.id + '" data-index="' + i + '"><option value="">None</option>' +
+          RULES.abilities.filter(function (ab) { return ab.source === 'enhancement' && ab.group === g.id; }).map(function (ab) {
+            var other = l.units.filter(function (o, j) { return j !== i && (o.enhancements || []).indexOf(ab.id) >= 0; })[0];
+            return '<option value="' + ab.id + '"' + (cur === ab.id ? ' selected' : '') + '>' + esc(ab.name) + (ab.points ? ' (' + ab.points + ' pts)' : '') + (other ? ' — on ' + esc(OBR.unitDef(other.unitId).name) : '') + '</option>';
+          }).join('') + '</select></label>';
+      });
+      h += '<div class="row" style="margin-top:6px">' + (OBR.canReinforce(e.unitId) ? '<button class="btn small ' + (e.reinforced ? 'on' : '') + '" data-action="list-reinforce" data-index="' + i + '">' + (e.reinforced ? '✔ Reinforced' : 'Reinforce') + '</button>' : '') +
+        '<button class="btn small" data-action="list-remove" data-index="' + i + '">Remove</button></div></div>';
+    });
+    h += '<h2>Add a unit</h2><div class="row"><select class="grow" style="flex:1" id="list-add-select">' +
+      Object.keys(RULES.units).map(function (id) { var d = RULES.units[id]; return '<option value="' + id + '">' + esc(d.name) + (d.points ? ' (' + d.points + ' pts)' : '') + '</option>'; }).join('') +
+      '</select><button class="btn gold" data-action="list-add">Add</button></div>';
+    return h;
+  }
+
   function renderArmy() {
-    var h = '<h2>' + esc(RULES.profiles[S.profileId].name) + '</h2>';
+    var h = '<div class="row" style="margin-bottom:6px"><button class="btn grow ' + (ui.armyView !== 'lists' ? 'on' : '') + '" data-action="army-view" data-view="battle">This battle</button>' +
+      '<button class="btn grow ' + (ui.armyView === 'lists' ? 'on' : '') + '" data-action="army-view" data-view="lists">My lists</button></div>';
+    if (ui.armyView === 'lists') { view.innerHTML = h + renderLists(); return; }
+    h += '<h2>' + esc(armyName(S)) + '</h2>';
     h += '<div class="legend">Tap a unit to open it. Changes here count for this battle; save the list as your default in Settings.</div>';
     var alive = S.units.filter(function (u) { return !u.destroyed; }), dead = S.units.filter(function (u) { return u.destroyed; });
     h += alive.map(unitCard).join('');
@@ -730,7 +803,7 @@
     h += '<h2>Battlepack</h2><div class="stack">' +
       '<label class="field">Battle formation<select data-setting="formation">' + RULES.formations.map(function (f) { return '<option value="' + f.id + '"' + (st.formation === f.id ? ' selected' : '') + '>' + esc(f.name) + '</option>'; }).join('') + '</select></label>' +
       '<label class="toggle"><input type="checkbox" data-setting="fury"' + (st.fury ? ' checked' : '') + '> This game uses the fury mechanic</label>' +
-      '<label class="field">CP at the start of each battle round<input type="number" inputmode="numeric" min="0" data-setting="cpPerRound" value="' + st.cpPerRound + '"></label>' +
+      '<label class="field">CP at the start of each battle round (+1 for the underdog, automatic)<input type="number" inputmode="numeric" min="0" data-setting="cpPerRound" value="' + st.cpPerRound + '"></label>' +
       '<label class="field">Number of battle rounds<input type="number" inputmode="numeric" min="1" data-setting="maxRounds" value="' + S.maxRounds + '"></label>' +
       '<div class="legend">' + esc(RULES.defaults.cpNote) + '</div></div>';
 
@@ -826,7 +899,8 @@
           if (!confirm('Start a new practice game? The current one will be replaced.')) return;
           var tk = OBR.armyTemplateOf(P.sides.katakros), tn = OBR.armyTemplateOf(P.sides.nagash);
           var sk = P.sides.katakros.settings, sn = P.sides.nagash.settings;
-          P = OBR.newPractice(tk, tn); P.sides.katakros.settings = sk; P.sides.nagash.settings = sn;
+          var nk = P.sides.katakros.listName, nn2 = P.sides.nagash.listName;
+          P = OBR.newPractice(tk, tn); P.sides.katakros.settings = sk; P.sides.nagash.settings = sn; P.sides.katakros.listName = nk; P.sides.nagash.listName = nn2;
           OBR.PRACTICE_IDS.forEach(function (id) { P.sides[id].skipped = {}; P.sides[id].cp = P.sides[id].settings.cpPerRound; });
           S = P.sides[P.view]; ui.tab = 'battle'; toast('New practice game started.'); changed(); return;
       }
@@ -885,6 +959,38 @@
       case 'reinforce': OBR.reinforceUnit(S, uid); changed(); return;
       case 'rename': var ur = OBR.getUnit(S, uid); var nn = prompt('New name:', ur.name); if (nn && nn.trim()) { OBR.updateUnit(S, uid, 'name', nn.trim()); changed(); } return;
       case 'remove': var ux = OBR.getUnit(S, uid); if (confirm('Remove ' + ux.name + ' from this battle? (Undo can bring it back.)')) { OBR.removeUnit(S, uid); changed(); } return;
+      case 'army-view': ui.armyView = el.getAttribute('data-view'); ui.editList = null; render(); window.scrollTo(0, 0); return;
+      case 'list-new':
+        var ls0 = getLists(), nl = OBR.newList('List ' + (ls0.length + 1)); ls0.push(nl); OBR.saveLists(store, ls0); ui.editList = nl.id; render(); window.scrollTo(0, 0); return;
+      case 'list-from-battle':
+        var nm = prompt('Name of the new list:', armyName(S)); if (!nm || !nm.trim()) return;
+        var ls1 = getLists(); ls1.push(OBR.listFromBattle(S, nm.trim())); OBR.saveLists(store, ls1); toast('List saved.'); render(); return;
+      case 'list-edit': ui.editList = el.getAttribute('data-list'); render(); window.scrollTo(0, 0); return;
+      case 'list-back': ui.editList = null; render(); window.scrollTo(0, 0); return;
+      case 'list-copy':
+        var src = findList(el.getAttribute('data-list')); if (!src) return;
+        var cp = OBR.newList(src.name + ' (copy)', src.limit); cp.units = JSON.parse(JSON.stringify(src.units));
+        var ls2 = getLists(); ls2.push(cp); OBR.saveLists(store, ls2); toast('List copied.'); render(); return;
+      case 'list-delete':
+        var dl = findList(el.getAttribute('data-list')); if (!dl || !confirm('Delete the list "' + dl.name + '"? This cannot be undone.')) return;
+        OBR.saveLists(store, getLists().filter(function (x) { return x.id !== dl.id; })); toast('List deleted.'); render(); return;
+      case 'list-add': updateList(ui.editList, function (l) { OBR.listAddUnit(l, document.getElementById('list-add-select').value); }); render(); return;
+      case 'list-remove': updateList(ui.editList, function (l) { l.units.splice(Number(el.getAttribute('data-index')), 1); }); render(); return;
+      case 'list-reinforce': updateList(ui.editList, function (l) { var en = l.units[Number(el.getAttribute('data-index'))]; en.reinforced = !en.reinforced; }); render(); return;
+      case 'list-play':
+        var pl = findList(el.getAttribute('data-list')); if (!pl) return;
+        if (!pl.units.length) { toast('Add units to the list first.', true); return; }
+        var slot = P ? 'katakros' : S.profileId;
+        if (!confirm('Start a new battle with "' + pl.name + '"? The saved single-army battle will be replaced.')) return;
+        var keepS = S.settings; save(); P = null;
+        S = OBR.battleFromList(slot, pl); S.settings = keepS; S.settings.cpPerRound = keepS.cpPerRound; S.cp = keepS.cpPerRound; S.skipped = {};
+        ui.tab = 'battle'; ui.armyView = 'battle'; ui.editList = null; toast('Battle started with ' + pl.name + '.'); changed(); window.scrollTo(0, 0); return;
+      case 'list-practice':
+        var la = findList(document.getElementById('practice-list-a').value), lb = findList(document.getElementById('practice-list-b').value);
+        if (!la || !lb || !la.units.length || !lb.units.length) { toast('Both lists need units.', true); return; }
+        if (store.getItem('obr-assistant:practice') && !confirm('Start a new practice game? The saved one will be replaced.')) return;
+        save(); P = OBR.practiceFromLists(la, lb); OBR.PRACTICE_IDS.forEach(function (id) { P.sides[id].skipped = {}; }); S = P.sides[P.view];
+        ui.tab = 'battle'; ui.armyView = 'battle'; toast('Practice game: ' + la.name + ' vs ' + lb.name + '.'); changed(); window.scrollTo(0, 0); return;
       case 'add-unit': var nu = OBR.addUnit(S, document.getElementById('add-unit-select').value); ui.openUnits[nu.uid] = true; changed(); return;
       case 'miscast': OBR.setMiscast(S, uid, !OBR.miscastThisTurn(S, uid)); changed(); return;
       case 'summon':
@@ -902,7 +1008,8 @@
       case 'new-battle':
         if (!confirm('Start a new battle? The current one will be replaced.')) return;
         var tpl = OBR.armyTemplateOf(S), keep = S.settings;
-        S = OBR.newBattle(S.profileId, tpl); S.settings = keep; S.cp = keep.cpPerRound; S.skipped = {};
+        var keepName = S.listName, keepId = S.listId;
+        S = OBR.newBattle(S.profileId, tpl); S.settings = keep; S.cp = keep.cpPerRound; S.skipped = {}; if (keepName) { S.listName = keepName; S.listId = keepId; }
         ui.tab = 'battle'; toast('New battle started.'); changed(); return;
       case 'save-army': OBR.saveArmy(store, S); toast('Army list saved as default for new battles.'); return;
       case 'reset-army':
@@ -950,6 +1057,12 @@
       else if (s === 'maxRounds') { S.maxRounds = Math.max(1, Number(e.target.value) || 5); S.finished = false; }
       changed(); return;
     }
+    var lf = e.target.getAttribute('data-listfield');
+    if (lf) { var val = e.target.value; updateList(ui.editList, function (l) { if (lf === 'name') l.name = val.trim() || l.name; else l.limit = Math.max(0, Number(val) || 0); }); render(); return; }
+    var le = e.target.getAttribute('data-listenh');
+    if (le) { var li = Number(e.target.getAttribute('data-index')), lv = e.target.value || null; updateList(ui.editList, function (l) { OBR.listSetEnhancement(l, li, le, lv); }); render(); return; }
+    var eg = e.target.getAttribute('data-enh');
+    if (eg) { OBR.setEnhancement(S, e.target.getAttribute('data-uid'), eg, e.target.value || null); changed(); return; }
     if (e.target.id === 'import-file' && e.target.files[0]) importBackup(e.target.files[0]);
   });
 

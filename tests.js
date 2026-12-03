@@ -407,6 +407,79 @@
       var m = find(s, 'mortek-guard');
       assert(m.move === 4 && OBR.unitDef('mortek-guard').save === '4+', 'Mortek Guard Move 4, Save 4+');
       assert(find(s, 'mortisan-boneshaper').health === 5, 'Mortisans have Health 5');
+      var s3 = OBR.newBattle('katakros'); OBR.finishSetup(s3); goTo(s3, 1, 0, 'combat'); s3.rdp = 5;
+      var kv = find(s3, 'kavalos-deathriders');
+      assert(use(s3, 'pitiless-assault', { uid: kv.uid }).ok, 'Pitiless Assault on Kavalos');
+      var kw = OBR.weaponsOf(s3, kv, false);
+      assert(kw.length === 2 && kw[0].w === '3+' && kw[1].w === '3+', 'blades get +1 to wound, the Companion steed does not: ' + kw[0].w + ' ' + kw[1].w);
+    });
+
+    test('30. Core commands: All-out Attack +1 to hit also on Companion weapons; Power Through at the end of the turn', function () {
+      var s = OBR.newBattle('katakros'); OBR.finishSetup(s);
+      goTo(s, 1, 0, 'combat'); s.cp = 3;
+      var kv = find(s, 'kavalos-deathriders');
+      assert(use(s, 'all-out-attack', { uid: kv.uid }).ok, 'All-out Attack');
+      var kw = OBR.weaponsOf(s, kv, false);
+      assert(kw[0].hit === '2+' && kw[1].hit === '4+', 'blades 2+, steed 4+: ' + kw[0].hit + ' ' + kw[1].hit);
+      goTo(s, 1, 0, 'endTurn');
+      var ids = OBR.relevantAbilities(s).map(function (i) { return i.ab.id; });
+      assert(ids.indexOf('power-through') >= 0, 'Power Through offered at the end of the turn');
+    });
+
+    test('31. Unit sizes and enhancements: Reapers 5, refinement adds Crit, artefact unique in the army', function () {
+      var s = OBR.newBattle('katakros'); OBR.finishSetup(s);
+      var rp = find(s, 'mortis-reapers');
+      assert(rp.startModels === 5, 'Mortis Reapers start with 5, has ' + rp.startModels);
+      var old = OBR.newBattle('katakros'); var orp = find(old, 'mortis-reapers'); orp.startModels = 3; orp.models = 3; delete orp.enhancements;
+      OBR.migrate(old);
+      assert(orp.startModels === 5 && orp.models === 5 && Array.isArray(orp.enhancements), 'old save migrated to 5 Reapers');
+      var kv = find(s, 'kavalos-deathriders');
+      assert(OBR.enhancementGroupsFor(kv).length === 1, 'non-Hero: refinement only');
+      OBR.setEnhancement(s, kv.uid, 'refinement', 'perpetually-empowered-weapons');
+      var kw = OBR.weaponsOf(s, kv, false);
+      assert(kw[0].tags.indexOf('Crit (2 Hits)') >= 0 && kw[1].tags.indexOf('Crit (2 Hits)') >= 0, 'blades and steed have Crit');
+      var bs = find(s, 'mortisan-boneshaper'), sr = find(s, 'mortisan-soulreaper');
+      assert(OBR.enhancementGroupsFor(bs).length === 2, 'Hero: trait + artefact');
+      OBR.setEnhancement(s, bs.uid, 'artefact', 'scarabaean-cloak');
+      OBR.setEnhancement(s, sr.uid, 'artefact', 'scarabaean-cloak');
+      assert(bs.enhancements.length === 0 && sr.enhancements[0] === 'scarabaean-cloak', 'an artefact moves to the new bearer');
+      goTo(s, 1, 0, 'movement');
+      var ins = OBR.relevantAbilities(s).filter(function (i) { return i.ab.id === 'scarabaean-cloak'; });
+      assert(ins.length === 1 && ins[0].uid === sr.uid, 'Scarabaean Cloak offered for the Soulreaper only');
+    });
+
+    test('32. Command points: 4 per round, 5 for the underdog (fewer victory points)', function () {
+      var s = OBR.newBattle('katakros'); OBR.finishSetup(s);
+      assert(s.cp === 4, 'round 1: 4 CP, has ' + s.cp);
+      s.vp.me = 2; s.vp.opp = 5;
+      goTo(s, 2, 0, 'roundStart');
+      assert(s.cp === 5, 'underdog gets 5 CP, has ' + s.cp);
+      s.vp.me = 8;
+      goTo(s, 3, 0, 'roundStart');
+      assert(s.cp === 4, 'leading: back to 4 CP, has ' + s.cp);
+    });
+
+    test('33. Army lists: points, reinforced, enhancements, saved, battle and practice from lists', function () {
+      var mem = {}, st = { getItem: function (k) { return k in mem ? mem[k] : null; }, setItem: function (k, v) { mem[k] = String(v); } };
+      var l = OBR.newList('Test', 2000);
+      OBR.listAddUnit(l, 'katakros'); OBR.listAddUnit(l, 'mortek-guard'); OBR.listAddUnit(l, 'mortisan-boneshaper');
+      l.units[1].reinforced = true;
+      assert(!OBR.canReinforce('katakros') && OBR.canReinforce('mortek-guard'), 'heroes cannot be reinforced');
+      OBR.listSetEnhancement(l, 2, 'trait', 'imperious-will');
+      OBR.listSetEnhancement(l, 1, 'refinement', 'elongated-tibias');
+      assert(OBR.listPoints(l) === 450 + 200 + 140 + 20 + 10, 'points 820, got ' + OBR.listPoints(l));
+      OBR.saveLists(st, [l]);
+      var back = OBR.loadLists(st)[0];
+      assert(back.name === 'Test' && back.units.length === 3, 'list saved and loaded');
+      var s = OBR.battleFromList('katakros', back);
+      var mg = find(s, 'mortek-guard');
+      assert(mg.startModels === 20 && mg.reinforced && mg.enhancements[0] === 'elongated-tibias', 'Mortek 20 with the refinement');
+      assert(s.listName === 'Test' && s.units.length === 3, 'battle uses the list');
+      var l2 = OBR.newList('Other'); OBR.listAddUnit(l2, 'nagash');
+      var P = OBR.practiceFromLists(back, l2);
+      assert(P.sides.katakros.listName === 'Test' && P.sides.nagash.units[0].unitId === 'nagash', 'practice from two lists');
+      var fb = OBR.listFromBattle(OBR.newBattle('katakros'), 'From battle');
+      assert(OBR.listPoints(fb) === 1420, 'Katakros army list is 1420 pts, got ' + OBR.listPoints(fb));
     });
 
     return results;

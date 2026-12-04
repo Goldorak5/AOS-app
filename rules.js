@@ -34,7 +34,7 @@
                  until = "endOfPhase" | "endOfTurn" | "endOfRound" | "startOfMyNextTurn"
 */
 window.OBR_RULES = {
-  "version": "0.17.0",
+  "version": "0.19.1",
   "lastUpdated": "2026-12-01",
   "source": "Spec from the user's Age of Sigmar app screenshots and previous battle assistant. Nothing here is verified yet.",
 
@@ -74,7 +74,9 @@ window.OBR_RULES = {
     "mortisan-boneshaper": { "name": "Mortisan Boneshaper", "points": 140, "save": "4+", "ward": "6+", "control": 2, "weaponList": [{"name":"Ossified Talons","a":3,"hit":"4+","w":"4+","r":0,"d":"D3"}], "move": 5, "hero": true, "wizard": 1, "isWizard": true, "health": 5, "was": { "health": 6 }, "defaultModels": 1, "rd": 2, "keywords": ["Hero", "Wizard", "Death", "Ossiarch Bonereapers"], "verified": true },
     "mortisan-ossifector": { "name": "Mortisan Ossifector", "points": 110, "save": "4+", "ward": "6+", "control": 2, "weaponList": [{"name":"Ossified Talons","a":3,"hit":"4+","w":"4+","r":0,"d":"D3"}], "move": 5, "hero": true, "wizard": 1, "isWizard": true, "health": 5, "was": { "health": 6 }, "defaultModels": 1, "rd": 2, "keywords": ["Hero", "Wizard", "Infantry", "Fly", "Death", "Ossiarch Bonereapers"], "verified": true },
     "mortisan-soulreaper": { "name": "Mortisan Soulreaper", "points": 110, "save": "4+", "ward": "6+", "control": 2, "weaponList": [{"name":"Soulreaper Scythe","a":4,"hit":"3+","w":"4+","r":2,"d":"D3","tags":["Crit (2 Hits)"]}], "move": 5, "hero": true, "wizard": 1, "isWizard": true, "health": 5, "was": { "health": 6 }, "defaultModels": 1, "rd": 2, "keywords": ["Hero", "Wizard", "Death", "Ossiarch Bonereapers"], "verified": true },
-    "mortis-reapers":  { "name": "Scourge of Aqshy: Mortis Reapers", "points": 90, "save": "5+", "ward": "6+", "control": 1, "weaponList": [{"name":"Reaper's Blades","a":3,"hit":"3+","w":"4+","r":1,"d":1,"tags":["Anti-Hero (+1 Rend)"]}], "move": 6, "health": 2, "defaultModels": 5, "wasModels": 3, "keywords": ["Infantry", "Champion", "Death", "Ossiarch Bonereapers"], "verified": true }
+    "mortis-reapers":  { "name": "Scourge of Aqshy: Mortis Reapers", "points": 90, "save": "5+", "ward": "6+", "control": 1, "weaponList": [{"name":"Reaper's Blades","a":3,"hit":"3+","w":"4+","r":1,"d":1,"tags":["Anti-Hero (+1 Rend)"]}], "move": 6, "health": 2, "defaultModels": 5, "wasModels": 3, "keywords": ["Infantry", "Champion", "Death", "Ossiarch Bonereapers"], "verified": true },
+    "mortek-triaxes":  { "name": "Mortek Triaxes", "points": 130, "save": "5+", "ward": "6+", "control": 1, "weaponList": [{"name":"Osseous Bow","range":"18\"","a":2,"hit":"3+","w":"4+","r":1,"d":1},{"name":"Nadirite Dagger","a":1,"hit":"3+","w":"4+","r":0,"d":1}], "move": 4, "health": 1, "defaultModels": 10, "keywords": ["Infantry", "Champion", "Death", "Ossiarch Bonereapers"], "verified": true },
+    "revenant-draconith": { "name": "Revenant Draconith", "points": 160, "save": "5+", "ward": "6+", "control": 5, "weaponList": [{"name":"Pestilential Miasma","range":"10\"","a":5,"hit":"3+","w":"3+","r":1,"d":2,"tags":["Shoot in Combat","Companion"]},{"name":"Draconic Claws","a":7,"damagedA":5,"hit":"4+","w":"2+","r":1,"d":2,"tags":["Companion"]},{"name":"Draconic Maw","a":3,"hit":"4+","w":"2+","r":2,"d":3,"tags":["Companion"]}], "move": 12, "health": 16, "defaultModels": 1, "damagedAt": 10, "keywords": ["Monster", "Fly", "Death", "Soulblight Gravelords"], "verified": true, "todo": "Taken as the Regiment of Renown The Beast of Castle Sternieste (160 pts)." }
   },
 
   "listDefaults": { "limit": 2000 },
@@ -424,6 +426,46 @@ window.OBR_RULES = {
       "effect": "Roll one D6 per model in the target unit. 1 mortal damage on the target for each 6, or for each 5+ if the Stalkers have 3 or more models.",
       "range": "In combat", "keywords": [], "targets": "Enemy unit in combat",
       "advice": "Excellent against big infantry hordes.", "synergies": "", "verified": true },
+
+    /* ---------- MORTEK TRIAXES ---------- */
+    { "id": "balefire-braziers", "name": "Balefire Braziers", "source": "mortek-triaxes", "kind": "passive",
+      "phases": ["any"], "whose": "any", "restriction": "passive",
+      "summary": "Tokens: 2 Balefire Braziers per 10 models, placed next to the unit when it is first set up.",
+      "timing": "Passive.", "declare": "-",
+      "effect": "This unit has 2 Balefire Brazier tokens for every 10 models. After it is set up for the first time, place them next to it.",
+      "range": "-", "keywords": [], "targets": "-", "advice": "", "synergies": "Cursed Flames, Atavistic Nightmares", "verified": true },
+    { "id": "cursed-flames", "name": "Cursed Flames", "source": "mortek-triaxes", "kind": "reaction",
+      "phases": ["shooting"], "whose": "any", "restriction": "turnArmy", "cost": null,
+      "summary": "Reaction after shooting: if all attacks hit the same enemy, move 1 Brazier from the Triaxes next to that enemy.",
+      "timing": "Reaction: you declared a Shoot ability for this unit. Once per turn (army).", "declare": "-",
+      "effect": "After the Shoot ability is resolved, if all of this unit's attacks targeted the same enemy unit and this unit has a Balefire Brazier next to it, place 1 of those Braziers next to that enemy unit.",
+      "range": "-", "keywords": ["Reaction"], "targets": "The enemy unit that was shot", "advice": "Shoot everything at one unit to mark it.", "synergies": "Atavistic Nightmares", "verified": true },
+    { "id": "atavistic-nightmares", "name": "Atavistic Nightmares", "source": "mortek-triaxes", "kind": "passive",
+      "phases": ["any"], "whose": "any", "restriction": "passive",
+      "summary": "Enemy with a Brazier: -3 control to enemies in its combat range, and it cannot be healed or get models back.",
+      "timing": "Passive.", "declare": "-",
+      "effect": "While a Brazier of this unit is next to an enemy unit: subtract 3 from the control scores of enemy units within that enemy unit's combat range. If an ability would heal it or return slain models to it, nothing happens; instead, those Braziers go back next to the Triaxes.",
+      "range": "-", "keywords": [], "targets": "-", "advice": "Great to steal an objective or stop a healing army.", "synergies": "Cursed Flames", "verified": true },
+
+    /* ---------- REVENANT DRACONITH ---------- */
+    { "id": "death-on-tattered-wings", "name": "Death on Tattered Wings", "source": "revenant-draconith", "kind": "passive",
+      "phases": ["roundStart"], "whose": "any", "restriction": "passive",
+      "summary": "Deployment: instead of deploying it, set it up in reserve high above the battlefield.",
+      "timing": "Deployment Phase, if it has not been deployed.", "declare": "-",
+      "effect": "Set up this unit in reserve high above the battlefield. It counts as deployed. Bring it down later with Loathsome Descent.",
+      "range": "-", "keywords": ["Deploy"], "targets": "-", "advice": "", "synergies": "Loathsome Descent", "verified": true },
+    { "id": "loathsome-descent", "name": "Loathsome Descent", "source": "revenant-draconith", "kind": "active",
+      "phases": ["movement"], "whose": "mine", "restriction": "turn", "cost": null,
+      "summary": "If high above the battlefield: set it up anywhere more than 9\" from all enemy units.",
+      "timing": "Your Movement Phase.", "declare": "This unit is high above the battlefield.",
+      "effect": "Set up this unit anywhere on the battlefield more than 9\" from all enemy units.",
+      "range": "-", "keywords": [], "targets": "-", "advice": "", "synergies": "Death on Tattered Wings, Red Ruin", "verified": true },
+    { "id": "red-ruin", "name": "Red Ruin", "source": "revenant-draconith", "kind": "active",
+      "phases": ["endTurn"], "whose": "any", "restriction": "turnArmy", "cost": null, "target": "enemy", "roll": "D3: 2+",
+      "summary": "Enemy in combat with it: D3, on 2+ that much mortal damage, heal that much, and it can go back high above the battlefield.",
+      "timing": "End of any turn. Once per turn (army). Rampage.", "declare": "Pick an enemy unit in combat with this unit.",
+      "effect": "Roll a D3. On a 2+: inflict mortal damage on the target equal to the roll, Heal (X) this unit where X is the roll, and you can remove this unit and set it up in reserve high above the battlefield.",
+      "range": "In combat", "keywords": ["Rampage"], "targets": "Enemy unit in combat", "advice": "Hit, heal, then fly away and drop again next turn with Loathsome Descent.", "synergies": "Loathsome Descent", "verified": true },
 
     /* ---------- MORTIS REAPERS ---------- */
     { "id": "terminate-their-command", "name": "Terminate Their Command", "source": "mortis-reapers", "kind": "active",

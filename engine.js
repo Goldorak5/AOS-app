@@ -277,10 +277,12 @@
   /* Allocated damage. For units of several models, a model is removed each
      time the damage reaches its Health. For a single model (a Hero) the
      total keeps growing: that is what Battle Damaged checks. */
-  function addDamage(s, uid, n) {
-    var u = getUnit(s, uid); if (!u) return;
+  function addDamage(s, uid, n, pool) {
+    var u = getUnit(s, uid); if (!u) return null;
+    var before = u.models;
     pushUndo(s, (n > 0 ? 'Damage ' : 'Heal ') + u.name);
-    if (n < 0) { u.damage = Math.max(0, u.damage + n); return; }
+    if (n < 0) { u.damage = Math.max(0, u.damage + n); return { slain: 0, left: u.models, destroyed: false }; }
+    if (pool) log(s, u.name + ': ' + n + ' damage allocated');
     u.damage += n;
     if (u.health) {
       if (u.startModels === 1 && u.models === 1) {
@@ -290,7 +292,10 @@
         if (u.models === 0) markDestroyed(s, u, true);
       }
     }
+    return { slain: before - u.models, left: u.models, destroyed: !!u.destroyed };
   }
+  /* Health still left in the unit: models alive x Health, minus the damage on the wounded model */
+  function healthLeft(u) { return u.health ? Math.max(0, u.models * u.health - u.damage) : null; }
   function setInCombat(s, uid, val) { var u = getUnit(s, uid); if (!u) return; pushUndo(s, 'In combat ' + u.name); u.inCombat = val; }
 
   function tflags(s, u) {
@@ -363,6 +368,7 @@
     var d = unitDef(u.unitId), list = d.weaponList || [], mods = activeEffects(s, u).filter(function (e) { return e.weaponMod; });
     return list.filter(function (w) { return ranged ? !!w.range : !w.range; }).map(function (w) {
       var o = { name: w.name, range: w.range, a: w.a, hit: w.hit, w: w.w, r: w.r, d: w.d, tags: (w.tags || []).slice(), why: [] };
+      if (w.damagedA != null && isBattleDamaged(u)) { o.a = w.damagedA; o.why.push('Battle Damaged'); }
       if (!w.range) (u.enhancements || []).forEach(function (id) { var en = getAbility(id); if (en && en.weaponTag && o.tags.indexOf(en.weaponTag) < 0) { o.tags.push(en.weaponTag); o.why.push(en.name); } });
       mods.forEach(function (e) {
         var m = e.weaponMod; if (m.weapon && m.weapon !== w.name) return;
@@ -1019,7 +1025,7 @@
     pickTactic: pickTactic, dropTactic: dropTactic, resolveTactic: resolveTactic,
     unitDef: unitDef, getUnit: getUnit, aliveUnits: aliveUnits, isHero: isHero, isWizard: isWizard,
     addUnit: addUnit, removeUnit: removeUnit, duplicateUnit: duplicateUnit, reinforceUnit: reinforceUnit, updateUnit: updateUnit,
-    setDestroyed: setDestroyed, addDamage: addDamage, setInCombat: setInCombat, tflags: tflags, setTurnFlag: setTurnFlag, setFull: setFull,
+    setDestroyed: setDestroyed, addDamage: addDamage, healthLeft: healthLeft, setInCombat: setInCombat, tflags: tflags, setTurnFlag: setTurnFlag, setFull: setFull,
     effectActive: effectActive, activeEffects: activeEffects, hasFlag: hasFlag, activeEnemyEffects: activeEnemyEffects,
     addManualEffect: addManualEffect, removeEffect: removeEffect, untilText: untilText,
     heroRD: heroRD, isBattleDamaged: isBattleDamaged, powerLevel: powerLevel, moveOf: moveOf, weaponsOf: weaponsOf, castLimit: castLimit, rdUsedThisPhase: rdUsedThisPhase, rdUsedThisTurn: rdUsedThisTurn, rdBlocked: rdBlocked,

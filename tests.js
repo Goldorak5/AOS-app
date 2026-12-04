@@ -482,6 +482,28 @@
       assert(OBR.listPoints(fb) === 1420, 'Katakros army list is 1420 pts, got ' + OBR.listPoints(fb));
     });
 
+    test('34. Damage pool: 9 damage on Immortis Guard (Health 4) slays 2, 1 damage stays on the next one', function () {
+      var s = OBR.newBattle('katakros'); OBR.finishSetup(s);
+      var ig = find(s, 'immortis-guard');
+      assert(OBR.healthLeft(ig) === 12, 'health left 12, got ' + OBR.healthLeft(ig));
+      var res = OBR.addDamage(s, ig.uid, 9, true);
+      assert(res.slain === 2 && res.left === 1 && ig.damage === 1 && OBR.healthLeft(ig) === 3, 'slain ' + res.slain + ', left ' + res.left + ', dmg ' + ig.damage);
+      res = OBR.addDamage(s, ig.uid, 5, true);
+      assert(res.destroyed && ig.destroyed, 'extra damage destroys the unit');
+    });
+
+    test('35. New units: Triaxes and Draconith in a list; Draconic Claws go to 5 attacks when Battle Damaged', function () {
+      var l = OBR.newList('Test'); OBR.listAddUnit(l, 'mortek-triaxes'); OBR.listAddUnit(l, 'revenant-draconith');
+      assert(OBR.canReinforce('mortek-triaxes') && !OBR.canReinforce('revenant-draconith'), 'reinforce rules');
+      var s = OBR.battleFromList('katakros', l), tx = find(s, 'mortek-triaxes'), dr = find(s, 'revenant-draconith');
+      assert(tx && tx.models === 10 && dr && dr.health === 16, 'units created');
+      assert(OBR.weaponsOf(s, tx, true)[0].name === 'Osseous Bow', 'Triaxes bow is ranged');
+      var claws = function () { return OBR.weaponsOf(s, dr, false).filter(function (w) { return w.name === 'Draconic Claws'; })[0]; };
+      assert(claws().a === 7, 'claws 7 attacks');
+      OBR.addDamage(s, dr.uid, 10);
+      assert(claws().a === 5, 'claws 5 attacks when damaged, got ' + claws().a);
+    });
+
     return results;
   }
 

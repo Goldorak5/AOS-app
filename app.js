@@ -401,6 +401,13 @@
   }
 
   /* Combat / Shooting Phase: every unit with its weapons */
+  /* Damage pool: type the total damage after saves and wards; models are removed automatically */
+  function damagePool(u) {
+    var hl = OBR.healthLeft(u);
+    return '<div class="row" style="margin-top:6px"><input type="number" inputmode="numeric" min="1" style="flex:1;min-width:0" data-dmgpool="' + u.uid + '" placeholder="Damage to allocate">' +
+      '<button class="btn small bad" data-action="dmg-pool" data-uid="' + u.uid + '">Allocate</button></div>' +
+      '<div class="small-text muted">' + (hl == null ? 'Health per model unknown: set it in the Army tab.' : 'Health left: <b>' + hl + '</b> (' + u.models + ' × ' + u.health + (u.damage ? ' − ' + u.damage : '') + '). Enter the damage after save and ward rolls.') + '</div>';
+  }
   function weaponRows(list, models) {
     return list.map(function (w) {
       var tot = typeof w.a === 'number' && models > 1 ? ' <span class="muted">(x' + models + ' = ' + (w.a * models) + ' attacks)</span>' : '';
@@ -424,6 +431,7 @@
         '<div class="chips">' + (models > 1 ? '<span class="chip">' + models + ' models</span>' : '') + (u.inCombat ? '<span class="chip red">In combat</span>' : '') + (d.weaponsTodo ? '<span class="chip warn">to verify</span>' : '') + '</div>';
       h += list.length ? weaponRows(list, models) : '<div class="muted small-text">Weapons not entered yet.</div>';
       if (d.weaponsTodo) h += '<div class="small-text muted">' + esc(d.weaponsTodo) + '</div>';
+      if (!ranged) h += damagePool(u);
       h += '</div>';
     });
     if (!ranged) (RULES.terrain || []).forEach(function (tr) {
@@ -559,6 +567,7 @@
       '<div class="counter"><div class="label">Models (start ' + u.startModels + ')</div><div class="val-row"><button class="btn tiny" data-action="models" data-uid="' + u.uid + '" data-delta="-1">−</button><span class="val">' + u.models + '</span><button class="btn tiny" data-action="models" data-uid="' + u.uid + '" data-delta="1">+</button></div></div>' +
       '<div class="counter"><div class="label">Allocated damage</div><div class="val-row"><button class="btn tiny" data-action="dmg" data-uid="' + u.uid + '" data-delta="-1">−</button><span class="val">' + u.damage + '</span><button class="btn tiny" data-action="dmg" data-uid="' + u.uid + '" data-delta="1">+</button></div></div>' +
       '</div>';
+    if (!u.destroyed) h += damagePool(u);
     h += '<div class="row"><button class="btn small" data-action="set" data-uid="' + u.uid + '" data-field="move">Move: <b>' + (u.move == null ? '?' : u.move + '"') + '</b></button><button class="btn small" data-action="set" data-uid="' + u.uid + '" data-field="health">Health per model: <b>' + (u.health == null ? '? (to verify)' : u.health) + '</b></button>';
     if (d.hero) h += '<button class="btn small" data-action="set" data-uid="' + u.uid + '" data-field="rd">Relentless Discipline: <b>' + (OBR.heroRD(S, u) == null ? '?' : OBR.heroRD(S, u)) + '</b></button>';
     if (OBR.isWizard(u)) h += '<button class="btn small" data-action="set" data-uid="' + u.uid + '" data-field="wizard">Wizard level: <b>' + (u.wizard == null ? '?' : u.wizard) + '</b></button>';
@@ -927,6 +936,12 @@
       case 'fight': var fr = OBR.recordFight(S, uid); if (!fr.ok) toast(fr.error, true); else toast(fr.text); changed(); return;
       case 'models': var u = OBR.getUnit(S, uid); OBR.updateUnit(S, uid, 'models', u.models + Number(el.getAttribute('data-delta'))); changed(); return;
       case 'dmg': OBR.addDamage(S, uid, Number(el.getAttribute('data-delta'))); changed(); return;
+      case 'dmg-pool':
+        var inp = view.querySelector('[data-dmgpool="' + uid + '"]'), amt = Math.floor(Number(inp && inp.value));
+        if (!amt || amt < 1) { toast('Enter the damage to allocate (1 or more).', true); return; }
+        var du = OBR.getUnit(S, uid), res = OBR.addDamage(S, uid, amt, true);
+        toast(res.destroyed ? du.name + ' is destroyed.' : du.name + ': ' + amt + ' damage, ' + res.slain + ' model(s) slain, ' + res.left + ' left.');
+        changed(); return;
       case 'set':
         var field = el.getAttribute('data-field'), un = OBR.getUnit(S, uid);
         var label = { move: 'Move characteristic in inches', health: 'Health of ONE model', rd: 'Relentless Discipline', wizard: 'Wizard level (spells per phase)', startModels: 'Starting number of models' }[field];

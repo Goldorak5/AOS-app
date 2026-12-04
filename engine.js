@@ -770,6 +770,16 @@
     if (success) { m.onField = true; m.status = 'onField'; m.damage = 0; }
     log(s, mId + (success ? ' reforms (Death Incarnate)' : ' does not reform'));
   }
+  /* Damage pool on a manifestation: destroyed when the damage reaches its Health */
+  function damageManifestation(s, mId, n) {
+    var m = s.manifestations[mId], def = R.manifestations.filter(function (x) { return x.id === mId; })[0];
+    if (!m || !m.onField || !def) return null;
+    pushUndo(s, 'Damage ' + def.name);
+    m.damage += n;
+    log(s, def.name + ': ' + n + ' damage allocated');
+    if (def.health && m.damage >= def.health) { m.onField = false; m.status = 'destroyed'; m.removedTurn = turnKey(s); log(s, def.name + ' destroyed'); return { destroyed: true, left: 0 }; }
+    return { destroyed: false, left: def.health ? def.health - m.damage : null };
+  }
   function updateManifestation(s, mId, field, value) { var m = s.manifestations[mId]; if (!m) return; pushUndo(s, 'Manifestation'); m[field] = value; }
 
   /* ---------------- navigation ---------------- */
@@ -1034,7 +1044,7 @@
     getAbility: getAbility, isUnitSource: isUnitSource, owns: owns, enhancementGroupsFor: enhancementGroupsFor, enhancementOf: enhancementOf, setEnhancement: setEnhancement, relevantAbilities: relevantAbilities, instances: instances, requiresOk: requiresOk, phaseMatch: phaseMatch, interveners: interveners,
     actorChoices: actorChoices, targetChoices: targetChoices, costOf: costOf, availability: availability, restrictionReason: restrictionReason,
     useAbility: useAbility, recordFight: recordFight, fightsAllowed: fightsAllowed,
-    summonManifestation: summonManifestation, removeManifestation: removeManifestation, updateManifestation: updateManifestation, canReform: canReform, reformManifestation: reformManifestation,
+    summonManifestation: summonManifestation, removeManifestation: removeManifestation, damageManifestation: damageManifestation, updateManifestation: updateManifestation, canReform: canReform, reformManifestation: reformManifestation,
     nextPhase: nextPhase, prevPhase: prevPhase, goToPhase: goToPhase, setFirst: setFirst, adjust: adjust,
     reminders: reminders, forgotten: forgotten,
     saveBattle: saveBattle, loadBattle: loadBattle, currentProfile: currentProfile,

@@ -506,6 +506,18 @@
       assert(claws().a === 5, 'claws 5 attacks when damaged, got ' + claws().a);
     });
 
+    test('36. Damage pool on a manifestation: Shrieker (Health 7) keeps 3 damage, then is destroyed', function () {
+      var s = OBR.newBattle('nagash'); OBR.finishSetup(s);
+      goTo(s, 1, 0, 'hero');
+      var nag = find(s, 'nagash');
+      assert(OBR.summonManifestation(s, 'bone-tithe-shrieker', nag.uid, 'success').ok, 'summon');
+      var r = OBR.damageManifestation(s, 'bone-tithe-shrieker', 3);
+      assert(!r.destroyed && r.left === 4, 'left ' + r.left);
+      r = OBR.damageManifestation(s, 'bone-tithe-shrieker', 5);
+      var m = s.manifestations['bone-tithe-shrieker'];
+      assert(r.destroyed && !m.onField && m.status === 'destroyed', 'destroyed');
+    });
+
     return results;
   }
 

@@ -22,7 +22,7 @@
   var store = window.localStorage;
   var S = null; // the battle state (in practice mode: the army being viewed)
   var P = null; // practice game (both armies), or null
-  var ui = { tab: 'battle', open: null, warnedPhase: null, forgotten: null, refQuery: '', openUnits: {}, tests: null };
+  var ui = { tab: 'battle', open: null, warnedPhase: null, forgotten: null, refQuery: '', openUnits: {}, openGroups: {}, tests: null };
 
   /* ---------------- helpers ---------------- */
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -408,6 +408,12 @@
       '<button class="btn small bad" data-action="dmg-pool" data-uid="' + u.uid + '">Allocate</button></div>' +
       '<div class="small-text muted">' + (hl == null ? 'Health per model unknown: set it in the Army tab.' : 'Health left: <b>' + hl + '</b> (' + u.models + ' × ' + u.health + (u.damage ? ' − ' + u.damage : '') + '). Enter the damage after save and ward rolls.') + '</div>';
   }
+  function manifestationPool(def) {
+    var m = S.manifestations[def.id] || {};
+    return '<div class="row" style="margin-top:6px"><input type="number" inputmode="numeric" min="1" style="flex:1;min-width:0" data-mdmgpool="' + def.id + '" placeholder="Damage to allocate">' +
+      '<button class="btn small bad" data-action="mdmg-pool" data-mid="' + def.id + '">Allocate</button></div>' +
+      '<div class="small-text muted">Health left: <b>' + (def.health ? Math.max(0, def.health - (m.damage || 0)) : '?') + '</b> of ' + (def.health || '?') + '. Enter the damage after save and ward rolls.</div>';
+  }
   function weaponRows(list, models) {
     return list.map(function (w) {
       var tot = typeof w.a === 'number' && models > 1 ? ' <span class="muted">(x' + models + ' = ' + (w.a * models) + ' attacks)</span>' : '';
@@ -446,7 +452,7 @@
       var list = def.weaponList.filter(function (w) { return ranged ? !!w.range : !w.range; }).map(function (w) { return { name: w.name, range: w.range, a: w.a, hit: w.hit, w: w.w, r: w.r, d: w.d, tags: w.tags || [], why: [] }; });
       if (!list.length) return;
       any = true;
-      h += '<div class="card"><div class="card-head"><span class="card-title">' + esc(def.name) + '</span><span class="card-sub">Save ' + esc(def.save) + ' · Ward ' + esc(def.ward) + ' · manifestation</span></div>' + weaponRows(list, 1) + '</div>';
+      h += '<div class="card"><div class="card-head"><span class="card-title">' + esc(def.name) + '</span><span class="card-sub">Save ' + esc(def.save) + ' · Ward ' + esc(def.ward) + ' · manifestation</span></div>' + weaponRows(list, 1) + (ranged ? '' : manifestationPool(def)) + '</div>';
     });
     if (!any) return '';
     return '<details class="card" id="attack-list" open><summary>' + title + '</summary><div class="legend">' + legend + '</div>' + h + '</details>';
@@ -521,9 +527,9 @@
     }
     if (reactions.length) h += '<h2>Reactions</h2>' + reactions.filter(notSkipped).map(function (i) { return abilityCard(i, 'play'); }).join('');
     var sk = actives.concat(reactions).filter(function (i) { return !notSkipped(i); });
-    if (sk.length) h += '<details class="card"><summary>Skipped this phase (' + sk.length + ')</summary>' + sk.map(function (i) { return abilityCard(i, 'play'); }).join('') + '</details>';
-    if (commands.length) h += '<details class="card"><summary>Core commands & universal abilities (' + commands.length + ')</summary>' + commands.map(function (i) { return abilityCard(i, 'play'); }).join('') + '</details>';
-    if (passives.length) h += '<details class="card"><summary>Passive & always-on (' + passives.length + ')</summary>' + passives.map(function (i) { return abilityCard(i, 'read'); }).join('') + '</details>';
+    if (sk.length) h += '<details class="card" data-group="skipped"' + (ui.openGroups.skipped ? ' open' : '') + '><summary>Skipped this phase (' + sk.length + ')</summary>' + sk.map(function (i) { return abilityCard(i, 'play'); }).join('') + '</details>';
+    if (commands.length) h += '<details class="card" data-group="commands"' + (ui.openGroups.commands ? ' open' : '') + '><summary>Core commands & universal abilities (' + commands.length + ')</summary>' + commands.map(function (i) { return abilityCard(i, 'play'); }).join('') + '</details>';
+    if (passives.length) h += '<details class="card" data-group="passives"' + (ui.openGroups.passives ? ' open' : '') + '><summary>Passive & always-on (' + passives.length + ')</summary>' + passives.map(function (i) { return abilityCard(i, 'read'); }).join('') + '</details>';
     h += allAbilitiesBlock(rel);
 
     // fight tracker
@@ -714,7 +720,7 @@
         h += '<div class="status-no" style="margin-top:6px">Death Incarnate: roll a dice now (+1 if it slew enemy models in combat this turn).</div><div class="row"><button class="btn ok grow" data-action="mreform" data-mid="' + def.id + '" data-ok="1">4+: comes back</button><button class="btn bad grow" data-action="mreform" data-mid="' + def.id + '" data-ok="0">Failed</button></div>';
       }
       if (m.onField) {
-        h += '<div class="counter" style="margin-top:6px"><div class="label">Damage (Health ' + (def.health || '?') + ')</div><div class="val-row"><button class="btn tiny" data-action="mdmg" data-mid="' + def.id + '" data-delta="-1">−</button><span class="val">' + m.damage + '</span><button class="btn tiny" data-action="mdmg" data-mid="' + def.id + '" data-delta="1">+</button></div></div>';
+        h += '<div class="counter" style="margin-top:6px"><div class="label">Damage (Health ' + (def.health || '?') + ')</div><div class="val-row"><button class="btn tiny" data-action="mdmg" data-mid="' + def.id + '" data-delta="-1">−</button><span class="val">' + m.damage + '</span><button class="btn tiny" data-action="mdmg" data-mid="' + def.id + '" data-delta="1">+</button></div></div>' + manifestationPool(def);
         h += '<div class="row" style="margin-top:6px"><button class="btn small" data-action="mremove" data-mid="' + def.id + '" data-how="banished">Banished</button><button class="btn small" data-action="mremove" data-mid="' + def.id + '" data-how="destroyed">Destroyed</button></div>';
       } else if (wiz.length) {
         h += '<div class="form stack"><label class="field">Caster<select data-mcaster="' + def.id + '">' + unitOptions(wiz) + '</select></label><div class="row">' +
@@ -1015,6 +1021,12 @@
       case 'mremove': OBR.removeManifestation(S, el.getAttribute('data-mid'), el.getAttribute('data-how')); changed(); return;
       case 'mreform': OBR.reformManifestation(S, el.getAttribute('data-mid'), el.getAttribute('data-ok') === '1'); changed(); return;
       case 'mdmg': var m = S.manifestations[el.getAttribute('data-mid')]; OBR.updateManifestation(S, el.getAttribute('data-mid'), 'damage', Math.max(0, m.damage + Number(el.getAttribute('data-delta')))); changed(); return;
+      case 'mdmg-pool':
+        var mid = el.getAttribute('data-mid'), minp = view.querySelector('[data-mdmgpool="' + mid + '"]'), mamt = Math.floor(Number(minp && minp.value));
+        if (!mamt || mamt < 1) { toast('Enter the damage to allocate (1 or more).', true); return; }
+        var mdef = RULES.manifestations.filter(function (d) { return d.id === mid; })[0], mres = OBR.damageManifestation(S, mid, mamt);
+        if (mres) toast(mres.destroyed ? mdef.name + ' is destroyed.' : mdef.name + ': ' + mamt + ' damage, ' + mres.left + ' Health left.');
+        changed(); return;
       case 'mcan': var mc = S.manifestations[el.getAttribute('data-mid')]; OBR.updateManifestation(S, el.getAttribute('data-mid'), 'canSummon', !mc.canSummon); changed(); return;
       case 'profile': save(); P = null; load(el.getAttribute('data-profile')); ui.open = null; toast(RULES.profiles[S.profileId].name + ' loaded.'); render(); return;
       case 'mode':
@@ -1057,6 +1069,8 @@
     if (uid) ui.openUnits[uid] = e.target.open;
     if (e.target.id === 'dash') ui.dashOpen = e.target.open;
     if (e.target.id === 'all-abilities') ui.allOpen = e.target.open;
+    var grp = e.target.getAttribute && e.target.getAttribute('data-group');
+    if (grp) ui.openGroups[grp] = e.target.open;
   }, true);
   view.addEventListener('input', function (e) {
     if (e.target.id === 'ref-search') { ui.refQuery = e.target.value; fillReference(); }

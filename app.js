@@ -187,9 +187,9 @@
     // who uses it
     if (!uid) {
       var actors = OBR.actorChoices(S, ab);
-      var label = ab.special === 'immortalElite' ? 'Hero that generates the RDP' : (ab.kind === 'spell' ? 'Caster' : 'Unit using it');
+      var label = ab.special === 'immortalElite' ? 'Hero that generates the RDP' : (ab.kind === 'spell' ? 'Caster' : ab.actor === 'wizard' ? 'Wizard using it' : 'Unit using it');
       h += '<label class="field">' + label + '<select data-f="uid">' +
-        (ab.source === 'universal' ? '<option value="">(not tracked)</option>' : '') +
+        (ab.source === 'universal' && !ab.actor ? '<option value="">(not tracked)</option>' : '') +
         unitOptions(actors, function (u) {
           if (ab.special === 'immortalElite') { var v = OBR.heroRD(S, u); return u.name + ' (Relentless Discipline ' + (v == null ? '? to verify' : v) + ')'; }
           if (ab.relentless && OBR.rdBlocked(S, u)) return u.name + ' (already used Relentless Discipline this phase)';
@@ -757,7 +757,7 @@
     if (used.length) h += '<div class="small-text">Invocation of Nagash targets this turn: ' + esc(used.map(function (k) { var u = OBR.getUnit(S, k); return u ? u.name : k.replace('enemy:', ''); }).join(', ')) + '</div>';
 
     h += '<h2>Spells</h2>';
-    RULES.abilities.filter(function (a) { return a.kind === 'spell'; }).forEach(function (ab) {
+    RULES.abilities.filter(function (a) { return a.kind === 'spell' || a.id === 'banish-manifestation'; }).forEach(function (ab) {
       OBR.instances(S, ab).forEach(function (i) { h += abilityCard(i, 'play'); });
     });
 

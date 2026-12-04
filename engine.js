@@ -487,7 +487,7 @@
     var alive = aliveUnits(s);
     if (isUnitSource(ab)) return (ab.selfDestroyed ? s.units : alive).filter(function (u) { return owns(u, ab); });
     if (ab.special === 'immortalElite') return alive.filter(isHero);
-    if (ab.kind === 'spell') return activePlayer(s) === 'opp' ? interveners(s) : alive.filter(isWizard);
+    if (ab.kind === 'spell' || ab.actor === 'wizard') return activePlayer(s) === 'opp' ? interveners(s) : alive.filter(isWizard);
     return alive;
   }
   function targetChoices(s, ab, actorUid) {

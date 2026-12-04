@@ -34,7 +34,7 @@
                  until = "endOfPhase" | "endOfTurn" | "endOfRound" | "startOfMyNextTurn"
 */
 window.OBR_RULES = {
-  "version": "0.19.1",
+  "version": "0.20.1",
   "lastUpdated": "2026-12-01",
   "source": "Spec from the user's Age of Sigmar app screenshots and previous battle assistant. Nothing here is verified yet.",
 
@@ -70,11 +70,12 @@ window.OBR_RULES = {
     "kavalos-deathriders": { "name": "Kavalos Deathriders", "points": 160, "save": "4+", "ward": "6+", "control": 1, "weaponList": [{"name":"Kavalos Blades","a":3,"hit":"3+","w":"4+","r":1,"d":1},{"name":"Kavalos Steed's Hooves and Teeth","a":2,"hit":"5+","w":"3+","r":0,"d":1,"tags":["Companion"]}], "move": 10, "health": 3, "defaultModels": 5, "keywords": ["Cavalry", "Death", "Ossiarch Bonereapers"], "verified": true },
     "necropolis-stalkers": { "name": "Necropolis Stalkers", "points": 120, "save": "4+", "ward": "6+", "control": 1, "weaponList": [{"name":"Stalker Blades","a":4,"hit":"3+","w":"3+","r":2,"d":1}], "move": 7, "health": 4, "defaultModels": 3, "keywords": ["Infantry", "Death", "Ossiarch Bonereapers"], "verified": true },
     "morghast-archai": { "name": "Morghast Archai", "points": 240, "save": "3+", "control": 2, "weaponList": [{"name":"Spirit Weapons","a":3,"hit":"3+","w":"2+","r":2,"d":3,"tags":["Anti-Monster (+1 Rend)","Crit (2 Hits)"]}], "move": 10, "health": 6, "defaultModels": 2, "ward": "6+", "keywords": ["Infantry", "Fly", "Death", "Ossiarch Bonereapers"], "verified": true },
-    "gothizzar-harvester": { "name": "Gothizzar Harvester", "points": 180, "save": "4+", "ward": "6+", "control": 5, "weaponList": [{"name":"Soulcrusher Weapons","a":6,"hit":"4+","w":"2+","r":2,"d":3}], "move": 6, "health": 10, "defaultModels": 1, "tracksFull": true, "keywords": ["Monster", "Death", "Ossiarch Bonereapers"], "verified": true },
+    "gothizzar-harvester": { "name": "Gothizzar Harvester", "points": 180, "save": "4+", "ward": "6+", "control": 5, "weaponList": [{"name":"Soulcrusher Weapons","a":6,"hit":"4+","w":"2+","r":2,"d":3}], "move": 6, "health": 10, "defaultModels": 1, "tracksFull": true, "startsFull": true, "keywords": ["Monster", "Death", "Ossiarch Bonereapers"], "verified": true },
     "mortisan-boneshaper": { "name": "Mortisan Boneshaper", "points": 140, "save": "4+", "ward": "6+", "control": 2, "weaponList": [{"name":"Ossified Talons","a":3,"hit":"4+","w":"4+","r":0,"d":"D3"}], "move": 5, "hero": true, "wizard": 1, "isWizard": true, "health": 5, "was": { "health": 6 }, "defaultModels": 1, "rd": 2, "keywords": ["Hero", "Wizard", "Death", "Ossiarch Bonereapers"], "verified": true },
     "mortisan-ossifector": { "name": "Mortisan Ossifector", "points": 110, "save": "4+", "ward": "6+", "control": 2, "weaponList": [{"name":"Ossified Talons","a":3,"hit":"4+","w":"4+","r":0,"d":"D3"}], "move": 5, "hero": true, "wizard": 1, "isWizard": true, "health": 5, "was": { "health": 6 }, "defaultModels": 1, "rd": 2, "keywords": ["Hero", "Wizard", "Infantry", "Fly", "Death", "Ossiarch Bonereapers"], "verified": true },
     "mortisan-soulreaper": { "name": "Mortisan Soulreaper", "points": 110, "save": "4+", "ward": "6+", "control": 2, "weaponList": [{"name":"Soulreaper Scythe","a":4,"hit":"3+","w":"4+","r":2,"d":"D3","tags":["Crit (2 Hits)"]}], "move": 5, "hero": true, "wizard": 1, "isWizard": true, "health": 5, "was": { "health": 6 }, "defaultModels": 1, "rd": 2, "keywords": ["Hero", "Wizard", "Death", "Ossiarch Bonereapers"], "verified": true },
     "mortis-reapers":  { "name": "Scourge of Aqshy: Mortis Reapers", "points": 90, "save": "5+", "ward": "6+", "control": 1, "weaponList": [{"name":"Reaper's Blades","a":3,"hit":"3+","w":"4+","r":1,"d":1,"tags":["Anti-Hero (+1 Rend)"]}], "move": 6, "health": 2, "defaultModels": 5, "wasModels": 3, "keywords": ["Infantry", "Champion", "Death", "Ossiarch Bonereapers"], "verified": true },
+    "mortis-reapers-tithe": { "name": "Mortis Reapers", "points": 110, "save": "5+", "ward": "6+", "control": 1, "weaponList": [{"name":"Reaper's Blades","a":3,"hit":"3+","w":"4+","r":1,"d":1,"tags":["Anti-Hero (+1 Rend)"]}], "move": 6, "health": 2, "defaultModels": 5, "keywords": ["Infantry", "Champion", "Death", "Ossiarch Bonereapers"], "verified": true },
     "mortek-triaxes":  { "name": "Mortek Triaxes", "points": 130, "save": "5+", "ward": "6+", "control": 1, "weaponList": [{"name":"Osseous Bow","range":"18\"","a":2,"hit":"3+","w":"4+","r":1,"d":1},{"name":"Nadirite Dagger","a":1,"hit":"3+","w":"4+","r":0,"d":1}], "move": 4, "health": 1, "defaultModels": 10, "keywords": ["Infantry", "Champion", "Death", "Ossiarch Bonereapers"], "verified": true },
     "revenant-draconith": { "name": "Revenant Draconith", "points": 160, "save": "5+", "ward": "6+", "control": 5, "weaponList": [{"name":"Pestilential Miasma","range":"10\"","a":5,"hit":"3+","w":"3+","r":1,"d":2,"tags":["Shoot in Combat","Companion"]},{"name":"Draconic Claws","a":7,"damagedA":5,"hit":"4+","w":"2+","r":1,"d":2,"tags":["Companion"]},{"name":"Draconic Maw","a":3,"hit":"4+","w":"2+","r":2,"d":3,"tags":["Companion"]}], "move": 12, "health": 16, "defaultModels": 1, "damagedAt": 10, "keywords": ["Monster", "Fly", "Death", "Soulblight Gravelords"], "verified": true, "todo": "Taken as the Regiment of Renown The Beast of Castle Sternieste (160 pts)." }
   },
@@ -426,6 +427,20 @@ window.OBR_RULES = {
       "effect": "Roll one D6 per model in the target unit. 1 mortal damage on the target for each 6, or for each 5+ if the Stalkers have 3 or more models.",
       "range": "In combat", "keywords": [], "targets": "Enemy unit in combat",
       "advice": "Excellent against big infantry hordes.", "synergies": "", "verified": true },
+
+    /* ---------- MORTIS REAPERS (regular version) ---------- */
+    { "id": "necrocaches", "name": "Necrocaches", "source": "mortis-reapers-tithe", "kind": "active",
+      "phases": ["endTurn"], "whose": "any", "restriction": "turnArmy", "cost": null,
+      "summary": "D3 per enemy in combat (2+ = that much mortal damage), then move 6\" out of combat.",
+      "timing": "End of any turn. Once per turn (army).", "declare": "Pick every enemy unit in combat with this unit.",
+      "effect": "Roll a D3 for each target. On a 2+, inflict mortal damage on it equal to the roll. Then this unit can move 6\": it can pass through enemy combat ranges but cannot end the move in combat.",
+      "range": "In combat", "keywords": [], "targets": "All enemy units in combat with it", "advice": "Hit and get out before the enemy fights back.", "synergies": "", "verified": true },
+    { "id": "no-escaping-the-tithe", "name": "No Escaping the Tithe", "source": "mortis-reapers-tithe", "kind": "active",
+      "phases": ["movement"], "whose": "any", "restriction": "turnArmy", "cost": null,
+      "summary": "No enemy within 6\": pick terrain within 3\", set the unit up again wholly within 3\" of it and more than 9\" from enemies.",
+      "timing": "Any Movement Phase. Once per turn (army).", "declare": "No enemy units within 6\" of this unit. Pick a terrain feature within 3\" of this unit.",
+      "effect": "Remove this unit and set it up again wholly within 3\" of that terrain feature and more than 9\" from all enemy units.",
+      "range": "Terrain within 3\"", "keywords": [], "targets": "Terrain feature", "advice": "", "synergies": "", "verified": true },
 
     /* ---------- MORTEK TRIAXES ---------- */
     { "id": "balefire-braziers", "name": "Balefire Braziers", "source": "mortek-triaxes", "kind": "passive",

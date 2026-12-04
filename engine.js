@@ -97,7 +97,7 @@
       replacement: !!template.replacement,
       reinforced: !!template.reinforced,
       inCombat: false,
-      full: false,
+      full: !!d.startsFull,
       t: null,
       effects: [],
       notes: template.notes || '',

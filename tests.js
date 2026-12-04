@@ -158,6 +158,8 @@
       var s = OBR.newBattle('nagash'); OBR.addUnit(s, 'mortek-guard');
       goTo(s, 1, 0, 'hero');
       var h = find(s, 'gothizzar-harvester'), mg = find(s, 'mortek-guard');
+      assert(h.full, 'the Harvester starts the battle Full');
+      OBR.setFull(s, h.uid, false);
       assert(!use(s, 'repair-construct', { uid: h.uid, targetUid: mg.uid }).ok, 'blocked while Empty');
       OBR.setFull(s, h.uid, true);
       OBR.updateUnit(s, mg.uid, 'models', 5);

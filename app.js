@@ -274,7 +274,7 @@
   function renderSetup() {
     var st = S.setup, h = '<h2>Before the battle</h2>';
     h += '<div class="legend">Go through these steps, then press <b>Start the battle</b>. Nothing is forced: tick what helps you.</div>';
-    if (P) h += '<div class="banner"><b>Practice game.</b> This checklist is for the ' + esc(sideName(S.profileId)) + '. Both armies use the same battle tactic cards. Start the battle starts it for both armies.</div>';
+    if (P) h += '<div class="banner"><b>Practice game.</b> This checklist is for the ' + esc(sideName(S.profileId)) + '. Each army picks its own battle tactic cards (step 5). Start the battle starts it for both armies.</div>';
     RULES.setupSteps.forEach(function (step, i) {
       var done = !!st.checked[step.id];
       h += '<div class="card' + (done ? ' passive' : '') + '"><div class="row"><button class="btn small ' + (done ? 'ok' : '') + '" data-action="setup-check" data-step="' + step.id + '">' + (done ? '✔' : (i + 1)) + '</button>' +
@@ -283,10 +283,17 @@
       if (step.input === 'fury') h += '<label class="toggle" style="margin-top:6px"><input type="checkbox" data-setting="fury"' + (S.settings.fury ? ' checked' : '') + '> This game uses the fury mechanic</label>';
       if (step.input === 'formation') h += '<select style="margin-top:6px" data-setting="formation">' + RULES.formations.map(function (f) { return '<option value="' + f.id + '"' + (S.settings.formation === f.id ? ' selected' : '') + '>' + esc(f.name) + '</option>'; }).join('') + '</select>';
       if (step.input === 'tactics') {
-        h += '<div class="stack" style="margin-top:6px">' + RULES.battleTactics.cards.map(function (c) {
-          var on = st.cards.indexOf(c.id) >= 0;
-          return '<button class="btn small ' + (on ? 'on' : '') + '" data-action="setup-card" data-card="' + c.id + '">' + (on ? '✔ ' : '✘ ') + c.number + '. ' + esc(c.name) + '</button>';
-        }).join('') + '</div>';
+        var cardButtons = function (side, other) {
+          return '<div class="stack" style="margin-top:6px">' + RULES.battleTactics.cards.map(function (c) {
+            var on = side.setup.cards.indexOf(c.id) >= 0;
+            return '<button class="btn small ' + (on ? 'on' : '') + '" data-action="setup-card" data-card="' + c.id + '"' + (other ? ' data-other="1"' : '') + '>' + (on ? '✔ ' : '✘ ') + c.number + '. ' + esc(c.name) + '</button>';
+          }).join('') + '</div>';
+        };
+        if (P) {
+          var os = otherSide();
+          h += '<div class="small-text" style="margin-top:8px"><b>' + esc(sideName(S.profileId)) + '</b></div>' + cardButtons(S, false);
+          h += '<div class="small-text" style="margin-top:10px"><b>' + esc(sideName(os.profileId)) + '</b></div>' + cardButtons(os, true);
+        } else h += cardButtons(S, false);
       }
       if (step.input === 'startOfBattle') {
         var withSetup = OBR.tacticCards(S).filter(function (c) { return c.setupField; });
@@ -907,7 +914,6 @@
           break;
         case 'finish-setup':
           var other = otherSide();
-          other.setup.cards = S.setup.cards.slice();
           OBR.finishSetup(S); OBR.finishSetup(other);
           toast('Battle started for both armies: choose who goes first, then Immortal Elite for each army.'); changed(); window.scrollTo(0, 0); return;
         case 'new-battle':
@@ -1043,7 +1049,7 @@
         if (!confirm('Use the database army list for the NEXT new battle? (The current battle is not changed.)')) return;
         OBR.clearArmy(store, S.profileId); toast('Default list removed.'); return;
       case 'setup-check': OBR.setupCheck(S, el.getAttribute('data-step'), !S.setup.checked[el.getAttribute('data-step')]); changed(); return;
-      case 'setup-card': OBR.toggleCard(S, el.getAttribute('data-card')); changed(); return;
+      case 'setup-card': var tcr = OBR.toggleCard(el.getAttribute('data-other') && P ? otherSide() : S, el.getAttribute('data-card')); if (!tcr.ok) { toast(tcr.error, true); return; } changed(); return;
       case 'finish-setup': OBR.finishSetup(S); toast('Battle started: choose who goes first, then Immortal Elite.'); changed(); window.scrollTo(0, 0); return;
       case 'reopen-setup': OBR.reopenSetup(S); ui.tab = 'battle'; changed(); window.scrollTo(0, 0); return;
       case 'tactic-pick': var tp = OBR.pickTactic(S, el.getAttribute('data-tactic')); if (!tp.ok) toast(tp.error, true); changed(); return;

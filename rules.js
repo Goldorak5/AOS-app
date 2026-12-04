@@ -34,7 +34,7 @@
                  until = "endOfPhase" | "endOfTurn" | "endOfRound" | "startOfMyNextTurn"
 */
 window.OBR_RULES = {
-  "version": "0.20.1",
+  "version": "0.21.0",
   "lastUpdated": "2026-12-01",
   "source": "Spec from the user's Age of Sigmar app screenshots and previous battle assistant. Nothing here is verified yet.",
 
@@ -616,7 +616,7 @@ window.OBR_RULES = {
     { "id": "battleplan", "text": "Pick the battleplan / battle pack", "detail": "Note if this game uses the fury mechanic (Settings).", "input": "fury" },
     { "id": "formation", "text": "Choose your battle formation", "detail": "Grim Sentinels activates Anti-charge (+1 Rend) in neutral territory.", "input": "formation" },
     { "id": "enhancements", "text": "Note your enhancements, spell lore and manifestation lore", "detail": "Heroic trait, artefact, spell lore, manifestation lore (Army tab notes)." },
-    { "id": "tactics", "text": "Choose the battle tactic cards in play", "detail": "Untick the cards you are not using this game.", "input": "tactics" },
+    { "id": "tactics", "text": "Choose your 2 battle tactic cards", "detail": "Each army picks 2 battle tactic cards for the whole battle.", "input": "tactics" },
     { "id": "terrain", "text": "Set up terrain and objectives", "detail": "As shown on the battleplan map." },
     { "id": "deploy", "text": "Roll off, pick territories and deploy", "detail": "Alternate deployment. Use Deployment Phase abilities." },
     { "id": "startOfBattle", "text": "Start-of-battle choices", "detail": "After Deployment Phase abilities, before deciding who goes first: hideout (Blazing Onslaught), fugitive (Burning for Vengeance).", "input": "startOfBattle" },
@@ -628,6 +628,7 @@ window.OBR_RULES = {
   "battleTactics": {
     "rules": "At the start of your turn, you can pick 1 battle tactic from EACH card in play. On a card, go from the top down: Strike unlocks once Affray is completed, Domination once Strike is completed. At the end of your turn, check each one. A completed tactic cannot be picked again (to verify with your battle pack).",
     "inOrder": true,
+    "cardsPerArmy": 2,
     "cards": [
       { "id": "blazing-onslaught", "number": 1, "name": "Blazing Onslaught",
         "setup": "Start of battle (after Deployment Phase abilities, before choosing who goes first): your opponent picks 1 non-Faction Terrain feature in their territory as their hideout. It cannot be removed.",

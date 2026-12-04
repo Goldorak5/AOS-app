@@ -131,7 +131,7 @@
     R.manifestations.forEach(function (m) {
       s.manifestations[m.id] = { onField: false, summonedBy: null, damage: 0, status: 'available', canSummon: true };
     });
-    s.setup = { done: false, checked: {}, hideout: '', fugitive: '', cards: R.battleTactics.cards.map(function (c) { return c.id; }) };
+    s.setup = { done: false, checked: {}, hideout: '', fugitive: '', cards: [] };
     s.tactics = [];
     log(s, 'New battle: ' + prof.name);
     return s;
@@ -158,10 +158,13 @@
   /* ---------------- pre-game setup ---------------- */
   function setupCheck(s, stepId, val) { pushUndo(s, 'Setup step'); s.setup.checked[stepId] = val; }
   function setSetupField(s, field, val) { s.setup[field] = val; }
+  /* Each army picks R.battleTactics.cardsPerArmy cards (2) */
   function toggleCard(s, cardId) {
+    var i = s.setup.cards.indexOf(cardId), max = R.battleTactics.cardsPerArmy || 99;
+    if (i < 0 && s.setup.cards.length >= max) return { ok: false, error: 'Only ' + max + ' battle tactic cards per army: untick one first.' };
     pushUndo(s, 'Tactic card');
-    var i = s.setup.cards.indexOf(cardId);
     if (i >= 0) s.setup.cards.splice(i, 1); else s.setup.cards.push(cardId);
+    return { ok: true };
   }
   function finishSetup(s) {
     pushUndo(s, 'Start the battle');

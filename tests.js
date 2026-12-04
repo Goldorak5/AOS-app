@@ -273,6 +273,9 @@
 
     test('21. Battle tactics: 1 per card per turn, top to bottom, VP added, completed ones blocked', function () {
       var s = OBR.newBattle('katakros');
+      assert(s.setup.cards.length === 0, 'no card picked at first');
+      assert(OBR.toggleCard(s, 'smokescreen').ok && OBR.toggleCard(s, 'siege-of-ashes').ok, 'pick 2 cards');
+      assert(!OBR.toggleCard(s, 'blazing-onslaught').ok, 'a 3rd card is refused');
       OBR.finishSetup(s);
       goTo(s, 1, 0, 'turnStart');
       var r = OBR.pickTactic(s, 'feign-weakness');
@@ -281,10 +284,10 @@
       assert(!OBR.pickTactic(s, 'execute-the-plan').ok, 'only one per card');
       assert(OBR.pickTactic(s, 'form-a-wall').ok, 'one from another card too');
       assert(OBR.tacticsThisTurn(s).length === 2, 'two tactics this turn');
-      assert(OBR.dropTactic(s, 'form-a-wall').ok && OBR.pickTactic(s, 'master-of-arms').ok, 'can change one before checking');
+      assert(OBR.dropTactic(s, 'form-a-wall').ok && OBR.pickTactic(s, 'form-a-wall').ok, 'can change one before checking');
       goTo(s, 1, 0, 'endTurn');
       assert(OBR.resolveTactic(s, true, 'keep-the-enemy-close').ok && s.vp.me === 5, 'VP should be 5, got ' + s.vp.me);
-      assert(OBR.resolveTactic(s, true, 'master-of-arms').ok && s.vp.me === 10, 'VP should be 10, got ' + s.vp.me);
+      assert(OBR.resolveTactic(s, true, 'form-a-wall').ok && s.vp.me === 10, 'VP should be 10, got ' + s.vp.me);
       goTo(s, 1, 1, 'turnStart');
       assert(!OBR.pickTactic(s, 'feign-weakness').ok, 'not in the opponent turn');
       goTo(s, 2, 0, 'turnStart');
@@ -301,7 +304,7 @@
 
     test('22. Tactic cards not in play cannot be picked', function () {
       var s = OBR.newBattle('nagash');
-      OBR.toggleCard(s, 'smokescreen'); OBR.finishSetup(s);
+      OBR.toggleCard(s, 'siege-of-ashes'); OBR.finishSetup(s);
       goTo(s, 1, 0, 'hero');
       var r = OBR.pickTactic(s, 'feign-weakness');
       assert(!r.ok && /not in play/.test(r.error), r.error);

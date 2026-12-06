@@ -564,6 +564,9 @@
       case 'repairConstruct':
         if (actor && !actor.full) reasons.push('The Harvester is Empty');
         break;
+      case 'powerThrough':
+        if (actor && !tflags(s, actor).charged) warnings.push('Not marked as Charged this turn: check the requirement.');
+        break;
       case 'deathriderWedge':
         if (actor && !tflags(s, actor).charged) warnings.push('Not marked as Charged this turn: check the requirement.');
         if (actor && tflags(s, actor).fights >= fightsAllowed(s, actor)) reasons.push('This unit already used its Fight this phase');
@@ -623,6 +626,15 @@
       if (rdv == null) rdv = opts.rdValue;
       if (rdv == null || isNaN(rdv)) return { ok: false, error: 'Enter ' + actor.name + "'s Relentless Discipline value", needs: 'rdValue' };
       opts.rdValue = Number(rdv);
+    }
+    if (ab.special === 'rally') {
+      if (opts.amount == null || isNaN(opts.amount) || opts.amount < 0 || opts.amount > 6) return { ok: false, error: 'Enter the rally points (0 to 6)', needs: 'amount' };
+      if (!actor) return { ok: false, error: 'Select which unit rallies' };
+      if (actor.health == null) return { ok: false, error: 'Set the Health of ' + actor.name + ' first (Army tab)' };
+    }
+    if (ab.special === 'powerThrough') {
+      if (!actor) return { ok: false, error: 'Select the unit that charged' };
+      if (opts.amount == null || isNaN(opts.amount) || opts.amount < 1 || opts.amount > 3) return { ok: false, error: 'Enter the mortal damage rolled (1 to 3)', needs: 'amount' };
     }
     if (ab.special === 'necroticBlast' && (opts.amount == null || isNaN(opts.amount) || opts.amount < 0)) return { ok: false, error: 'Enter the damage actually allocated', needs: 'amount' };
 
@@ -684,6 +696,15 @@
       case 'boneHarvest':
         if (success) { actor.full = true; text += ': Harvester is Full'; } else text += ': no 4+';
         break;
+      case 'rally':
+        var pts = Number(opts.amount), healed = Math.min(pts, actor.damage), returned = 0;
+        actor.damage -= healed; pts -= healed;
+        while (pts >= actor.health && actor.models < actor.startModels) { actor.models++; pts -= actor.health; returned++; }
+        rec.gain = Number(opts.amount);
+        text += ': ' + opts.amount + ' rally point(s), healed ' + healed + (returned ? ', ' + returned + ' model(s) returned' : '') + (pts ? ', ' + pts + ' lost' : '');
+        break;
+      case 'powerThrough':
+        text += ': ' + opts.amount + ' mortal damage'; break;
       case 'necroticBlast':
         s.rdp += Number(opts.amount); rec.gain = Number(opts.amount); text += ': ' + opts.amount + ' damage allocated, +' + opts.amount + ' RDP';
         break;

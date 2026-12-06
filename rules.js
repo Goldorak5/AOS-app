@@ -34,7 +34,7 @@
                  until = "endOfPhase" | "endOfTurn" | "endOfRound" | "startOfMyNextTurn"
 */
 window.OBR_RULES = {
-  "version": "0.22.1",
+  "version": "0.22.4",
   "lastUpdated": "2026-12-01",
   "source": "Spec from the user's Age of Sigmar app screenshots and previous battle assistant. Nothing here is verified yet.",
 
@@ -527,7 +527,7 @@ window.OBR_RULES = {
       "advice": "Best on high-Health models (Morghast, Immortis Guard).", "synergies": "", "verified": true },
 
     /* ---------- UNIVERSAL (core rules, short summaries, all to verify) ---------- */
-    { "id": "rally", "name": "Rally", "source": "universal", "kind": "active",
+    { "id": "rally", "name": "Rally", "source": "universal", "kind": "active", "special": "rally",
       "phases": ["hero"], "whose": "any", "restriction": "phaseArmy", "cost": { "cp": 1 },
       "summary": "Command, 1 CP, any Hero Phase: a unit not in combat makes 6 rally rolls; each 4+ = 1 rally point to heal or return models.",
       "timing": "Any Hero Phase. Command.", "declare": "A friendly unit that is not in combat.",
@@ -552,7 +552,7 @@ window.OBR_RULES = {
     { "id": "covering-fire", "name": "Covering Fire", "source": "universal", "kind": "active", "phases": ["shooting"], "whose": "opp", "restriction": "phaseArmy", "cost": {"cp":1}, "summary": "Command, 1 CP: in the enemy Shooting Phase, a unit not in combat shoots the closest enemy (-1 to hit).", "timing": "Opponent's Shooting Phase. Command.", "declare": "A friendly unit that did not Run this turn and is not in combat. Target: the closest enemy unit it can shoot (not a manifestation or faction terrain).", "effect": "Resolve shooting attacks against that target, with -1 to the hit rolls.", "keywords": ["Command","Attack","Shoot"], "targets": "Your unit", "advice": "Only units with ranged weapons (in your armies: the Bone-tithe Shrieker).", "synergies": "Ruthless Extermination", "verified": true },
     { "id": "at-the-double", "name": "At the Double", "source": "universal", "kind": "reaction", "phases": ["movement"], "whose": "mine", "restriction": "phaseArmy", "cost": {"cp":1}, "summary": "Reaction, 1 CP: when a unit Runs, no run roll: it moves Move + 6\".", "timing": "Reaction: you declared a Run ability. Command.", "declare": "The unit using that Run ability.", "effect": "Do not make a run roll. Add 6\" to the Move characteristic for that Run instead.", "keywords": ["Command"], "targets": "Your unit", "advice": "Not for a unit that used Remorseless March (it cannot Run).", "synergies": "", "verified": true },
     { "id": "forward-to-victory", "name": "Forward to Victory", "source": "universal", "kind": "reaction", "phases": ["charge"], "whose": "any", "restriction": "phaseArmy", "cost": {"cp":1}, "summary": "Reaction, 1 CP: re-roll the charge roll.", "timing": "Reaction: you declared a Charge ability. Command.", "declare": "The unit using that Charge ability.", "effect": "You can re-roll the charge roll.", "keywords": ["Command"], "targets": "Your unit", "advice": "", "synergies": "Counter-charge in the enemy Charge Phase.", "verified": true },
-    { "id": "power-through", "name": "Power Through", "source": "universal", "kind": "active", "phases": ["endTurn"], "whose": "any", "restriction": "phaseArmy", "cost": {"cp":1}, "summary": "Command, 1 CP, end of any turn: a unit that charged deals D3 mortal damage to an enemy in combat with lower Health, then moves.", "timing": "End of any turn. Command.", "declare": "A friendly unit that charged this turn. Target: an enemy unit in combat with it, with a lower Health characteristic.", "effect": "Inflict D3 mortal damage on the target. Then the unit can move up to its Move. It can pass through and end within the combat range of enemies that were in combat with it, but not other enemies. It does not have to end in combat.", "keywords": ["Command","Move"], "targets": "Your unit", "advice": "Great for Kavalos (Health 3) or the Harvester (10) against weaker units.", "synergies": "", "verified": true },
+    { "id": "power-through", "name": "Power Through", "source": "universal", "kind": "active", "special": "powerThrough", "target": "enemy", "phases": ["endTurn"], "whose": "any", "restriction": "phaseArmy", "cost": {"cp":1}, "summary": "Command, 1 CP, end of any turn: a unit that charged deals D3 mortal damage to an enemy in combat with lower Health, then moves.", "timing": "End of any turn. Command.", "declare": "A friendly unit that charged this turn. Target: an enemy unit in combat with it, with a lower Health characteristic.", "effect": "Inflict D3 mortal damage on the target. Then the unit can move up to its Move. It can pass through and end within the combat range of enemies that were in combat with it, but not other enemies. It does not have to end in combat.", "keywords": ["Command","Move"], "targets": "Your unit", "advice": "Great for Kavalos (Health 3) or the Harvester (10) against weaker units.", "synergies": "", "verified": true },
 
     /* ---------- MANIFESTATIONS (shown only while on the battlefield) ---------- */
     { "id": "no-escape", "name": "No Escape", "source": "manifestation", "manifestation": "bone-tithe-shrieker", "kind": "passive",

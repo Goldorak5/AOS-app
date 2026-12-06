@@ -187,9 +187,9 @@
     // who uses it
     if (!uid) {
       var actors = OBR.actorChoices(S, ab);
-      var label = ab.special === 'immortalElite' ? 'Hero that generates the RDP' : (ab.kind === 'spell' ? 'Caster' : ab.actor === 'wizard' ? 'Wizard using it' : 'Unit using it');
+      var label = ab.special === 'immortalElite' ? 'Hero that generates the RDP' : (ab.kind === 'spell' ? 'Caster' : ab.actor === 'wizard' ? 'Wizard using it' : ab.special === 'rally' ? 'Unit that rallies' : ab.special === 'powerThrough' ? 'Unit that charged' : 'Unit using it');
       h += '<label class="field">' + label + '<select data-f="uid">' +
-        (ab.source === 'universal' && !ab.actor ? '<option value="">(not tracked)</option>' : '') +
+        (ab.source === 'universal' && !ab.actor && ab.special !== 'rally' && ab.special !== 'powerThrough' ? '<option value="">(not tracked)</option>' : '') +
         unitOptions(actors, function (u) {
           if (ab.special === 'immortalElite') { var v = OBR.heroRD(S, u); return u.name + ' (Relentless Discipline ' + (v == null ? '? to verify' : v) + ')'; }
           if (ab.relentless && OBR.rdBlocked(S, u)) return u.name + ' (already used Relentless Discipline this phase)';
@@ -206,7 +206,8 @@
         return u.name + ' (' + u.models + '/' + u.startModels + ')';
       }) + '</select></label>';
     } else if (ab.target === 'enemy') {
-      h += '<label class="field">Enemy unit (name, optional)<input type="text" data-f="targetName" placeholder="e.g. Gutrippaz"></label>';
+      if (P) h += '<label class="field">Enemy unit<select data-f="enemyUid">' + unitOptions(OBR.aliveUnits(otherSide()), function (u) { return u.name + (u.health ? ' (Health ' + u.health + ')' : ''); }) + '</select></label>';
+      else h += '<label class="field">Enemy unit (name, optional)<input type="text" data-f="targetName" placeholder="e.g. Gutrippaz"></label>';
     } else if (ab.target === 'friendlyOrEnemy') {
       var used = (S.invocationTargets[OBR.turnKey(S)] || []);
       h += '<label class="field">Target<select data-f="targetUid"><option value="">Enemy unit (type its name below)</option>' +
@@ -216,6 +217,8 @@
       if (used.length) h += '<div class="small-text muted">Already targeted this turn: ' + esc(used.map(function (k) { var u = OBR.getUnit(S, k); return u ? u.name : k.replace('enemy:', ''); }).join(', ')) + '</div>';
     }
     // extra info / inputs
+    if (ab.special === 'rally') h += '<label class="field">Rally points (how many 4+ on the 6 dice)<input type="number" inputmode="numeric" min="0" max="6" data-f="amount" value="0"></label><div class="small-text muted">The app spends them for you: first it heals the wounded model, then it brings back a slain model each time the points reach its Health. Points left over are lost.</div>';
+    if (ab.special === 'powerThrough') h += '<label class="field">Mortal damage rolled (D3)<input type="number" inputmode="numeric" min="1" max="3" data-f="amount" value="1"></label><div class="small-text muted">Only against an enemy unit in combat with it that has a lower Health. Then the unit can move up to its Move.</div>' + (P ? '<div class="small-text muted">The damage is put on that enemy unit in the other army.</div>' : '');
     if (ab.special === 'necroticBlast') h += '<label class="field">Damage actually allocated (after Ward rolls) = RDP gained<input type="number" inputmode="numeric" min="0" data-f="amount" value="0"></label>';
     if (ab.special === 'boneHarvest') {
       var a = OBR.getUnit(S, uid), fought = a && OBR.tflags(S, a).fights > 0;
@@ -263,8 +266,15 @@
     }
     var ab = OBR.getAbility(abId);
     if (ab.target === 'friendlyOrEnemy' && opts.targetUid) delete opts.targetName;
+    var enemy = P && opts.enemyUid ? OBR.getUnit(otherSide(), opts.enemyUid) : null;
+    if (enemy) opts.targetName = enemy.name;
     var r = OBR.useAbility(S, abId, opts);
     if (!r.ok) { toast(r.error, true); return; }
+    if (enemy && ab.special === 'powerThrough') {
+      var dr = OBR.addDamage(otherSide(), enemy.uid, opts.amount);
+      if (dr && dr.destroyed) { r.text += ' — ' + enemy.name + ' is destroyed'; S.enemyDestroyed++; }
+      else if (dr && dr.slain) r.text += ' — ' + dr.slain + ' model(s) slain';
+    }
     ui.open = null;
     toast(r.text);
     changed();
@@ -462,7 +472,7 @@
       h += '<div class="card"><div class="card-head"><span class="card-title">' + esc(def.name) + '</span><span class="card-sub">Save ' + esc(def.save) + ' · Ward ' + esc(def.ward) + ' · manifestation</span></div>' + weaponRows(list, 1) + (ranged ? '' : manifestationPool(def)) + '</div>';
     });
     if (!any) return '';
-    return '<details class="card" id="attack-list" open><summary>' + title + '</summary><div class="legend">' + legend + '</div>' + h + '</details>';
+    return '<h2>' + title + '</h2><div class="legend">' + legend + '</div><div id="attack-list">' + h + '</div>';
   }
 
   /* ---------------- BATTLE tab ---------------- */
@@ -505,7 +515,7 @@
     }
 
     if (who === 'me' && S.phase !== 'roundStart') h += tacticBlock();
-    if (OBR.canReform(S, 'nightmare-predator')) h += '<div class="card"><div class="card-head"><span class="card-title">Death Incarnate</span><span class="card-sub">Nightmare Predator</span></div><div>Roll a dice (+1 if it slew enemy models in combat this turn).</div><div class="row" style="margin-top:6px"><button class="btn ok grow" data-action="mreform" data-mid="nightmare-predator" data-ok="1">4+: comes back</button><button class="btn bad grow" data-action="mreform" data-mid="nightmare-predator" data-ok="0">Failed</button></div></div>';
+    if (OBR.canReform(S, 'nightmare-predator')) h += '<h2 class="urgent">Death Incarnate</h2><div class="card"><div class="card-head"><span class="card-title">Death Incarnate</span><span class="card-sub">Nightmare Predator</span></div><div>Roll a dice (+1 if it slew enemy models in combat this turn).</div><div class="row" style="margin-top:6px"><button class="btn ok grow" data-action="mreform" data-mid="nightmare-predator" data-ok="1">4+: comes back</button><button class="btn bad grow" data-action="mreform" data-mid="nightmare-predator" data-ok="0">Failed</button></div></div>';
 
     // abilities
     var rel = OBR.relevantAbilities(S);
@@ -533,7 +543,8 @@
       if (mfs.length) h += '<h2>Manifestations you can summon</h2><div class="legend">Manifestation lore: casting roll 2D6 against the casting value, by a Wizard (counts as one of its spells).</div>' + mfs.map(function (d) { return manifestationCard(d, heroWiz); }).join('');
     }
     if (reactions.length) h += '<h2>Reactions</h2>' + reactions.filter(notSkipped).map(function (i) { return abilityCard(i, 'play'); }).join('');
-    var sk = actives.concat(reactions).filter(function (i) { return !notSkipped(i); });
+    var sk = actives.concat(reactions, commands).filter(function (i) { return !notSkipped(i); });
+    commands = commands.filter(notSkipped);
     if (sk.length) h += '<details class="card" data-group="skipped"' + (ui.openGroups.skipped ? ' open' : '') + '><summary>Skipped this phase (' + sk.length + ')</summary>' + sk.map(function (i) { return abilityCard(i, 'play'); }).join('') + '</details>';
     if (commands.length) h += '<details class="card" data-group="commands"' + (ui.openGroups.commands ? ' open' : '') + '><summary>Core commands & universal abilities (' + commands.length + ')</summary>' + commands.map(function (i) { return abilityCard(i, 'play'); }).join('') + '</details>';
     if (passives.length) h += '<details class="card" data-group="passives"' + (ui.openGroups.passives ? ' open' : '') + '><summary>Passive & always-on (' + passives.length + ')</summary>' + passives.map(function (i) { return abilityCard(i, 'read'); }).join('') + '</details>';
@@ -868,7 +879,8 @@
     Array.prototype.slice.call(view.children).forEach(function (el) {
       if (el.tagName === 'H2') {
         var key = ui.tab + ':' + el.textContent, d = document.createElement('details'), sm = document.createElement('summary');
-        d.className = 'section'; d.setAttribute('data-section', key); if (ui.openSections[key]) d.open = true;
+        d.className = 'section'; d.setAttribute('data-section', key); if (ui.openSections[key] || (el.classList.contains('urgent') && ui.openSections[key] !== false)) d.open = true;
+        if (el.classList.contains('urgent')) d.setAttribute('data-urgent', '1');
         sm.className = 'section-title'; sm.textContent = el.textContent;
         d.appendChild(sm); el.parentNode.replaceChild(d, el); cur = d;
       } else if (cur) cur.appendChild(el);
@@ -1092,7 +1104,7 @@
     if (e.target.id === 'dash') ui.dashOpen = e.target.open;
     if (e.target.id === 'all-abilities') ui.allOpen = e.target.open;
     var sec = e.target.getAttribute && e.target.getAttribute('data-section');
-    if (sec) { if (e.target.open) ui.openSections[sec] = true; else delete ui.openSections[sec]; store.setItem('obr-assistant:openSections', JSON.stringify(ui.openSections)); }
+    if (sec) { if (e.target.open) ui.openSections[sec] = true; else if (e.target.getAttribute('data-urgent')) ui.openSections[sec] = false; else delete ui.openSections[sec]; store.setItem('obr-assistant:openSections', JSON.stringify(ui.openSections)); }
     var grp = e.target.getAttribute && e.target.getAttribute('data-group');
     if (grp) ui.openGroups[grp] = e.target.open;
   }, true);

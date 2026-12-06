@@ -543,6 +543,40 @@
       }
     });
 
+    test('39. Rally: points heal the wounded model, then bring back slain models', function () {
+      var s = OBR.newBattle('katakros'); OBR.finishSetup(s);
+      goTo(s, 1, 0, 'hero');
+      var mg = find(s, 'mortek-guard'); mg.health = 1;
+      OBR.addDamage(s, mg.uid, 3);
+      var before = mg.models;
+      assert(!use(s, 'rally', { uid: mg.uid }).ok, 'needs the rally points');
+      var r = use(s, 'rally', { uid: mg.uid, amount: 2 });
+      assert(r.ok, r.error);
+      assert(mg.models === before + 2, 'two models back, got ' + (mg.models - before));
+      s = OBR.newBattle('katakros'); OBR.finishSetup(s); goTo(s, 1, 0, 'hero');
+      var h = OBR.addUnit(s, 'gothizzar-harvester'); h.health = 10; OBR.addDamage(s, h.uid, 5); s.cp = 5;
+      assert(use(s, 'rally', { uid: h.uid, amount: 4 }).ok, 'rally the Harvester');
+      assert(h.damage === 1, 'Harvester healed 4, damage left ' + h.damage);
+    });
+
+    test('40. Power Through needs the unit that charged and the D3 damage; Death Incarnate can be rolled at the end of the turn', function () {
+      var s = OBR.newBattle('katakros'); OBR.finishSetup(s);
+      goTo(s, 1, 0, 'endTurn');
+      var kav = find(s, 'kavalos-deathriders');
+      assert(!use(s, 'power-through', { amount: 2 }).ok, 'needs the unit');
+      assert(!use(s, 'power-through', { uid: kav.uid }).ok, 'needs the damage');
+      var r = use(s, 'power-through', { uid: kav.uid, amount: 2, targetName: 'Gutrippaz' });
+      assert(r.ok && /2 mortal damage/.test(r.text), r.error || r.text);
+      s = OBR.newBattle('katakros'); OBR.finishSetup(s); goTo(s, 1, 0, 'hero');
+      var w = OBR.aliveUnits(s).filter(OBR.isWizard)[0];
+      assert(OBR.summonManifestation(s, 'nightmare-predator', w.uid, 'success').ok, 'summoned');
+      OBR.damageManifestation(s, 'nightmare-predator', 7);
+      goTo(s, 1, 0, 'endTurn');
+      assert(OBR.canReform(s, 'nightmare-predator'), 'Death Incarnate offered at the end of the turn');
+      OBR.reformManifestation(s, 'nightmare-predator', true);
+      assert(s.manifestations['nightmare-predator'].onField, 'back on the battlefield');
+    });
+
     return results;
   }
 

@@ -521,6 +521,15 @@
       assert(r.destroyed && !m.onField && m.status === 'destroyed', 'destroyed');
     });
 
+    test('37. Tips about a unit (Harvester) only show when that unit is in the army', function () {
+      var s = OBR.newBattle('katakros'); OBR.finishSetup(s);
+      goTo(s, 1, 0, 'hero');
+      var harvTip = function () { return OBR.reminders(s).some(function (x) { return /Harvester/.test(x.text); }); };
+      assert(!harvTip(), 'no Harvester tip without a Harvester');
+      OBR.addUnit(s, 'gothizzar-harvester');
+      assert(harvTip(), 'Harvester tip once a Harvester is in the army');
+    });
+
     return results;
   }
 

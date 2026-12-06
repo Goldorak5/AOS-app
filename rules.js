@@ -34,7 +34,7 @@
                  until = "endOfPhase" | "endOfTurn" | "endOfRound" | "startOfMyNextTurn"
 */
 window.OBR_RULES = {
-  "version": "0.21.1",
+  "version": "0.21.2",
   "lastUpdated": "2026-12-01",
   "source": "Spec from the user's Age of Sigmar app screenshots and previous battle assistant. Nothing here is verified yet.",
 
@@ -596,6 +596,27 @@ window.OBR_RULES = {
 
   /* Static order-of-operations checklists, shown in the Battle tab.
      Key: profile -> phase -> "mine" / "opp". These are SUGGESTIONS, not rules. */
+  /* A tip that contains one of these words is shown only if one of those units is alive in the army */
+  "reminderNeeds": {
+    "Harvester": ["gothizzar-harvester"],
+    "Ossifector": ["mortisan-ossifector"],
+    "Morghast": ["morghast-archai"],
+    "Ebon-wrought": ["morghast-archai"],
+    "Boneshaper": ["mortisan-boneshaper"],
+    "Necrotic Blast": ["mortisan-soulreaper"],
+    "Immortal Bulwark": ["immortis-guard"],
+    "Fourfold Slayers": ["necropolis-stalkers"],
+    "Mortek Guard": ["mortek-guard"],
+    "Shields of the Legion": ["mortek-guard"],
+    "Terminate Their Command": ["mortis-reapers"],
+    "Nagash": ["nagash"],
+    "Hand of Dust": ["nagash"],
+    "Supreme Lord of the Undead": ["nagash"],
+    "Invocation": ["nagash"],
+    "Katakros": ["katakros"],
+    "Aviarch Spymaster": ["katakros"]
+  },
+
   "reminders": {
     "all": {
       "roundStart": { "mine": ["Choose who takes the first turn (roll-off).", "Immortal Elite: pick ONE Hero to generate RDP.", "Add this round's CP."], "opp": ["Choose who takes the first turn (roll-off).", "Immortal Elite: pick ONE Hero to generate RDP.", "Add this round's CP."] },

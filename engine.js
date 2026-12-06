@@ -845,7 +845,10 @@
     var prof = [];
     /* reminders of a general (Katakros, Nagash) when that unit is in the army */
     Object.keys(R.reminders).forEach(function (pid) { if (pid !== 'all' && aliveUnits(s).some(function (u) { return u.unitId === pid; })) prof = prof.concat(((R.reminders[pid] || {})[ph] || {})[whoseKey(s)] || []); });
-    prof.concat(stat).forEach(function (t) { add('tip', t); });
+    var needs = R.reminderNeeds || {}, present = aliveUnits(s).map(function (u) { return u.unitId; });
+    prof.concat(stat).filter(function (t) {
+      return Object.keys(needs).every(function (word) { return t.indexOf(word) < 0 || needs[word].some(function (id) { return present.indexOf(id) >= 0; }); });
+    }).forEach(function (t) { add('tip', t); });
 
     unitsOf(s, 'katakros').forEach(function (k) { if (isBattleDamaged(k)) add('rule', k.name + ' is Battle Damaged (' + k.damage + ' damage): Relentless Discipline is 4.'); });
     unitsOf(s, 'nagash').forEach(function (n) { var p = powerLevel(n); if (p && p.damaged) add('rule', n.name + ' is Battle Damaged: power level ' + p.text + ' spells per phase.'); });

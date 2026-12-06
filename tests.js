@@ -530,6 +530,19 @@
       assert(harvTip(), 'Harvester tip once a Harvester is in the army');
     });
 
+    test('38. A destroyed unit: its abilities and the tips about it disappear in every phase', function () {
+      var s = OBR.newBattle('katakros'); OBR.finishSetup(s);
+      var mg = find(s, 'mortek-guard');
+      OBR.addDamage(s, mg.uid, 999);
+      assert(mg.destroyed, 'Mortek Guard destroyed');
+      var guard = 0;
+      while (s.round === 1 && guard++ < 100) {
+        assert(!OBR.relevantAbilities(s).some(function (i) { return i.ab.id === 'shields-of-the-legion'; }), 'Shields of the Legion still shown in ' + s.phase);
+        assert(!OBR.reminders(s).some(function (x) { return /Mortek Guard|Shields of the Legion/.test(x.text); }), 'Mortek Guard tip still shown in ' + s.phase);
+        OBR.nextPhase(s);
+      }
+    });
+
     return results;
   }
 

@@ -34,7 +34,7 @@
                  until = "endOfPhase" | "endOfTurn" | "endOfRound" | "startOfMyNextTurn"
 */
 window.OBR_RULES = {
-  "version": "0.21.2",
+  "version": "0.22.1",
   "lastUpdated": "2026-12-01",
   "source": "Spec from the user's Age of Sigmar app screenshots and previous battle assistant. Nothing here is verified yet.",
 
@@ -614,7 +614,10 @@ window.OBR_RULES = {
     "Supreme Lord of the Undead": ["nagash"],
     "Invocation": ["nagash"],
     "Katakros": ["katakros"],
-    "Aviarch Spymaster": ["katakros"]
+    "Aviarch Spymaster": ["katakros"],
+    "Wizard": ["nagash", "mortisan-boneshaper", "mortisan-ossifector", "mortisan-soulreaper"],
+    "manifestations": ["nagash", "mortisan-boneshaper", "mortisan-ossifector", "mortisan-soulreaper"],
+    "Magical Intervention": ["nagash", "mortisan-boneshaper", "mortisan-ossifector", "mortisan-soulreaper"]
   },
 
   "reminders": {

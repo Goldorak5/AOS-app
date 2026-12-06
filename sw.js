@@ -1,6 +1,6 @@
 /* Service worker: keeps a copy of the app so it works offline.
    When you change any file, change CACHE (e.g. obr-v2) so phones get the new version. */
-var CACHE = 'obr-v34';
+var CACHE = 'obr-v36';
 var FILES = ['./', './index.html', './style.css', './rules.js', './engine.js', './tests.js', './app.js', './manifest.json', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -13,11 +13,12 @@ self.addEventListener('activate', function (e) {
   }));
   self.clients.claim();
 });
-/* Network first (so updates arrive when online), cache when offline */
+/* Network first (so updates arrive when online), cache when offline.
+   no-cache: always ask GitHub Pages for the newest file (its own cache keeps files 10 minutes) */
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;
   e.respondWith(
-    fetch(e.request).then(function (res) {
+    fetch(e.request, { cache: 'no-cache' }).then(function (res) {
       var copy = res.clone();
       caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
       return res;

@@ -105,6 +105,12 @@ input[type="checkbox"] { width: 24px; height: 24px; min-height: 0; }
 .status-ok { color: #7fd19a; font-size: 14px; }
 .status-no { color: #ff8a7a; font-size: 14px; }
 details > summary { cursor: pointer; color: var(--gold); font-size: 14px; padding: 6px 0; }
+details.section { margin: 10px 0; border: 1px solid var(--gold-dark); border-radius: 10px; padding: 0 10px; background: rgba(0,0,0,.15); }
+details.section > summary.section-title { font-size: 20px; letter-spacing: .5px; padding: 12px 0; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+details.section > summary.section-title::-webkit-details-marker { display: none; }
+details.section > summary.section-title::after { content: '▸'; font-size: 18px; transition: transform .15s; }
+details.section[open] > summary.section-title::after { transform: rotate(90deg); }
+details.section[open] { padding-bottom: 10px; }
 .rules dt { color: var(--bone); font-size: 13px; margin-top: 6px; text-transform: uppercase; letter-spacing: .5px; }
 .rules dd { margin: 0; }
 .form { background: #0f0d0a; border: 1px solid var(--gold-dark); border-radius: 10px; padding: 10px; margin-top: 8px; }

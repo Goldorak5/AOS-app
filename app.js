@@ -22,7 +22,7 @@
   var store = window.localStorage;
   var S = null; // the battle state (in practice mode: the army being viewed)
   var P = null; // practice game (both armies), or null
-  var ui = { tab: 'battle', open: null, warnedPhase: null, forgotten: null, refQuery: '', openUnits: {}, openGroups: {}, tests: null };
+  var ui = { tab: 'battle', open: null, warnedPhase: null, forgotten: null, refQuery: '', openUnits: {}, openGroups: {}, openSections: (function () { try { return JSON.parse(window.localStorage.getItem('obr-assistant:openSections')) || {}; } catch (e) { return {}; } })(), tests: null };
 
   /* ---------------- helpers ---------------- */
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -856,7 +856,23 @@
     document.body.classList.toggle('quick', !!S.settings.quick);
     renderTop();
     ({ battle: renderBattle, army: renderArmy, magic: renderMagic, reference: renderReference, settings: renderSettings })[ui.tab]();
+    sectionize();
     if (P && ui.tab !== 'settings' && ui.tab !== 'reference') view.insertAdjacentHTML('afterbegin', practiceBar());
+  }
+
+  /* Each title (h2) and what follows it becomes a bar: tap the title to open or close it.
+     The app remembers which ones are open (per tab and title). Not on the Reference tab (search). */
+  function sectionize() {
+    if (ui.tab === 'reference') return;
+    var cur = null;
+    Array.prototype.slice.call(view.children).forEach(function (el) {
+      if (el.tagName === 'H2') {
+        var key = ui.tab + ':' + el.textContent, d = document.createElement('details'), sm = document.createElement('summary');
+        d.className = 'section'; d.setAttribute('data-section', key); if (ui.openSections[key]) d.open = true;
+        sm.className = 'section-title'; sm.textContent = el.textContent;
+        d.appendChild(sm); el.parentNode.replaceChild(d, el); cur = d;
+      } else if (cur) cur.appendChild(el);
+    });
   }
 
   /* ---------------- actions ---------------- */
@@ -1075,6 +1091,8 @@
     if (uid) ui.openUnits[uid] = e.target.open;
     if (e.target.id === 'dash') ui.dashOpen = e.target.open;
     if (e.target.id === 'all-abilities') ui.allOpen = e.target.open;
+    var sec = e.target.getAttribute && e.target.getAttribute('data-section');
+    if (sec) { if (e.target.open) ui.openSections[sec] = true; else delete ui.openSections[sec]; store.setItem('obr-assistant:openSections', JSON.stringify(ui.openSections)); }
     var grp = e.target.getAttribute && e.target.getAttribute('data-group');
     if (grp) ui.openGroups[grp] = e.target.open;
   }, true);

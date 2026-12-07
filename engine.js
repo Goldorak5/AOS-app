@@ -490,6 +490,10 @@
     if (ab.kind === 'spell' || ab.actor === 'wizard') return activePlayer(s) === 'opp' ? interveners(s) : alive.filter(isWizard);
     return alive;
   }
+  function alreadyHas(s, u, ab) {
+    var names = (ab.effects || []).filter(function (e) { return e.on === 'target'; }).map(function (e) { return e.name; });
+    return names.length > 0 && activeEffects(s, u).some(function (e) { return names.indexOf(e.name) >= 0; });
+  }
   function targetChoices(s, ab, actorUid) {
     var alive = aliveUnits(s);
     switch (ab.target) {
@@ -497,6 +501,7 @@
       case 'friendlyOrEnemy':
         return alive.filter(function (u) {
           if (ab.special === 'fightTwice' && u.uid === actorUid) return false; // Katakros must be out of combat, the target in combat
+          if (alreadyHas(s, u, ab)) return false; // the same effect does not stack: a unit already affected cannot be picked again
           return !ab.targetUnits || ab.targetUnits.indexOf(u.unitId) >= 0;
         });
       case 'friendlyWizard': return alive.filter(isWizard);

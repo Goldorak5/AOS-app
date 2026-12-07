@@ -34,7 +34,7 @@
                  until = "endOfPhase" | "endOfTurn" | "endOfRound" | "startOfMyNextTurn"
 */
 window.OBR_RULES = {
-  "version": "0.22.6",
+  "version": "0.22.7",
   "lastUpdated": "2026-12-01",
   "source": "Spec from the user's Age of Sigmar app screenshots and previous battle assistant. Nothing here is verified yet.",
 

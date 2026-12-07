@@ -589,6 +589,18 @@
       assert(OBR.moveOf(s, mg).total === base, 'back to normal after the phase');
     });
 
+    test('42. Empower Nadirite Weapons cannot target a unit that already has it', function () {
+      var s = OBR.newBattle('katakros'); OBR.finishSetup(s);
+      goTo(s, 1, 0, 'hero');
+      var wiz = OBR.aliveUnits(s).filter(OBR.isWizard), mg = find(s, 'mortek-guard');
+      var r = use(s, 'empower-nadirite-weapons', { uid: wiz[0].uid, targetUid: mg.uid, result: 'success' });
+      assert(r.ok, r.error);
+      var ab = OBR.getAbility('empower-nadirite-weapons');
+      assert(OBR.targetChoices(s, ab, wiz[1].uid).indexOf(mg) < 0, 'Mortek Guard no longer in the list');
+      assert(!use(s, 'empower-nadirite-weapons', { uid: wiz[1].uid, targetUid: mg.uid, result: 'success' }).ok, 'second cast on the same unit refused');
+      assert(use(s, 'empower-nadirite-weapons', { uid: wiz[1].uid, targetUid: find(s, 'immortis-guard').uid, result: 'success' }).ok, 'another unit is fine');
+    });
+
     return results;
   }
 

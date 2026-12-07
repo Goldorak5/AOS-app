@@ -544,10 +544,11 @@
     // abilities
     var rel = OBR.relevantAbilities(S);
     var skipped = skippedNow();
-    var actives = rel.filter(function (i) { return (i.ab.kind === 'active' || i.ab.kind === 'spell') && i.ab.source !== 'universal'; });
-    var reactions = rel.filter(function (i) { return i.ab.kind === 'reaction' && i.ab.source !== 'universal'; });
+    function isCommand(i) { return i.ab.source === 'universal' && (i.ab.keywords || []).indexOf('Command') >= 0; } /* Banish is universal but not a command: it goes with the abilities */
+    var actives = rel.filter(function (i) { return (i.ab.kind === 'active' || i.ab.kind === 'spell') && !isCommand(i); });
+    var reactions = rel.filter(function (i) { return i.ab.kind === 'reaction' && !isCommand(i); });
     var passives = rel.filter(function (i) { return i.ab.kind === 'passive'; });
-    var commands = rel.filter(function (i) { return i.ab.source === 'universal'; });
+    var commands = rel.filter(isCommand);
     function keyOf(i) { return i.ab.id + '|' + (i.uid || 'army'); }
     var notSkipped = function (i) { return skipped.indexOf(keyOf(i)) < 0; };
 

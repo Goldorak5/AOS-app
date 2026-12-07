@@ -46,6 +46,7 @@
   }
   function sideName(id) { var sd = P && P.sides[id]; return (sd && sd.listName) || RULES.profiles[id].name.replace(/\s*\(.*\)$/, ''); }
   function armyName(s) { return s.listName || RULES.profiles[s.profileId].name; }
+  function enemyManifestations() { var os = otherSide(); return RULES.manifestations.filter(function (d) { var m = os.manifestations && os.manifestations[d.id]; return m && m.onField; }); }
   function otherSide() { return P.sides[OBR.practiceOtherId(S.profileId)]; }
   function turnText(who, upper) {
     var t = P ? sideName(who === 'me' ? S.profileId : OBR.practiceOtherId(S.profileId)) + "'s turn" : (who === 'me' ? 'My turn' : "Opponent's turn");
@@ -187,7 +188,7 @@
     // who uses it
     if (!uid) {
       var actors = OBR.actorChoices(S, ab);
-      var label = ab.special === 'immortalElite' ? 'Hero that generates the RDP' : (ab.kind === 'spell' ? 'Caster' : ab.actor === 'wizard' ? 'Wizard using it' : ab.special === 'rally' ? 'Unit that rallies' : ab.special === 'powerThrough' ? 'Unit that charged' : 'Unit using it');
+      var label = ab.special === 'immortalElite' ? 'Hero that generates the RDP' : (ab.kind === 'spell' ? 'Caster' : ab.actor === 'wizard' ? 'Wizard using it' : ab.actor === 'runner' ? 'Unit that Runs' : ab.special === 'rally' ? 'Unit that rallies' : ab.special === 'powerThrough' ? 'Unit that charged' : 'Unit using it');
       h += '<label class="field">' + label + '<select data-f="uid">' +
         (ab.source === 'universal' && !ab.actor && ab.special !== 'rally' && ab.special !== 'powerThrough' ? '<option value="">(not tracked)</option>' : '') +
         unitOptions(actors, function (u) {
@@ -218,6 +219,13 @@
     }
     // extra info / inputs
     if (ab.special === 'rally') h += '<label class="field">Rally points (how many 4+ on the 6 dice)<input type="number" inputmode="numeric" min="0" max="6" data-f="amount" value="0"></label><div class="small-text muted">The app spends them for you: first it heals the wounded model, then it brings back a slain model each time the points reach its Health. Points left over are lost.</div>';
+    if (ab.special === 'banish') {
+      if (P) {
+        var em = enemyManifestations();
+        h += em.length ? '<label class="field">Enemy manifestation<select data-f="mid">' + em.map(function (d) { return '<option value="' + d.id + '">' + esc(d.name) + ' (Banishment ' + esc(d.banishment || '?') + ')</option>'; }).join('') + '</select></label>'
+          : '<div class="banner">The other army has no manifestation on the battlefield.</div>';
+      } else h += '<label class="field">Enemy manifestation (name, and its Banishment value)<input type="text" data-f="targetName" placeholder="e.g. Purple Sun, 8+"></label>';
+    }
     if (ab.special === 'powerThrough') h += '<label class="field">Mortal damage rolled (D3)<input type="number" inputmode="numeric" min="1" max="3" data-f="amount" value="1"></label><div class="small-text muted">Only against an enemy unit in combat with it that has a lower Health. Then the unit can move up to its Move.</div>' + (P ? '<div class="small-text muted">The damage is put on that enemy unit in the other army.</div>' : '');
     if (ab.special === 'necroticBlast') h += '<label class="field">Damage actually allocated (after Ward rolls) = RDP gained<input type="number" inputmode="numeric" min="0" data-f="amount" value="0"></label>';
     if (ab.special === 'boneHarvest') {
@@ -266,10 +274,17 @@
     }
     var ab = OBR.getAbility(abId);
     if (ab.target === 'friendlyOrEnemy' && opts.targetUid) delete opts.targetName;
+    var banishDef = null;
+    if (ab.special === 'banish' && P) {
+      banishDef = RULES.manifestations.filter(function (d) { return d.id === opts.mid; })[0];
+      if (!banishDef) { toast('The other army has no manifestation on the battlefield', true); return; }
+      opts.targetName = banishDef.name;
+    }
     var enemy = P && opts.enemyUid ? OBR.getUnit(otherSide(), opts.enemyUid) : null;
     if (enemy) opts.targetName = enemy.name;
     var r = OBR.useAbility(S, abId, opts);
     if (!r.ok) { toast(r.error, true); return; }
+    if (banishDef && r.rec.result === 'success') { OBR.removeManifestation(otherSide(), banishDef.id, 'banished'); r.text += ' — ' + banishDef.name + ' is removed from the battlefield'; }
     if (enemy && ab.special === 'powerThrough') {
       var dr = OBR.addDamage(otherSide(), enemy.uid, opts.amount);
       if (dr && dr.destroyed) { r.text += ' — ' + enemy.name + ' is destroyed'; S.enemyDestroyed++; }

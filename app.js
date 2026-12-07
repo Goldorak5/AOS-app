@@ -99,7 +99,9 @@
   /* ---------------- header ---------------- */
   function renderTop() {
     document.getElementById('top-army').textContent = (P ? 'Practice · ' : '') + armyName(S);
-    document.getElementById('top-cp').innerHTML = '<button class="btn tiny" data-action="adj" data-field="cp" data-delta="-1" aria-label="One less CP">−</button><span class="top-cp-val">CP <b>' + S.cp + '</b></span><button class="btn tiny" data-action="adj" data-field="cp" data-delta="1" aria-label="One more CP">+</button>';
+    document.getElementById('top-cp').innerHTML = '<span class="top-group"><button class="btn tiny" data-action="adj" data-field="cp" data-delta="-1" aria-label="One less CP">−</button><span class="top-cp-val">CP <b>' + S.cp + '</b></span><button class="btn tiny" data-action="adj" data-field="cp" data-delta="1" aria-label="One more CP">+</button></span>' +
+      '<span class="top-group"><button class="btn tiny" data-action="adj" data-field="vpPrimary" data-delta="-1" aria-label="One less primary VP">−</button><span class="top-cp-val">Primary <b>' + S.vpPrimary + '</b></span><button class="btn tiny" data-action="adj" data-field="vpPrimary" data-delta="1" aria-label="One more primary VP">+</button></span>' +
+      '<span class="top-group"><button class="btn tiny" data-action="adj" data-field="vpTactics" data-delta="-1" aria-label="One less tactics VP">−</button><span class="top-cp-val">Tactics <b>' + S.vpTactics + '</b></span><button class="btn tiny" data-action="adj" data-field="vpTactics" data-delta="1" aria-label="One more tactics VP">+</button></span>';
     var who = turnText(OBR.activePlayer(S));
     document.getElementById('top-where').textContent = 'Round ' + S.round + '/' + S.maxRounds + ' · ' + who + ' · ' + OBR.phaseDef(S.phase).name + (S.finished ? ' · BATTLE OVER' : '');
     document.getElementById('top-counters').innerHTML =
@@ -530,6 +532,12 @@
     }
 
     if (who === 'me' && S.phase !== 'roundStart') h += tacticBlock();
+    if (who === 'me' && S.phase === 'endTurn' && RULES.primaryScoring) {
+      var ps = OBR.primaryThisTurn(S);
+      h += '<h2 class="urgent">Primary mission</h2><div class="legend">' + esc(RULES.primaryScoring.text) + '</div><div class="card"><div class="stack">' +
+        RULES.primaryScoring.items.map(function (it) { var on = ps.indexOf(it.id) >= 0; return '<button class="btn ' + (on ? 'on' : '') + '" data-action="primary" data-item="' + it.id + '">' + (on ? '✔ ' : '') + esc(it.text) + ' (+' + it.vp + ' VP)</button>'; }).join('') +
+        '</div><div class="small-text muted" style="margin-top:6px">Primary this battle: <b>' + S.vpPrimary + '</b> · Tactics: <b>' + S.vpTactics + '</b> · Total VP: <b>' + S.vp.me + '</b></div></div>';
+    }
     if (OBR.canReform(S, 'nightmare-predator')) h += '<h2 class="urgent">Death Incarnate</h2><div class="card"><div class="card-head"><span class="card-title">Death Incarnate</span><span class="card-sub">Nightmare Predator</span></div><div>Roll a dice (+1 if it slew enemy models in combat this turn).</div><div class="row" style="margin-top:6px"><button class="btn ok grow" data-action="mreform" data-mid="nightmare-predator" data-ok="1">4+: comes back</button><button class="btn bad grow" data-action="mreform" data-mid="nightmare-predator" data-ok="0">Failed</button></div></div>';
 
     // abilities
@@ -982,6 +990,7 @@
       case 'prev': var p = OBR.prevPhase(S); if (!p.ok) toast(p.error, true); ui.forgotten = null; ui.open = null; changed(); return;
       case 'goto': OBR.goToPhase(S, el.getAttribute('data-phase')); ui.forgotten = null; ui.open = null; changed(); return;
       case 'first': OBR.setFirst(S, el.getAttribute('data-who')); changed(); return;
+      case 'primary': var pr = OBR.togglePrimary(S, el.getAttribute('data-item')); if (!pr.ok) toast(pr.error, true); changed(); return;
       case 'adj': OBR.adjust(S, el.getAttribute('data-field'), Number(el.getAttribute('data-delta'))); changed(); return;
       case 'open': ui.open = el.getAttribute('data-key'); render(); return;
       case 'cancel': ui.open = null; render(); return;

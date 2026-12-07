@@ -34,7 +34,7 @@
                  until = "endOfPhase" | "endOfTurn" | "endOfRound" | "startOfMyNextTurn"
 */
 window.OBR_RULES = {
-  "version": "0.22.9",
+  "version": "0.23.0",
   "lastUpdated": "2026-12-01",
   "source": "Spec from the user's Age of Sigmar app screenshots and previous battle assistant. Nothing here is verified yet.",
 
@@ -655,6 +655,15 @@ window.OBR_RULES = {
 
   /* Battle tactic cards. Short summaries in my own words: check the exact wording on your cards.
      "vp" is added to your score when you mark a tactic as completed. */
+  "primaryScoring": {
+    "text": "End of your turn: score the primary mission. To verify with your battleplan (some battleplans score differently).",
+    "items": [
+      { "id": "one", "text": "You control at least 1 objective", "vp": 1 },
+      { "id": "two", "text": "You control 2 or more objectives", "vp": 1 },
+      { "id": "more", "text": "You control more objectives than your opponent", "vp": 1 }
+    ],
+    "verified": false
+  },
   "battleTactics": {
     "rules": "At the start of your turn, you can pick 1 battle tactic from EACH card in play. On a card, go from the top down: Strike unlocks once Affray is completed, Domination once Strike is completed. At the end of your turn, check each one. A completed tactic cannot be picked again (to verify with your battle pack).",
     "inOrder": true,

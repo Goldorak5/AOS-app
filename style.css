@@ -45,9 +45,10 @@ h3 { font-size: 17px; margin: 14px 0 6px; color: var(--bone); }
 .top-title { flex: 1; display: flex; flex-direction: column; }
 #top-army { font-weight: 700; color: var(--gold); }
 .top-name-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.top-cp { display: inline-flex; align-items: center; gap: 6px; }
-.top-cp .btn.tiny { min-width: 36px; min-height: 36px; }
-.top-cp-val { font-size: 16px; }
+.top-cp { display: flex; align-items: center; justify-content: space-between; gap: 4px 6px; flex-wrap: wrap; margin-top: 6px; }
+.top-group { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.top-cp .btn.tiny { min-width: 28px; min-height: 32px; padding: 0 2px; }
+.top-cp-val { font-size: 15px; }
 .top-cp-val b { color: var(--gold); }
 #top-where { font-size: 14px; }
 .top-counters { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }

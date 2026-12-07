@@ -113,7 +113,7 @@
       v: 1, rulesVersion: R.version, profileId: profileId,
       round: 1, turn: 0, phase: 'roundStart', first: 'me', turnOwners: { '1.0': 'me' }, finished: false,
       maxRounds: R.defaults.maxRounds,
-      cp: R.defaults.cpPerRound, rdp: 0, vp: { me: 0, opp: 0 }, enemyDestroyed: 0, friendlyDestroyedAdj: 0,
+      cp: R.defaults.cpPerRound, rdp: 0, vp: { me: 0, opp: 0 }, vpPrimary: 0, vpTactics: 0, primaryScored: {}, enemyDestroyed: 0, friendlyDestroyedAdj: 0,
       units: [], usage: [], log: [], undo: [], enemyEffects: [], manifestations: {},
       casts: {}, miscasts: {}, invocationTargets: {}, youDareRound: null, nextUid: 1,
       settings: { training: true, quick: false, formation: '', fury: false, cpPerRound: R.defaults.cpPerRound }
@@ -152,6 +152,9 @@
     if (!s.setup) s.setup = { done: true, checked: {}, hideout: '', fugitive: '', cards: R.battleTactics.cards.map(function (c) { return c.id; }) };
     if (!s.tactics) s.tactics = [];
     if (!s.skipped) s.skipped = {};
+    if (s.vpPrimary == null) s.vpPrimary = 0;
+    if (s.vpTactics == null) s.vpTactics = 0;
+    if (!s.primaryScored) s.primaryScored = {};
     return s;
   }
 
@@ -229,7 +232,7 @@
     var f = findTactic(p.tacticId);
     pushUndo(s, 'Battle tactic result');
     p.result = done ? 'done' : 'fail';
-    if (done) s.vp.me += f.tactic.vp;
+    if (done) { s.vp.me += f.tactic.vp; s.vpTactics += f.tactic.vp; }
     log(s, f.tactic.name + (done ? ': completed, +' + f.tactic.vp + ' VP' : ': not completed'));
     return { ok: true, text: f.tactic.name + (done ? ' completed: +' + f.tactic.vp + ' VP' : ' not completed') };
   }
@@ -855,9 +858,24 @@
     s.first = who; s.turnOwners[s.round + '.0'] = who; delete s.turnOwners[s.round + '.1'];
     log(s, (who === 'me' ? 'I' : 'Opponent') + ' take(s) the first turn of round ' + s.round + (isDoubleTurn(s) ? ' (DOUBLE TURN)' : ''));
   }
+  /* Primary mission: tick what you scored at the end of your turn (once per turn each) */
+  function primaryThisTurn(s) { return s.primaryScored[turnKey(s)] || []; }
+  function togglePrimary(s, itemId) {
+    var item = (R.primaryScoring.items || []).filter(function (x) { return x.id === itemId; })[0];
+    if (!item) return { ok: false, error: 'Unknown item' };
+    var tk = turnKey(s), list = (s.primaryScored[tk] || []).slice(), on = list.indexOf(itemId) >= 0;
+    pushUndo(s, 'Primary mission');
+    if (on) { list.splice(list.indexOf(itemId), 1); s.vpPrimary = Math.max(0, s.vpPrimary - item.vp); s.vp.me = Math.max(0, s.vp.me - item.vp); }
+    else { list.push(itemId); s.vpPrimary += item.vp; s.vp.me += item.vp; }
+    s.primaryScored[tk] = list;
+    log(s, 'Primary: ' + item.text + (on ? ' (removed, -' : ' (+') + item.vp + ' VP)');
+    return { ok: true };
+  }
   function adjust(s, field, delta) {
     pushUndo(s, field + (delta > 0 ? ' +' : ' ') + delta);
-    if (field === 'vpMe') s.vp.me = Math.max(0, s.vp.me + delta);
+    if (field === 'vpPrimary') { var np = Math.max(0, s.vpPrimary + delta); s.vp.me = Math.max(0, s.vp.me + np - s.vpPrimary); s.vpPrimary = np; }
+    else if (field === 'vpTactics') { var nt = Math.max(0, s.vpTactics + delta); s.vp.me = Math.max(0, s.vp.me + nt - s.vpTactics); s.vpTactics = nt; }
+    else if (field === 'vpMe') s.vp.me = Math.max(0, s.vp.me + delta);
     else if (field === 'vpOpp') s.vp.opp = Math.max(0, s.vp.opp + delta);
     else if (field === 'friendlyDestroyed') s.friendlyDestroyedAdj += delta;
     else s[field] = Math.max(0, s[field] + delta);
@@ -1078,7 +1096,7 @@
     actorChoices: actorChoices, targetChoices: targetChoices, costOf: costOf, availability: availability, restrictionReason: restrictionReason,
     useAbility: useAbility, recordFight: recordFight, fightsAllowed: fightsAllowed,
     summonManifestation: summonManifestation, removeManifestation: removeManifestation, damageManifestation: damageManifestation, updateManifestation: updateManifestation, canReform: canReform, reformManifestation: reformManifestation,
-    nextPhase: nextPhase, prevPhase: prevPhase, goToPhase: goToPhase, setFirst: setFirst, adjust: adjust,
+    nextPhase: nextPhase, prevPhase: prevPhase, goToPhase: goToPhase, setFirst: setFirst, adjust: adjust, togglePrimary: togglePrimary, primaryThisTurn: primaryThisTurn,
     reminders: reminders, forgotten: forgotten,
     saveBattle: saveBattle, loadBattle: loadBattle, currentProfile: currentProfile,
     PRACTICE_IDS: PRACTICE_IDS, practiceOtherId: practiceOtherId, newPractice: newPractice, practicePush: practicePush, practiceUndo: practiceUndo, practiceSync: practiceSync, practiceActiveId: practiceActiveId, practiceNav: practiceNav, savePractice: savePractice, loadPractice: loadPractice, saveArmy: saveArmy, loadLists: loadLists, saveLists: saveLists, canReinforce: canReinforce, entryPoints: entryPoints, listPoints: listPoints, newList: newList, listAddUnit: listAddUnit, listSetEnhancement: listSetEnhancement, listToTemplate: listToTemplate, listFromBattle: listFromBattle, battleFromList: battleFromList, practiceFromLists: practiceFromLists, loadArmy: loadArmy, clearArmy: clearArmy

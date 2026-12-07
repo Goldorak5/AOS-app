@@ -608,6 +608,19 @@
       assert(r.ok && /Nightmare Predator/.test(r.text), r.error || r.text);
     });
 
+    test('44. Primary mission and tactics VP are counted apart and add up to the total', function () {
+      var s = OBR.newBattle('katakros'); OBR.finishSetup(s);
+      goTo(s, 1, 0, 'endTurn');
+      assert(OBR.togglePrimary(s, 'one').ok && OBR.togglePrimary(s, 'two').ok, 'tick two items');
+      assert(s.vpPrimary === 2 && s.vp.me === 2, 'primary 2, total 2');
+      OBR.togglePrimary(s, 'two');
+      assert(s.vpPrimary === 1 && s.vp.me === 1, 'untick gives the point back');
+      OBR.adjust(s, 'vpTactics', 5);
+      assert(s.vpTactics === 5 && s.vp.me === 6, 'tactics 5, total 6');
+      OBR.adjust(s, 'vpPrimary', -3);
+      assert(s.vpPrimary === 0 && s.vp.me === 5, 'primary never below 0');
+    });
+
     return results;
   }
 

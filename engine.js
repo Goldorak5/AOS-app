@@ -601,6 +601,7 @@
     var av = availability(s, ab, uid);
     if (!av.ok) return { ok: false, error: av.reasons[0] };
     var actor = uid ? getUnit(s, uid) : null;
+    if (ab.actor && !actor) return { ok: false, error: ab.actor === 'runner' ? 'Select the unit that Runs' : 'Select which unit uses it' };
     var target = opts.targetUid ? getUnit(s, opts.targetUid) : null;
     var needsTarget = ab.target && ['friendly', 'friendlyWizard', 'hero', 'destroyedFriendly'].indexOf(ab.target) >= 0;
     if (needsTarget && !target && ab.special !== 'immortalElite') return { ok: false, error: 'Select a target' };

@@ -577,6 +577,18 @@
       assert(s.manifestations['nightmare-predator'].onField, 'back on the battlefield');
     });
 
+    test('41. At the Double: the unit that Runs gets Move + 6 for this phase', function () {
+      var s = OBR.newBattle('katakros'); OBR.finishSetup(s);
+      goTo(s, 1, 0, 'movement');
+      var mg = find(s, 'mortek-guard'), base = OBR.moveOf(s, mg).total;
+      assert(!use(s, 'at-the-double', {}).ok, 'needs the unit');
+      var r = use(s, 'at-the-double', { uid: mg.uid });
+      assert(r.ok, r.error);
+      assert(OBR.moveOf(s, mg).total === base + 6, 'Move + 6, got ' + OBR.moveOf(s, mg).total);
+      OBR.nextPhase(s);
+      assert(OBR.moveOf(s, mg).total === base, 'back to normal after the phase');
+    });
+
     return results;
   }
 

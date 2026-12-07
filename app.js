@@ -196,6 +196,7 @@
         unitOptions(actors, function (u) {
           if (ab.special === 'immortalElite') { var v = OBR.heroRD(S, u); return u.name + ' (Relentless Discipline ' + (v == null ? '? to verify' : v) + ')'; }
           if (ab.relentless && OBR.rdBlocked(S, u)) return u.name + ' (already used Relentless Discipline this phase)';
+          if (ab.perUnit && OBR.restrictionReason(S, ab, u.uid)) return u.name + ' (already used this phase)';
           return u.name;
         }) + (ab.manifestationsToo ? RULES.manifestations.filter(function (d) { var m = S.manifestations[d.id]; return m && m.onField; }).map(function (d) { return '<option value="m:' + d.id + '">' + esc(d.name) + ' (manifestation)</option>'; }).join('') : '') + '</select></label>';
       if (ab.special === 'immortalElite') h += '<label class="field">Relentless Discipline value (only if the Hero shows "?")<input type="number" inputmode="numeric" min="0" data-f="rdValue" placeholder="e.g. 3"></label>';

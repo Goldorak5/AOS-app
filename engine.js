@@ -534,7 +534,7 @@
   function restrictionReason(s, ab, actorUid) {
     if (ab.restriction === 'passive') return 'Passive: always active';
     var same = s.usage.filter(function (x) { return x.abilityId === ab.id; });
-    var perUnit = isUnitSource(ab) || ab.relentless;
+    var perUnit = isUnitSource(ab) || ab.relentless || ab.perUnit; /* perUnit: each unit can use it once (e.g. Banish: once per phase per Wizard) */
     var pool = perUnit ? same.filter(function (x) { return x.uid === actorUid; }) : same;
     var tk = turnKey(s), pk = phaseKey(s);
     switch (ab.restriction) {

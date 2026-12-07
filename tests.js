@@ -621,6 +621,17 @@
       assert(s.vpPrimary === 0 && s.vp.me === 5, 'primary never below 0');
     });
 
+    test('45. Banish: each Wizard can try once per phase', function () {
+      var s = OBR.newBattle('katakros'); OBR.finishSetup(s);
+      goTo(s, 1, 0, 'hero');
+      var wiz = OBR.aliveUnits(s).filter(OBR.isWizard);
+      var r1 = use(s, 'banish-manifestation', { uid: wiz[0].uid, targetName: 'Purple Sun', result: 'fail' });
+      assert(r1.ok, r1.error);
+      assert(!use(s, 'banish-manifestation', { uid: wiz[0].uid, targetName: 'Purple Sun', result: 'fail' }).ok, 'same Wizard twice is refused');
+      var r2 = use(s, 'banish-manifestation', { uid: wiz[1].uid, targetName: 'Purple Sun', result: 'success' });
+      assert(r2.ok, r2.error);
+    });
+
     return results;
   }
 

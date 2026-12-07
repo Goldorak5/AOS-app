@@ -34,7 +34,7 @@
                  until = "endOfPhase" | "endOfTurn" | "endOfRound" | "startOfMyNextTurn"
 */
 window.OBR_RULES = {
-  "version": "0.23.0",
+  "version": "0.23.1",
   "lastUpdated": "2026-12-01",
   "source": "Spec from the user's Age of Sigmar app screenshots and previous battle assistant. Nothing here is verified yet.",
 
@@ -537,7 +537,7 @@ window.OBR_RULES = {
     { "id": "counter-charge", "name": "Counter-charge", "source": "universal", "kind": "active", "phases": ["charge"], "whose": "opp", "restriction": "phaseArmy", "cost": {"cp":2}, "summary": "Command, 2 CP: in the enemy Charge Phase, a unit not in combat can Charge.", "timing": "Opponent's Charge Phase. Command.", "declare": "A friendly unit that is not in combat.", "effect": "That unit can use a Charge ability as if it were your Charge Phase.", "keywords": ["Command"], "targets": "Your unit", "advice": "", "synergies": "", "verified": true },
     { "id": "all-out-attack", "name": "All-out Attack", "source": "universal", "kind": "reaction", "phases": ["shooting","combat"], "whose": "any", "restriction": "phaseArmy", "cost": {"cp":1}, "effects": [{"on":"actor","name":"All-out Attack: +1 to hit (this attack)","until":"endOfPhase","kind":"buff","weaponMod":{"hit":1,"companion":true}},{"on":"actor","name":"All-out Attack: -1 to save rolls (rest of the turn)","until":"endOfTurn","kind":"debuff"}], "summary": "Reaction, 1 CP: +1 to hit for that attack (Companion weapons too), but -1 to save for the rest of the turn.", "timing": "Reaction: you declared an Attack ability. Command.", "declare": "The unit using that Attack ability.", "effect": "Add 1 to hit rolls for that Attack ability, also for Companion weapons. For the rest of the turn, subtract 1 from save rolls for that unit.", "keywords": ["Command"], "targets": "Attacking unit", "advice": "", "synergies": "", "verified": true },
     { "id": "all-out-defence", "name": "All-out Defence", "source": "universal", "kind": "reaction", "phases": ["shooting","combat"], "whose": "any", "restriction": "phaseArmy", "cost": {"cp":1}, "summary": "Reaction, 1 CP: +1 to save rolls for a unit targeted by an enemy attack.", "timing": "Reaction: your opponent declared an Attack ability. Command.", "declare": "A unit targeted by that Attack ability.", "effect": "Add 1 to save rolls for that unit until that Attack ability has been resolved.", "keywords": ["Command"], "targets": "Your unit", "advice": "", "synergies": "Inviolate Legions (Ward 5+) on the same attack.", "verified": true },
-    { "id": "banish-manifestation", "name": "Banish Manifestation", "source": "universal", "kind": "active", "special": "banish",
+    { "id": "banish-manifestation", "name": "Banish Manifestation", "source": "universal", "kind": "active", "special": "banish", "perUnit": true,
       "phases": ["hero"], "whose": "any", "restriction": "phase", "cost": null, "actor": "wizard", "roll": "2D6 banishment roll: equal or higher than the manifestation's Banishment value",
       "summary": "A Wizard (or Priest) picks an enemy manifestation within 30\": 2D6, equal or higher than its Banishment value = banished.",
       "timing": "Your Hero Phase (or the enemy one with Magical Intervention).", "declare": "Pick a friendly Wizard or Priest, then a visible enemy manifestation within 30\" of it.",

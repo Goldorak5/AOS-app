@@ -44,6 +44,11 @@ h3 { font-size: 17px; margin: 14px 0 6px; color: var(--bone); }
 .top-row { display: flex; align-items: center; gap: 8px; }
 .top-title { flex: 1; display: flex; flex-direction: column; }
 #top-army { font-weight: 700; color: var(--gold); }
+.top-name-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.top-cp { display: inline-flex; align-items: center; gap: 6px; }
+.top-cp .btn.tiny { min-width: 36px; min-height: 36px; }
+.top-cp-val { font-size: 16px; }
+.top-cp-val b { color: var(--gold); }
 #top-where { font-size: 14px; }
 .top-counters { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
 .pill { background: var(--panel2); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 14px; }

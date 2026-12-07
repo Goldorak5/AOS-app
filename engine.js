@@ -661,7 +661,7 @@
       round: s.round, turn: s.turn, phase: s.phase, turnKey: turnKey(s), phaseKey: phaseKey(s),
       rdUid: ab.relentless ? uid : null, result: result, cost: cost, gain: 0, choice: opts.choice || null
     };
-    var text = ab.name + (actor ? ' (' + actor.name + ')' : '');
+    var text = ab.name + (actor ? ' (' + actor.name + ')' : opts.actorName ? ' (' + opts.actorName + ')' : '');
     var tname = target ? target.name : opts.targetName;
     if (tname) text += ' → ' + tname;
 

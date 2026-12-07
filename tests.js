@@ -601,6 +601,13 @@
       assert(use(s, 'empower-nadirite-weapons', { uid: wiz[1].uid, targetUid: find(s, 'immortis-guard').uid, result: 'success' }).ok, 'another unit is fine');
     });
 
+    test('43. Redeploy can be used by a manifestation (its name goes in the log)', function () {
+      var s = OBR.newBattle('katakros'); OBR.finishSetup(s);
+      goTo(s, 1, 1, 'movement');
+      var r = use(s, 'redeploy', { actorName: 'Nightmare Predator' });
+      assert(r.ok && /Nightmare Predator/.test(r.text), r.error || r.text);
+    });
+
     return results;
   }
 

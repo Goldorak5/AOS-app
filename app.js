@@ -99,10 +99,10 @@
   /* ---------------- header ---------------- */
   function renderTop() {
     document.getElementById('top-army').textContent = (P ? 'Practice · ' : '') + armyName(S);
+    document.getElementById('top-cp').innerHTML = '<button class="btn tiny" data-action="adj" data-field="cp" data-delta="-1" aria-label="One less CP">−</button><span class="top-cp-val">CP <b>' + S.cp + '</b></span><button class="btn tiny" data-action="adj" data-field="cp" data-delta="1" aria-label="One more CP">+</button>';
     var who = turnText(OBR.activePlayer(S));
     document.getElementById('top-where').textContent = 'Round ' + S.round + '/' + S.maxRounds + ' · ' + who + ' · ' + OBR.phaseDef(S.phase).name + (S.finished ? ' · BATTLE OVER' : '');
     document.getElementById('top-counters').innerHTML =
-      '<span class="pill">CP <b>' + S.cp + '</b></span>' +
       '<span class="pill">RDP <b>' + S.rdp + '</b></span>' +
       '<span class="pill">VP <b>' + S.vp.me + '</b> – ' + S.vp.opp + '</span>' +
       '<span class="pill">Lost <b>' + OBR.friendlyDestroyed(S) + '</b> · Killed <b>' + S.enemyDestroyed + '</b></span>';
@@ -195,7 +195,7 @@
           if (ab.special === 'immortalElite') { var v = OBR.heroRD(S, u); return u.name + ' (Relentless Discipline ' + (v == null ? '? to verify' : v) + ')'; }
           if (ab.relentless && OBR.rdBlocked(S, u)) return u.name + ' (already used Relentless Discipline this phase)';
           return u.name;
-        }) + '</select></label>';
+        }) + (ab.manifestationsToo ? RULES.manifestations.filter(function (d) { var m = S.manifestations[d.id]; return m && m.onField; }).map(function (d) { return '<option value="m:' + d.id + '">' + esc(d.name) + ' (manifestation)</option>'; }).join('') : '') + '</select></label>';
       if (ab.special === 'immortalElite') h += '<label class="field">Relentless Discipline value (only if the Hero shows "?")<input type="number" inputmode="numeric" min="0" data-f="rdValue" placeholder="e.g. 3"></label>';
     }
     // target
@@ -265,7 +265,7 @@
     if (form) {
       form.querySelectorAll('[data-f]').forEach(function (el) {
         var f = el.getAttribute('data-f'), v = el.value;
-        if (f === 'uid') { if (v) opts.uid = v; }
+        if (f === 'uid') { if (v && v.indexOf('m:') === 0) { var md = RULES.manifestations.filter(function (d) { return d.id === v.slice(2); })[0]; opts.actorName = md ? md.name : v.slice(2); } else if (v) opts.uid = v; }
         else if (f === 'targetUid') { if (v) opts.targetUid = v; }
         else if (f === 'targetName') { if (v.trim()) opts.targetName = v.trim(); }
         else if (f === 'amount' || f === 'rdValue') { if (v !== '') opts[f] = Number(v); }

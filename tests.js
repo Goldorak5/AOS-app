@@ -589,16 +589,18 @@
       assert(OBR.moveOf(s, mg).total === base, 'back to normal after the phase');
     });
 
-    test('42. Empower Nadirite Weapons cannot target a unit that already has it', function () {
+    test('42. Empower Nadirite Weapons: a 2nd cast on the same unit gives crit on 5+, a 3rd is refused', function () {
       var s = OBR.newBattle('katakros'); OBR.finishSetup(s);
       goTo(s, 1, 0, 'hero');
       var wiz = OBR.aliveUnits(s).filter(OBR.isWizard), mg = find(s, 'mortek-guard');
       var r = use(s, 'empower-nadirite-weapons', { uid: wiz[0].uid, targetUid: mg.uid, result: 'success' });
       assert(r.ok, r.error);
       var ab = OBR.getAbility('empower-nadirite-weapons');
-      assert(OBR.targetChoices(s, ab, wiz[1].uid).indexOf(mg) < 0, 'Mortek Guard no longer in the list');
-      assert(!use(s, 'empower-nadirite-weapons', { uid: wiz[1].uid, targetUid: mg.uid, result: 'success' }).ok, 'second cast on the same unit refused');
-      assert(use(s, 'empower-nadirite-weapons', { uid: wiz[1].uid, targetUid: find(s, 'immortis-guard').uid, result: 'success' }).ok, 'another unit is fine');
+      assert(OBR.targetChoices(s, ab, wiz[1].uid).indexOf(mg) >= 0, 'Mortek Guard can be picked a 2nd time');
+      var r2 = use(s, 'empower-nadirite-weapons', { uid: wiz[1].uid, targetUid: mg.uid, result: 'success' });
+      assert(r2.ok && /5+/.test(r2.text), r2.error || r2.text);
+      assert(OBR.activeEffects(s, mg).some(function (e) { return /5+/.test(e.name); }), 'crit on 5+ effect on the unit');
+      assert(OBR.targetChoices(s, ab, wiz[0].uid).indexOf(mg) < 0, 'no 3rd time');
     });
 
     test('43. Redeploy can be used by a manifestation (its name goes in the log)', function () {
@@ -630,6 +632,33 @@
       assert(!use(s, 'banish-manifestation', { uid: wiz[0].uid, targetName: 'Purple Sun', result: 'fail' }).ok, 'same Wizard twice is refused');
       var r2 = use(s, 'banish-manifestation', { uid: wiz[1].uid, targetName: 'Purple Sun', result: 'success' });
       assert(r2.ok, r2.error);
+    });
+
+    test('46. Covering Fire can be used by a shooting manifestation', function () {
+      var s = OBR.newBattle('katakros'); OBR.finishSetup(s);
+      goTo(s, 1, 1, 'charge');
+      var r = use(s, 'covering-fire', { actorName: 'Bone-tithe Shrieker' });
+      assert(r.ok && /Shrieker/.test(r.text), r.error || r.text);
+    });
+
+    test('47. Formations: Unfaltering Pace, Nadirite Wedge and Silent Empire only with their formation', function () {
+      var s = OBR.newBattle('katakros'); OBR.finishSetup(s);
+      goTo(s, 1, 0, 'movement');
+      var mg = find(s, 'mortek-guard');
+      assert(!use(s, 'unfaltering-pace', { uid: mg.uid }).ok, 'refused without the formation');
+      s.settings.formation = 'remorseless-conquerors';
+      var r = use(s, 'unfaltering-pace', { uid: mg.uid });
+      assert(r.ok, r.error);
+      s = OBR.newBattle('katakros'); OBR.finishSetup(s); s.settings.formation = 'ruthless-legion';
+      goTo(s, 1, 0, 'combat');
+      assert(!use(s, 'nadirite-wedge', { result: 'success' }).ok, 'needs the unit that charged');
+      r = use(s, 'nadirite-wedge', { uid: mg.uid, result: 'success' });
+      assert(r.ok, r.error);
+      assert(!use(s, 'nadirite-wedge', { uid: mg.uid, result: 'success' }).ok, 'once per turn');
+      s = OBR.newBattle('katakros'); OBR.finishSetup(s); s.settings.formation = 'inevitable-empire';
+      goTo(s, 1, 0, 'hero');
+      r = use(s, 'silent-empire', { targetName: 'Gutrippaz', result: 'success' });
+      assert(r.ok, r.error);
     });
 
     return results;

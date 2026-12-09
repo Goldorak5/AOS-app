@@ -91,6 +91,7 @@
   function sourceName(ab) {
     if (RULES.units[ab.source]) return RULES.units[ab.source].name;
     if (ab.manifestation) { var md = RULES.manifestations.filter(function (m) { return m.id === ab.manifestation; })[0]; if (md) return md.name; }
+    if (ab.requires && ab.requires.formation) return 'Battle formation';
     return { army: 'Battle trait', universal: 'Core rules', lore: 'Spell lore', enhancement: 'Enhancement' }[ab.source] || ab.source;
   }
   function isNow(ab) { return OBR.requiresOk(S, ab) && OBR.phaseMatch(S, ab); }
@@ -188,9 +189,9 @@
     var ab = inst.ab, uid = inst.uid;
     var h = '<div class="form stack" data-form="' + key + '">';
     // who uses it
-    if (!uid) {
+    if (!uid && !ab.noActor) {
       var actors = OBR.actorChoices(S, ab);
-      var label = ab.special === 'immortalElite' ? 'Hero that generates the RDP' : (ab.kind === 'spell' ? 'Caster' : ab.actor === 'wizard' ? 'Wizard using it' : ab.actor === 'runner' ? 'Unit that Runs' : ab.special === 'rally' ? 'Unit that rallies' : ab.special === 'powerThrough' ? 'Unit that charged' : 'Unit using it');
+      var label = ab.special === 'immortalElite' ? 'Hero that generates the RDP' : (ab.kind === 'spell' ? 'Caster' : ab.actor === 'wizard' ? 'Wizard using it' : ab.actor === 'runner' ? 'Unit that Runs' : ab.special === 'rally' ? 'Unit that rallies' : (ab.special === 'powerThrough' || ab.actor === 'charger') ? 'Unit that charged' : 'Unit using it');
       h += '<label class="field">' + label + '<select data-f="uid">' +
         (ab.source === 'universal' && !ab.actor && ab.special !== 'rally' && ab.special !== 'powerThrough' ? '<option value="">(not tracked)</option>' : '') +
         unitOptions(actors, function (u) {
@@ -198,7 +199,7 @@
           if (ab.relentless && OBR.rdBlocked(S, u)) return u.name + ' (already used Relentless Discipline this phase)';
           if (ab.perUnit && OBR.restrictionReason(S, ab, u.uid)) return u.name + ' (already used this phase)';
           return u.name;
-        }) + (ab.manifestationsToo ? RULES.manifestations.filter(function (d) { var m = S.manifestations[d.id]; return m && m.onField; }).map(function (d) { return '<option value="m:' + d.id + '">' + esc(d.name) + ' (manifestation)</option>'; }).join('') : '') + '</select></label>';
+        }) + (ab.manifestationsToo ? RULES.manifestations.filter(function (d) { var m = S.manifestations[d.id]; return m && m.onField && (ab.manifestationsToo !== 'ranged' || (d.weaponList || []).some(function (w) { return w.range; })); }).map(function (d) { return '<option value="m:' + d.id + '">' + esc(d.name) + ' (manifestation)</option>'; }).join('') : '') + '</select></label>';
       if (ab.special === 'immortalElite') h += '<label class="field">Relentless Discipline value (only if the Hero shows "?")<input type="number" inputmode="numeric" min="0" data-f="rdValue" placeholder="e.g. 3"></label>';
     }
     // target

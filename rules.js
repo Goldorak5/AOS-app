@@ -34,7 +34,7 @@
                  until = "endOfPhase" | "endOfTurn" | "endOfRound" | "startOfMyNextTurn"
 */
 window.OBR_RULES = {
-  "version": "0.23.2",
+  "version": "0.23.6",
   "lastUpdated": "2026-12-01",
   "source": "Spec from the user's Age of Sigmar app screenshots and previous battle assistant. Nothing here is verified yet.",
 
@@ -58,8 +58,10 @@ window.OBR_RULES = {
 
   "formations": [
     { "id": "", "name": "No formation selected" },
-    { "id": "grim-sentinels", "name": "Grim Sentinels" },
-    { "id": "other", "name": "Other formation (not in database yet)" }
+    { "id": "grim-sentinels", "name": "Border Guards" },
+    { "id": "remorseless-conquerors", "name": "Remorseless Conquerors" },
+    { "id": "ruthless-legion", "name": "Ruthless Legion" },
+    { "id": "inevitable-empire", "name": "The Inevitable Empire" }
   ],
 
   "units": {
@@ -204,9 +206,39 @@ window.OBR_RULES = {
       "phases": ["combat"], "whose": "any", "restriction": "passive", "requires": { "formation": "grim-sentinels" },
       "summary": "Formation: melee weapons gain Anti-charge (+1 Rend) in neutral territory.",
       "timing": "Battle formation (passive).",
-      "declare": "Only if you chose the Grim Sentinels formation.",
+      "declare": "Only if you chose the Border Guards formation.",
       "effect": "Friendly units' melee weapons gain Anti-charge (+1 Rend) while wholly within neutral territory, or wholly within 6\" of both friendly and enemy territory.",
       "range": "-", "keywords": [], "targets": "-", "advice": "Hold the middle of the board and let them charge you.", "synergies": "", "verified": true },
+
+    { "id": "unfaltering-pace", "name": "Unfaltering Pace", "source": "army", "kind": "reaction", "actor": "runner",
+      "phases": ["movement"], "whose": "mine", "restriction": "repeatable", "cost": null, "requires": { "formation": "remorseless-conquerors" },
+      "effects": [ { "on": "actor", "name": "Unfaltering Pace: a run roll of 1-3 counts as 4", "until": "endOfPhase", "kind": "buff" } ],
+      "summary": "Formation, reaction: when a unit Runs, a run roll of 1-3 counts as 4.",
+      "timing": "Reaction: you declared a Run ability for a friendly OBR unit. Remorseless Conquerors formation.",
+      "declare": "Used by the unit that Runs.",
+      "effect": "If the run roll is 1, 2 or 3, you can use 4 instead.",
+      "range": "-", "keywords": ["Reaction"], "targets": "The unit that Runs",
+      "advice": "Every Run is at least 4\": safe to plan a Run onto an objective.", "synergies": "At the Double (no run roll at all)", "verified": true },
+
+    { "id": "nadirite-wedge", "name": "Nadirite Wedge", "source": "army", "kind": "active", "actor": "charger",
+      "phases": ["combat"], "whose": "any", "restriction": "turnArmy", "cost": null, "roll": "D6: 3+", "requires": { "formation": "ruthless-legion" },
+      "effects": [ { "on": "actor", "name": "Nadirite Wedge: melee and Companion weapons have Crit (2 Hits)", "until": "endOfTurn", "kind": "buff" } ],
+      "summary": "Formation: a unit that charged, on 3+, gets Crit (2 Hits) on melee weapons this turn.",
+      "timing": "Any Combat Phase. Once per turn (army). Ruthless Legion formation.",
+      "declare": "Pick a friendly OBR unit that charged this turn. Roll a D6.",
+      "effect": "On a 3+, that unit's melee weapons, Companion weapons included, have Crit (2 Hits) for the rest of the turn.",
+      "range": "-", "keywords": [], "targets": "A friendly unit that charged",
+      "advice": "Use it before that unit fights, on your hardest-hitting charger.", "synergies": "Empower Nadirite Weapons (2nd cast: crits on 5+)", "verified": true },
+
+    { "id": "silent-empire", "name": "Silent Empire", "source": "army", "kind": "active", "noActor": true,
+      "phases": ["hero"], "whose": "mine", "restriction": "turnArmy", "cost": null, "target": "enemy", "roll": "D6: 3+", "requires": { "formation": "inevitable-empire" },
+      "effects": [ { "on": "enemy", "name": "Silent Empire: control score max 1 in neutral or your territory", "until": "startOfMyNextTurn", "kind": "debuff" } ],
+      "summary": "Formation: enemy unit, on 3+, control score max 1 in neutral or your territory until your next turn.",
+      "timing": "Your Hero Phase. Once per turn (army). The Inevitable Empire formation.",
+      "declare": "Pick an enemy unit. Roll a D6.",
+      "effect": "On a 3+, until the start of your next turn, that unit has a maximum control score of 1 while it is in neutral territory or your territory.",
+      "range": "-", "keywords": [], "targets": "Enemy unit",
+      "advice": "Pick the big enemy unit that would take your objectives.", "synergies": "", "verified": true },
 
     /* ---------- KATAKROS ---------- */
     { "id": "aviarch-spymaster", "name": "Aviarch Spymaster", "source": "katakros", "kind": "active",
@@ -511,8 +543,9 @@ window.OBR_RULES = {
 
     { "id": "empower-nadirite-weapons", "name": "Empower Nadirite Weapons", "source": "lore", "kind": "spell", "castValue": 5,
       "phases": ["hero"], "whose": "mine", "restriction": "repeatable", "cost": null, "target": "friendly",
-      "effects": [ { "on": "target", "name": "Melee Crit (2 Hits) / crit on 5+", "until": "startOfMyNextTurn", "kind": "buff" } ],
-      "summary": "CV 5, Unlimited: friendly unit's melee weapons gain Crit (2 Hits).",
+      "effects": [ { "on": "target", "name": "Empower: melee weapons have Crit (2 Hits)", "until": "startOfMyNextTurn", "kind": "buff" } ],
+      "secondEffect": { "on": "target", "name": "Empower x2: melee crits on unmodified 5+", "until": "startOfMyNextTurn", "kind": "buff" },
+      "summary": "CV 5, Unlimited: friendly unit's melee weapons gain Crit (2 Hits). Cast it again on the same unit: crits on 5+.",
       "timing": "Your Hero Phase. Unlimited.", "declare": "Visible friendly OBR unit wholly within 12\".",
       "effect": "Its melee weapons gain Crit (2 Hits) until the start of your next turn. If all its non-Companion melee weapons already have Crit (2 Hits), crits happen on unmodified 5+ instead.",
       "range": "Wholly within 12\"", "keywords": ["Spell", "Unlimited"], "targets": "Friendly unit", "advice": "", "synergies": "", "verified": true },
@@ -549,7 +582,7 @@ window.OBR_RULES = {
       "summary": "Command, 1 CP: one Wizard can cast a spell (or summon a manifestation) in the opponent's Hero Phase, -1 to cast.",
       "timing": "Enemy Hero Phase. Command.", "declare": "Pick a friendly Wizard (or Priest).", "effect": "That unit can use a Spell (or Prayer, Banish) ability as if it were your Hero Phase, with -1 to the casting (or chanting) roll. After you choose it, its spells and the manifestation summons are unlocked in the Battle tab until it casts.",
       "range": "-", "keywords": ["Command"], "targets": "Your Wizard", "advice": "", "synergies": "", "verified": true },
-    { "id": "covering-fire", "name": "Covering Fire", "source": "universal", "kind": "active", "phases": ["shooting"], "whose": "opp", "restriction": "phaseArmy", "cost": {"cp":1}, "summary": "Command, 1 CP: in the enemy Shooting Phase, a unit not in combat shoots the closest enemy (-1 to hit).", "timing": "Opponent's Shooting Phase. Command.", "declare": "A friendly unit that did not Run this turn and is not in combat. Target: the closest enemy unit it can shoot (not a manifestation or faction terrain).", "effect": "Resolve shooting attacks against that target, with -1 to the hit rolls.", "keywords": ["Command","Attack","Shoot"], "targets": "Your unit", "advice": "Only units with ranged weapons (in your armies: the Bone-tithe Shrieker).", "synergies": "Ruthless Extermination", "verified": true },
+    { "id": "covering-fire", "name": "Covering Fire", "source": "universal", "kind": "active", "manifestationsToo": "ranged", "phases": ["shooting"], "whose": "opp", "restriction": "phaseArmy", "cost": {"cp":1}, "summary": "Command, 1 CP: in the enemy Shooting Phase, a unit not in combat shoots the closest enemy (-1 to hit).", "timing": "Opponent's Shooting Phase. Command.", "declare": "A friendly unit that did not Run this turn and is not in combat. Target: the closest enemy unit it can shoot (not a manifestation or faction terrain).", "effect": "Resolve shooting attacks against that target, with -1 to the hit rolls.", "keywords": ["Command","Attack","Shoot"], "targets": "Your unit", "advice": "Only units with ranged weapons (in your armies: the Bone-tithe Shrieker).", "synergies": "Ruthless Extermination", "verified": true },
     { "id": "at-the-double", "name": "At the Double", "source": "universal", "kind": "reaction", "actor": "runner", "effects": [{"on":"actor","name":"At the Double: Run = Move + 6 (no run roll)","until":"endOfPhase","kind":"buff","moveBonus":6}], "phases": ["movement"], "whose": "mine", "restriction": "phaseArmy", "cost": {"cp":1}, "summary": "Reaction, 1 CP: when a unit Runs, no run roll: it moves Move + 6\".", "timing": "Reaction: you declared a Run ability. Command.", "declare": "The unit using that Run ability.", "effect": "Do not make a run roll. Add 6\" to the Move characteristic for that Run instead.", "keywords": ["Command"], "targets": "Your unit", "advice": "Not for a unit that used Remorseless March (it cannot Run).", "synergies": "", "verified": true },
     { "id": "forward-to-victory", "name": "Forward to Victory", "source": "universal", "kind": "reaction", "phases": ["charge"], "whose": "any", "restriction": "phaseArmy", "cost": {"cp":1}, "summary": "Reaction, 1 CP: re-roll the charge roll.", "timing": "Reaction: you declared a Charge ability. Command.", "declare": "The unit using that Charge ability.", "effect": "You can re-roll the charge roll.", "keywords": ["Command"], "targets": "Your unit", "advice": "", "synergies": "Counter-charge in the enemy Charge Phase.", "verified": true },
     { "id": "power-through", "name": "Power Through", "source": "universal", "kind": "active", "special": "powerThrough", "target": "enemy", "phases": ["endTurn"], "whose": "any", "restriction": "phaseArmy", "cost": {"cp":1}, "summary": "Command, 1 CP, end of any turn: a unit that charged deals D3 mortal damage to an enemy in combat with lower Health, then moves.", "timing": "End of any turn. Command.", "declare": "A friendly unit that charged this turn. Target: an enemy unit in combat with it, with a lower Health characteristic.", "effect": "Inflict D3 mortal damage on the target. Then the unit can move up to its Move. It can pass through and end within the combat range of enemies that were in combat with it, but not other enemies. It does not have to end in combat.", "keywords": ["Command","Move"], "targets": "Your unit", "advice": "Great for Kavalos (Health 3) or the Harvester (10) against weaker units.", "synergies": "", "verified": true },
@@ -644,7 +677,7 @@ window.OBR_RULES = {
   "setupSteps": [
     { "id": "army", "text": "Check your army list", "detail": "Army tab: units, model counts, Health, Relentless Discipline and Wizard levels. Fill in anything marked ?." },
     { "id": "battleplan", "text": "Pick the battleplan / battle pack", "detail": "Note if this game uses the fury mechanic (Settings).", "input": "fury" },
-    { "id": "formation", "text": "Choose your battle formation", "detail": "Grim Sentinels activates Anti-charge (+1 Rend) in neutral territory.", "input": "formation" },
+    { "id": "formation", "text": "Choose your battle formation", "detail": "Border Guards: Grim Sentinels (Anti-charge in neutral territory). Remorseless Conquerors: Unfaltering Pace. Ruthless Legion: Nadirite Wedge. The Inevitable Empire: Silent Empire.", "input": "formation" },
     { "id": "enhancements", "text": "Note your enhancements, spell lore and manifestation lore", "detail": "Heroic trait, artefact, spell lore, manifestation lore (Army tab notes)." },
     { "id": "tactics", "text": "Choose your 2 battle tactic cards", "detail": "Each army picks 2 battle tactic cards for the whole battle.", "input": "tactics" },
     { "id": "terrain", "text": "Set up terrain and objectives", "detail": "As shown on the battleplan map." },

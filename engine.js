@@ -493,7 +493,9 @@
     if (ab.kind === 'spell' || ab.actor === 'wizard') return activePlayer(s) === 'opp' ? interveners(s) : alive.filter(isWizard);
     return alive;
   }
+  function hasEffect(s, u, name) { return activeEffects(s, u).some(function (e) { return e.name === name; }); }
   function alreadyHas(s, u, ab) {
+    if (ab.secondEffect) return hasEffect(s, u, ab.secondEffect.name); /* a 2nd cast is allowed (Empower: crit on 5+), not a 3rd */
     var names = (ab.effects || []).filter(function (e) { return e.on === 'target'; }).map(function (e) { return e.name; });
     return names.length > 0 && activeEffects(s, u).some(function (e) { return names.indexOf(e.name) >= 0; });
   }
@@ -561,6 +563,7 @@
     if (c.rdp && s.rdp < c.rdp) reasons.push('Not enough RDP (' + s.rdp + '/' + c.rdp + ')');
     if (c.cp && s.cp < c.cp) reasons.push('Not enough CP (' + s.cp + '/' + c.cp + ')');
     if (ab.cost && ab.cost.rdp === 'targetHealth' && s.rdp < 1) reasons.push('No RDP left');
+    if (ab.actor === 'charger' && actor && !tflags(s, actor).charged) warnings.push('Not marked as Charged this turn: check the requirement.');
     switch (ab.special) {
       case 'youDare':
         if (!youDareThreshold(s)) reasons.push('Less than half of your starting units are destroyed');
@@ -603,13 +606,13 @@
     var ab = getAbility(abilityId);
     if (!ab) return { ok: false, error: 'Unknown ability' };
     var uid = opts.uid || null;
-    if (!uid && !isUnitSource(ab) && ab.target !== 'destroyedFriendly' && ab.source !== 'universal') {
+    if (!uid && !ab.noActor && !isUnitSource(ab) && ab.target !== 'destroyedFriendly' && ab.source !== 'universal') {
       return { ok: false, error: 'Select which unit uses it' };
     }
     var av = availability(s, ab, uid);
     if (!av.ok) return { ok: false, error: av.reasons[0] };
     var actor = uid ? getUnit(s, uid) : null;
-    if (ab.actor && !actor) return { ok: false, error: ab.actor === 'runner' ? 'Select the unit that Runs' : 'Select which unit uses it' };
+    if (ab.actor && !actor) return { ok: false, error: ab.actor === 'runner' ? 'Select the unit that Runs' : ab.actor === 'charger' ? 'Select the unit that charged' : 'Select which unit uses it' };
     var target = opts.targetUid ? getUnit(s, opts.targetUid) : null;
     var needsTarget = ab.target && ['friendly', 'friendlyWizard', 'hero', 'destroyedFriendly'].indexOf(ab.target) >= 0;
     if (needsTarget && !target && ab.special !== 'immortalElite') return { ok: false, error: 'Select a target' };
@@ -738,7 +741,10 @@
     if (success && ab.effects) {
       ab.effects.forEach(function (e) {
         if (e.on === 'enemy') s.enemyEffects.push(makeEffect(s, e, { target: opts.targetName || 'enemy unit' }));
-        else if (e.on === 'target' && target) target.effects.push(makeEffect(s, e));
+        else if (e.on === 'target' && target) {
+          if (ab.secondEffect && hasEffect(s, target, e.name)) { target.effects.push(makeEffect(s, ab.secondEffect)); text += ': cast a 2nd time, ' + ab.secondEffect.name; }
+          else target.effects.push(makeEffect(s, e));
+        }
         else if (e.on === 'actor' && actor) actor.effects.push(makeEffect(s, e));
       });
     }

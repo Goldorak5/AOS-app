@@ -34,7 +34,7 @@
                  until = "endOfPhase" | "endOfTurn" | "endOfRound" | "startOfMyNextTurn"
 */
 window.OBR_RULES = {
-  "version": "0.23.8",
+  "version": "0.23.9",
   "lastUpdated": "2026-12-01",
   "source": "Spec from the user's Age of Sigmar app screenshots and previous battle assistant. Nothing here is verified yet.",
 
@@ -677,7 +677,7 @@ window.OBR_RULES = {
   "setupSteps": [
     { "id": "army", "text": "Check your army list", "detail": "Army tab: units, model counts, Health, Relentless Discipline and Wizard levels. Fill in anything marked ?." },
     { "id": "battleplan", "text": "Pick the battleplan / battle pack", "detail": "Note if this game uses the fury mechanic (Settings).", "input": "fury" },
-    { "id": "formation", "text": "Choose your battle formation", "detail": "Border Guards: Grim Sentinels (Anti-charge in neutral territory). Remorseless Conquerors: Unfaltering Pace. Ruthless Legion: Nadirite Wedge. The Inevitable Empire: Silent Empire.", "input": "formation" },
+    { "id": "formation", "text": "Choose your battle formation", "detail": "What each formation does is shown below. Pick one.", "input": "formation" },
     { "id": "enhancements", "text": "Note your enhancements, spell lore and manifestation lore", "detail": "Heroic trait, artefact, spell lore, manifestation lore (Army tab notes)." },
     { "id": "tactics", "text": "Choose your 2 battle tactic cards", "detail": "Each army picks 2 battle tactic cards for the whole battle.", "input": "tactics" },
     { "id": "terrain", "text": "Set up terrain and objectives", "detail": "As shown on the battleplan map." },

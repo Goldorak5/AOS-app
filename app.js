@@ -53,6 +53,14 @@
     var b = (!P && S.profileId === p) ? S : (OBR.loadBattle(store, p) || OBR.newBattle(p, OBR.loadArmy(store, p)));
     return OBR.armyPoints(b);
   }
+  /* what each battle formation does, so you can compare them before choosing; the chosen one is highlighted */
+  function formationInfo(sel) {
+    return '<div class="stack formation-list">' + RULES.formations.filter(function (f) { return f.id; }).map(function (f) {
+      var abs = RULES.abilities.filter(function (a) { return a.requires && a.requires.formation === f.id; });
+      return '<div class="formation-info' + (f.id === sel ? ' on' : '') + '"><div class="card-title">' + esc(f.name) + (f.id === sel ? ' <span class="chip green">chosen</span>' : '') + '</div>' +
+        abs.map(function (a) { return '<div class="small-text"><b>' + esc(a.name) + '</b> · <span class="muted">' + esc(a.timing) + '</span><br>' + esc(a.effect) + '</div>'; }).join('') + '</div>';
+    }).join('') + '</div>';
+  }
   function profileLabel(p, mode) { return RULES.profiles[p].name.replace(/\s*\(\d+ pts\)$/, '') + ' (' + profilePoints(p, mode) + ' pts)'; }
   function enemyManifestations() { var os = otherSide(); return RULES.manifestations.filter(function (d) { var m = os.manifestations && os.manifestations[d.id]; return m && m.onField; }); }
   function otherSide() { return P.sides[OBR.practiceOtherId(S.profileId)]; }
@@ -318,7 +326,7 @@
         '<span class="grow card-title">' + esc(step.text) + '</span></div><div class="small-text muted" style="margin-top:6px">' + esc(step.detail) + '</div>';
       if (step.id === 'army') h += '<button class="btn small" style="margin-top:6px" data-action="tab" data-tab="army">Open the Army tab</button>';
       if (step.input === 'fury') h += '<label class="toggle" style="margin-top:6px"><input type="checkbox" data-setting="fury"' + (S.settings.fury ? ' checked' : '') + '> This game uses the fury mechanic</label>';
-      if (step.input === 'formation') h += '<select style="margin-top:6px" data-setting="formation">' + RULES.formations.map(function (f) { return '<option value="' + f.id + '"' + (S.settings.formation === f.id ? ' selected' : '') + '>' + esc(f.name) + '</option>'; }).join('') + '</select>';
+      if (step.input === 'formation') h += '<select style="margin-top:6px" data-setting="formation">' + RULES.formations.map(function (f) { return '<option value="' + f.id + '"' + (S.settings.formation === f.id ? ' selected' : '') + '>' + esc(f.name) + '</option>'; }).join('') + '</select>' + formationInfo(S.settings.formation);
       if (step.input === 'tactics') {
         var cardButtons = function (side, other) {
           return '<div class="stack" style="margin-top:6px">' + RULES.battleTactics.cards.map(function (c) {
@@ -868,7 +876,7 @@
       '<div class="legend" style="margin-top:6px">Training: tips, full rules, reminders of unused abilities before leaving a phase. Quick play: short cards, rules and warnings only.</div>';
 
     h += '<h2>Battlepack</h2><div class="stack">' +
-      '<label class="field">Battle formation<select data-setting="formation">' + RULES.formations.map(function (f) { return '<option value="' + f.id + '"' + (st.formation === f.id ? ' selected' : '') + '>' + esc(f.name) + '</option>'; }).join('') + '</select></label>' +
+      '<label class="field">Battle formation<select data-setting="formation">' + RULES.formations.map(function (f) { return '<option value="' + f.id + '"' + (st.formation === f.id ? ' selected' : '') + '>' + esc(f.name) + '</option>'; }).join('') + '</select></label>' + formationInfo(st.formation) +
       '<label class="toggle"><input type="checkbox" data-setting="fury"' + (st.fury ? ' checked' : '') + '> This game uses the fury mechanic</label>' +
       '<label class="field">CP at the start of each battle round (+1 for the underdog, automatic)<input type="number" inputmode="numeric" min="0" data-setting="cpPerRound" value="' + st.cpPerRound + '"></label>' +
       '<label class="field">Number of battle rounds<input type="number" inputmode="numeric" min="1" data-setting="maxRounds" value="' + S.maxRounds + '"></label>' +

@@ -152,6 +152,10 @@ details.section[open] { padding-bottom: 10px; }
 .reminders li.rule { background: #2b2414; border-left: 4px solid var(--gold); }
 .reminders li.warn { background: #321c12; border-left: 4px solid var(--ph-orange); }
 .legend { font-size: 13px; color: var(--muted); }
+.formation-list { margin-top: 8px; }
+.formation-info { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--panel2); }
+.formation-info.on { border-color: var(--gold); }
+.formation-info .card-title { margin-bottom: 4px; }
 .banner { background: #321c12; border: 1px solid var(--ph-orange); border-radius: 10px; padding: 10px; margin: 8px 0; }
 
 /* ---------- units ---------- */

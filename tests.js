@@ -661,6 +661,18 @@
       assert(r.ok, r.error);
     });
 
+    test('48. Army points follow the units added, reinforced and removed', function () {
+      var s = OBR.newBattle('katakros'); OBR.finishSetup(s);
+      var base = OBR.armyPoints(s);
+      assert(base === 1420, 'Katakros army is 1420 pts, got ' + base);
+      var u = OBR.addUnit(s, 'mortek-guard');
+      assert(OBR.armyPoints(s) === base + 100, 'added Mortek Guard: ' + OBR.armyPoints(s));
+      OBR.reinforceUnit(s, u.uid);
+      assert(OBR.armyPoints(s) === base + 200, 'reinforced: ' + OBR.armyPoints(s));
+      OBR.removeUnit(s, u.uid);
+      assert(OBR.armyPoints(s) === base, 'removed: ' + OBR.armyPoints(s));
+    });
+
     return results;
   }
 

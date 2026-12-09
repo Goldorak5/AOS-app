@@ -45,7 +45,15 @@
     S = P.sides[P.view];
   }
   function sideName(id) { var sd = P && P.sides[id]; return (sd && sd.listName) || RULES.profiles[id].name.replace(/\s*\(.*\)$/, ''); }
-  function armyName(s) { return s.listName || RULES.profiles[s.profileId].name; }
+  function armyName(s) { return s.listName || RULES.profiles[s.profileId].name.replace(/\s*\(\d+ pts\)$/, ''); }
+  function armyLabel(s) { return armyName(s) + ' (' + OBR.armyPoints(s) + ' pts)'; }
+  /* real points of an army: the practice side if a practice game is open, else its saved battle, else its saved army list */
+  function profilePoints(p, mode) {
+    if (mode === 'practice') return P && P.sides[p] ? OBR.armyPoints(P.sides[p]) : OBR.armyPoints(OBR.newBattle(p, OBR.loadArmy(store, p)));
+    var b = (!P && S.profileId === p) ? S : (OBR.loadBattle(store, p) || OBR.newBattle(p, OBR.loadArmy(store, p)));
+    return OBR.armyPoints(b);
+  }
+  function profileLabel(p, mode) { return RULES.profiles[p].name.replace(/\s*\(\d+ pts\)$/, '') + ' (' + profilePoints(p, mode) + ' pts)'; }
   function enemyManifestations() { var os = otherSide(); return RULES.manifestations.filter(function (d) { var m = os.manifestations && os.manifestations[d.id]; return m && m.onField; }); }
   function otherSide() { return P.sides[OBR.practiceOtherId(S.profileId)]; }
   function turnText(who, upper) {
@@ -99,7 +107,7 @@
 
   /* ---------------- header ---------------- */
   function renderTop() {
-    document.getElementById('top-army').textContent = (P ? 'Practice · ' : '') + armyName(S);
+    document.getElementById('top-army').textContent = (P ? 'Practice · ' : '') + armyLabel(S);
     document.getElementById('top-cp').innerHTML = '<span class="top-group"><button class="btn tiny" data-action="adj" data-field="cp" data-delta="-1" aria-label="One less CP">−</button><span class="top-cp-val">CP <b>' + S.cp + '</b></span><button class="btn tiny" data-action="adj" data-field="cp" data-delta="1" aria-label="One more CP">+</button></span>' +
       '<span class="top-group"><button class="btn tiny" data-action="adj" data-field="vpPrimary" data-delta="-1" aria-label="One less primary VP">−</button><span class="top-cp-val">Primary <b>' + S.vpPrimary + '</b></span><button class="btn tiny" data-action="adj" data-field="vpPrimary" data-delta="1" aria-label="One more primary VP">+</button></span>' +
       '<span class="top-group"><button class="btn tiny" data-action="adj" data-field="vpTactics" data-delta="-1" aria-label="One less tactics VP">−</button><span class="top-cp-val">Tactics <b>' + S.vpTactics + '</b></span><button class="btn tiny" data-action="adj" data-field="vpTactics" data-delta="1" aria-label="One more tactics VP">+</button></span>';
@@ -373,7 +381,7 @@
   function practiceBar() {
     var act = OBR.practiceActiveId(P);
     return '<div class="row" style="margin-bottom:8px">' + OBR.PRACTICE_IDS.map(function (id) {
-      return '<button class="btn grow ' + (id === P.view ? 'on' : '') + '" data-action="side" data-side="' + id + '">' + esc(sideName(id)) + '<br><span class="small-text">' + (id === act ? 'active turn' : 'reacting') + '</span></button>';
+      return '<button class="btn grow ' + (id === P.view ? 'on' : '') + '" data-action="side" data-side="' + id + '">' + esc(sideName(id)) + '<br><span class="small-text">' + OBR.armyPoints(P.sides[id]) + ' pts · ' + (id === act ? 'active turn' : 'reacting') + '</span></button>';
     }).join('') + '</div>';
   }
   function otherArmyBlock() {
@@ -736,7 +744,7 @@
     var h = '<div class="row" style="margin-bottom:6px"><button class="btn grow ' + (ui.armyView !== 'lists' ? 'on' : '') + '" data-action="army-view" data-view="battle">This battle</button>' +
       '<button class="btn grow ' + (ui.armyView === 'lists' ? 'on' : '') + '" data-action="army-view" data-view="lists">My lists</button></div>';
     if (ui.armyView === 'lists') { view.innerHTML = h + renderLists(); return; }
-    h += '<h2>' + esc(armyName(S)) + '</h2>';
+    h += '<h2>' + esc(armyLabel(S)) + '</h2>';
     h += '<div class="legend">Tap a unit to open it. Changes here count for this battle; save the list as your default in Settings.</div>';
     var alive = S.units.filter(function (u) { return !u.destroyed; }), dead = S.units.filter(function (u) { return u.destroyed; });
     h += alive.map(unitCard).join('');
@@ -847,12 +855,12 @@
   function renderSettings() {
     var st = S.settings, h = '';
     h += '<h2>Practice game</h2>';
-    if (P) h += '<div class="legend">You are playing the ' + esc(sideName('katakros')) + ' against the ' + esc(sideName('nagash')) + ' on one turn track. The app shows the army whose turn it is; switch with the buttons at the top.</div><div class="stack" style="margin-top:6px"><button class="btn" data-action="practice-leave">Leave practice mode (it stays saved)</button></div>';
+    if (P) h += '<div class="legend">You are playing the ' + esc(sideName('katakros')) + ' (' + OBR.armyPoints(P.sides.katakros) + ' pts) against the ' + esc(sideName('nagash')) + ' (' + OBR.armyPoints(P.sides.nagash) + ' pts) on one turn track. The app shows the army whose turn it is; switch with the buttons at the top.</div><div class="stack" style="margin-top:6px"><button class="btn" data-action="practice-leave">Leave practice mode (it stays saved)</button></div>';
     else h += '<div class="legend">Play your two armies against each other: one turn track, each army with its own CP, RDP and abilities.</div><div class="stack" style="margin-top:6px">' +
       (store.getItem('obr-assistant:practice') ? '<button class="btn gold" data-action="practice-resume">Resume the practice game</button>' : '') +
-      '<button class="btn ' + (store.getItem('obr-assistant:practice') ? '' : 'gold') + '" data-action="practice-start">New practice game: Katakros army vs Nagash army</button></div>';
+      '<button class="btn ' + (store.getItem('obr-assistant:practice') ? '' : 'gold') + '" data-action="practice-start">New practice game: ' + esc(profileLabel('katakros', 'practice')) + ' vs ' + esc(profileLabel('nagash', 'practice')) + '</button></div>';
     h += '<h2>Single army</h2><div class="row">' + Object.keys(RULES.profiles).map(function (p) {
-      return '<button class="btn grow ' + (!P && p === S.profileId ? 'on' : '') + '" data-action="profile" data-profile="' + p + '">' + esc(RULES.profiles[p].name) + '</button>';
+      return '<button class="btn grow ' + (!P && p === S.profileId ? 'on' : '') + '" data-action="profile" data-profile="' + p + '">' + esc(profileLabel(p, 'single')) + '</button>';
     }).join('') + '</div><div class="legend" style="margin-top:6px">Each army keeps its own saved battle.</div>';
 
     h += '<h2>Mode</h2><div class="row"><button class="btn grow ' + (st.training ? 'on' : '') + '" data-action="mode" data-mode="training">Training mode</button>' +
@@ -1089,7 +1097,7 @@
         if (mres) toast(mres.destroyed ? mdef.name + ' is destroyed.' : mdef.name + ': ' + mamt + ' damage, ' + mres.left + ' Health left.');
         changed(); return;
       case 'mcan': var mc = S.manifestations[el.getAttribute('data-mid')]; OBR.updateManifestation(S, el.getAttribute('data-mid'), 'canSummon', !mc.canSummon); changed(); return;
-      case 'profile': save(); P = null; load(el.getAttribute('data-profile')); ui.open = null; toast(RULES.profiles[S.profileId].name + ' loaded.'); render(); return;
+      case 'profile': save(); P = null; load(el.getAttribute('data-profile')); ui.open = null; toast(armyLabel(S) + ' loaded.'); render(); return;
       case 'mode':
         var training = el.getAttribute('data-mode') === 'training';
         S.settings.training = training; S.settings.quick = !training; changed(); return;

@@ -1052,6 +1052,7 @@
     (e.enhancements || []).forEach(function (id) { var a = getAbility(id); if (a && a.points) p += a.points; });
     return p;
   }
+  function armyPoints(s) { return s.units.reduce(function (t, u) { return t + entryPoints(u); }, 0); } /* units added, removed, reinforced and enhancements count; destroyed units still count */
   function listPoints(list) { return list.units.reduce(function (t, e) { return t + entryPoints(e); }, 0); }
   function newList(name, limit) { return { id: 'l' + Date.now().toString(36) + Math.floor(Math.random() * 1000), name: name || 'New list', limit: limit || (R.listDefaults || {}).limit || 2000, units: [] }; }
   function listAddUnit(list, unitId) { list.units.push({ unitId: unitId, reinforced: false, enhancements: [] }); }
@@ -1091,7 +1092,7 @@
     findTactic: findTactic, tacticThisTurn: tacticThisTurn, tacticsThisTurn: tacticsThisTurn, tacticLockedBy: tacticLockedBy, tacticCompleted: tacticCompleted, tacticCards: tacticCards,
     pickTactic: pickTactic, dropTactic: dropTactic, resolveTactic: resolveTactic,
     unitDef: unitDef, getUnit: getUnit, aliveUnits: aliveUnits, isHero: isHero, isWizard: isWizard,
-    addUnit: addUnit, removeUnit: removeUnit, duplicateUnit: duplicateUnit, reinforceUnit: reinforceUnit, updateUnit: updateUnit,
+    addUnit: addUnit, armyPoints: armyPoints, removeUnit: removeUnit, duplicateUnit: duplicateUnit, reinforceUnit: reinforceUnit, updateUnit: updateUnit,
     setDestroyed: setDestroyed, addDamage: addDamage, healthLeft: healthLeft, setInCombat: setInCombat, tflags: tflags, setTurnFlag: setTurnFlag, setFull: setFull,
     effectActive: effectActive, activeEffects: activeEffects, hasFlag: hasFlag, activeEnemyEffects: activeEnemyEffects,
     addManualEffect: addManualEffect, removeEffect: removeEffect, untilText: untilText,

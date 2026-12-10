@@ -238,7 +238,8 @@
       if (used.length) h += '<div class="small-text muted">Already targeted this turn: ' + esc(used.map(function (k) { var u = OBR.getUnit(S, k); return u ? u.name : k.replace('enemy:', ''); }).join(', ')) + '</div>';
     }
     // extra info / inputs
-    if (ab.special === 'rally') h += '<label class="field">Rally points (how many 4+ on the 6 dice)<input type="number" inputmode="numeric" min="0" max="6" data-f="amount" value="0"></label><div class="small-text muted">The app spends them for you: first it heals the wounded model, then it brings back a slain model each time the points reach its Health. Points left over are lost.</div>';
+    if (ab.special === 'rally' && OBR.aliveUnits(S).some(function (u) { return u.unitId === 'mortisan-boneshaper'; })) h += '<label class="toggle"><input type="checkbox" data-f="quartermaster"> Wholly within 12" of the Mortisan Boneshaper: roll 9 dice instead of 6 (Legion Quartermaster, non-Hero units only)</label>';
+    if (ab.special === 'rally') h += '<label class="field">Rally points (how many 4+ on the dice: 6 dice, or 9 with the Boneshaper)<input type="number" inputmode="numeric" min="0" max="9" data-f="amount" value="0"></label><div class="small-text muted">The app spends them for you: first it heals the wounded model, then it brings back a slain model each time the points reach its Health. Points left over are lost.</div>';
     if (ab.special === 'banish') {
       if (P) {
         var em = enemyManifestations();
@@ -285,7 +286,8 @@
     if (form) {
       form.querySelectorAll('[data-f]').forEach(function (el) {
         var f = el.getAttribute('data-f'), v = el.value;
-        if (f === 'uid') { if (v && v.indexOf('m:') === 0) { var md = RULES.manifestations.filter(function (d) { return d.id === v.slice(2); })[0]; opts.actorName = md ? md.name : v.slice(2); } else if (v) opts.uid = v; }
+        if (el.type === 'checkbox') opts[f] = el.checked;
+        else if (f === 'uid') { if (v && v.indexOf('m:') === 0) { var md = RULES.manifestations.filter(function (d) { return d.id === v.slice(2); })[0]; opts.actorName = md ? md.name : v.slice(2); } else if (v) opts.uid = v; }
         else if (f === 'targetUid') { if (v) opts.targetUid = v; }
         else if (f === 'targetName') { if (v.trim()) opts.targetName = v.trim(); }
         else if (f === 'amount' || f === 'rdValue') { if (v !== '') opts[f] = Number(v); }
@@ -510,6 +512,27 @@
     return '<h2>' + title + '</h2><div class="legend">' + legend + '</div><div id="attack-list">' + h + '</div>';
   }
 
+  /* Shooting Phase: Save and Ward of every unit of both armies (practice game) or of my army, with active effects that change them */
+  function savesBlock() {
+    var sides = P ? OBR.PRACTICE_IDS.map(function (id) { return P.sides[id]; }) : [S];
+    var h = '';
+    sides.forEach(function (side) {
+      var rows = OBR.aliveUnits(side).map(function (u) {
+        var d = OBR.unitDef(u.unitId), ward = u.ward || d.ward;
+        var fx = OBR.activeEffects(side, u).filter(function (e) { return /save|ward|cover/i.test(e.name); });
+        return '<div class="save-row"><span class="grow">' + esc(u.name) + ((u.models || 1) > 1 ? ' <span class="muted">(' + u.models + ')</span>' : '') + '</span>' +
+          '<span class="save-vals">Save <b>' + esc(d.save || '?') + '</b>' + (ward ? ' · Ward <b>' + esc(ward) + '</b>' : '') + '</span></div>' +
+          (fx.length ? '<div class="chips save-fx">' + fx.map(function (e) { return '<span class="chip green">' + esc(e.name) + '</span>'; }).join('') + '</div>' : '');
+      });
+      RULES.manifestations.forEach(function (def) {
+        var m = side.manifestations && side.manifestations[def.id];
+        if (m && m.onField) rows.push('<div class="save-row"><span class="grow">' + esc(def.name) + ' <span class="muted">(manifestation)</span></span><span class="save-vals">Save <b>' + esc(def.save || '?') + '</b>' + (def.ward ? ' · Ward <b>' + esc(def.ward) + '</b>' : '') + '</span></div>');
+      });
+      h += '<div class="card"><div class="card-head"><span class="card-title">' + esc(P ? sideName(side.profileId) : armyName(side)) + '</span></div>' + (rows.join('') || '<div class="muted small-text">No unit left.</div>') + '</div>';
+    });
+    return '<h2>' + (P ? 'Saves of both armies' : 'Saves of my army') + '</h2><div class="legend">Green = an effect active now that changes the save (check it applies to this attack).</div>' + h;
+  }
+
   /* ---------------- BATTLE tab ---------------- */
   function renderBattle() {
     if (!S.setup.done) { renderSetup(); return; }
@@ -571,6 +594,7 @@
 
     if (S.phase === 'movement' && who === 'me') h += movementBlock();
     if (S.phase === 'shooting' && who === 'me') h += attackBlock(true);
+    if (S.phase === 'shooting') h += savesBlock();
     if (S.phase === 'combat') h += attackBlock(false);
     h += '<h2>Abilities now</h2>';
     var heroWiz = OBR.aliveUnits(S).filter(OBR.isWizard);

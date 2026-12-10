@@ -593,6 +593,10 @@
       if (lvl != null && castsThisPhase(s, actor.uid) >= lvl) reasons.push(actor.name + ' has used all its casts this phase (' + lvl + ')');
       if (lvl == null) warnings.push('Wizard level of ' + actor.name + ' unknown: check how many spells it can cast.');
     }
+    if (ab.usesCast && actor) { /* Banish counts as one of the Wizard's casts (Core Rules 7.2) */
+      var lvlB = castLimit(actor);
+      if (lvlB != null && castsThisPhase(s, actor.uid) >= lvlB) reasons.push(actor.name + ' has used all its casts this phase (' + lvlB + ')');
+    }
     if (ab.target === 'destroyedFriendly' && targetChoices(s, ab, actorUid).length === 0) reasons.push('No eligible destroyed unit');
     if (ab.declare && ab.declare !== '-') warnings.push('Check: ' + ab.declare);
     return { ok: reasons.length === 0, reasons: reasons, warnings: warnings };
@@ -640,8 +644,13 @@
       opts.rdValue = Number(rdv);
     }
     if (ab.special === 'rally') {
-      if (opts.amount == null || isNaN(opts.amount) || opts.amount < 0 || opts.amount > 6) return { ok: false, error: 'Enter the rally points (0 to 6)', needs: 'amount' };
       if (!actor) return { ok: false, error: 'Select which unit rallies' };
+      if (opts.quartermaster) { /* Legion Quartermaster: non-Hero unit wholly within 12" of a Mortisan Boneshaper rolls 3 more dice */
+        if (!aliveUnits(s).some(function (u) { return u.unitId === 'mortisan-boneshaper'; })) return { ok: false, error: 'No Mortisan Boneshaper on the battlefield' };
+        if (isHero(actor)) return { ok: false, error: 'Legion Quartermaster is only for non-Hero units' };
+      }
+      var maxDice = opts.quartermaster ? 9 : 6;
+      if (opts.amount == null || isNaN(opts.amount) || opts.amount < 0 || opts.amount > maxDice) return { ok: false, error: 'Enter the rally points (0 to ' + maxDice + ')', needs: 'amount' };
       if (actor.health == null) return { ok: false, error: 'Set the Health of ' + actor.name + ' first (Army tab)' };
     }
     if (ab.special === 'powerThrough') {
@@ -671,6 +680,7 @@
     var tname = target ? target.name : opts.targetName;
     if (tname) text += ' → ' + tname;
 
+    if (ab.usesCast && actor) addCast(s, actor.uid);
     if (ab.kind === 'spell' && actor) {
       addCast(s, actor.uid);
       if (activePlayer(s) === 'opp') { castingNote = castingMod(s, actor).total; endIntervention(s, actor); text += ' (Magical Intervention)'; }
@@ -718,7 +728,7 @@
         actor.damage -= healed; pts -= healed;
         while (pts >= actor.health && actor.models < actor.startModels) { actor.models++; pts -= actor.health; returned++; }
         rec.gain = Number(opts.amount);
-        text += ': ' + opts.amount + ' rally point(s), healed ' + healed + (returned ? ', ' + returned + ' model(s) returned' : '') + (pts ? ', ' + pts + ' lost' : '');
+        text += ': ' + opts.amount + ' rally point(s)' + (opts.quartermaster ? ' on 9 dice (Legion Quartermaster)' : '') + ', healed ' + healed + (returned ? ', ' + returned + ' model(s) returned' : '') + (pts ? ', ' + pts + ' lost' : '');
         break;
       case 'powerThrough':
         text += ': ' + opts.amount + ' mortal damage'; break;

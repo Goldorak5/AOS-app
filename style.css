@@ -153,6 +153,10 @@ details.section[open] { padding-bottom: 10px; }
 .reminders li.warn { background: #321c12; border-left: 4px solid var(--ph-orange); }
 .legend { font-size: 13px; color: var(--muted); }
 .formation-list { margin-top: 8px; }
+.save-row { display: flex; gap: 8px; align-items: baseline; padding: 5px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.save-row:first-of-type { border-top: 0; }
+.save-vals { white-space: nowrap; }
+.save-fx { margin: 0 0 4px; }
 .formation-info { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--panel2); }
 .formation-info.on { border-color: var(--gold); }
 .formation-info .card-title { margin-bottom: 4px; }

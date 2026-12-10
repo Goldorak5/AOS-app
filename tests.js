@@ -684,6 +684,30 @@
       assert(!use(s, 'deathless-monstrosity', { uid: d.uid }).ok, 'once per turn');
     });
 
+    test('50. Banish uses one of the Wizard casts (Core Rules 7.2)', function () {
+      var s = OBR.newBattle('katakros'); OBR.finishSetup(s);
+      goTo(s, 1, 0, 'hero');
+      var w = OBR.aliveUnits(s).filter(function (u) { return OBR.isWizard(u) && OBR.castLimit(u) === 1; })[0];
+      assert(w, 'a Wizard with 1 cast');
+      var r = use(s, 'banish-manifestation', { uid: w.uid, targetName: 'Purple Sun', result: 'fail' });
+      assert(r.ok, r.error);
+      var av = OBR.availability(s, OBR.getAbility('empower-nadirite-weapons'), w.uid);
+      assert(!av.ok, 'no cast left for a spell after banishing');
+    });
+
+    test('51. Legion Quartermaster: Rally with 9 dice near the Boneshaper, non-Hero only', function () {
+      var s = OBR.newBattle('katakros'); OBR.finishSetup(s);
+      goTo(s, 1, 0, 'hero');
+      assert(find(s, 'mortisan-boneshaper'), 'the Katakros army has a Boneshaper');
+      var mg = find(s, 'mortek-guard'); mg.models = 2;
+      assert(!use(s, 'rally', { uid: mg.uid, amount: 8 }).ok, '8 points refused without the Boneshaper box');
+      var hero = OBR.aliveUnits(s).filter(OBR.isHero)[0];
+      assert(!use(s, 'rally', { uid: hero.uid, amount: 8, quartermaster: true }).ok, 'refused for a Hero');
+      var r = use(s, 'rally', { uid: mg.uid, amount: 8, quartermaster: true });
+      assert(r.ok, r.error);
+      assert(mg.models === 10, '8 models back, got ' + mg.models);
+    });
+
     return results;
   }
 

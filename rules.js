@@ -34,7 +34,7 @@
                  until = "endOfPhase" | "endOfTurn" | "endOfRound" | "startOfMyNextTurn"
 */
 window.OBR_RULES = {
-  "version": "0.24.0",
+  "version": "0.24.3",
   "lastUpdated": "2026-12-01",
   "source": "Spec from the user's Age of Sigmar app screenshots and previous battle assistant. Nothing here is verified yet.",
 
@@ -410,7 +410,7 @@ window.OBR_RULES = {
       "summary": "Non-Hero OBR units wholly within 12\" roll 3 extra dice for Rally.",
       "timing": "Passive.", "declare": "-",
       "effect": "Whenever a friendly non-Hero OBR unit wholly within 12\" uses Rally, roll three additional D6 for Rally.",
-      "range": "Wholly within 12\"", "keywords": [], "targets": "-", "advice": "", "synergies": "Rally", "verified": true },
+      "range": "Wholly within 12\"", "keywords": [], "targets": "-", "advice": "In the Rally form, tick the Boneshaper box: you can then enter up to 9 rally points.", "synergies": "Rally", "verified": true },
 
     { "id": "boneshaper-rebuild", "name": "Boneshaper", "source": "mortisan-boneshaper", "kind": "active",
       "phases": ["hero"], "whose": "mine", "restriction": "phase", "cost": { "cp": 1 }, "target": "destroyedFriendly",
@@ -571,16 +571,16 @@ window.OBR_RULES = {
       "summary": "Command, 1 CP, any Hero Phase: a unit not in combat makes 6 rally rolls; each 4+ = 1 rally point to heal or return models.",
       "timing": "Any Hero Phase. Command.", "declare": "A friendly unit that is not in combat.",
       "effect": "Make 6 rally rolls (D6). Each 4+ gives 1 rally point. Spend them in any mix: 1 point = Heal (1) that unit; points equal to its Health = return 1 slain model to it. Unspent points are lost.",
-      "range": "-", "keywords": ["Command"], "targets": "Your unit", "advice": "", "synergies": "Banner of Old Ossia (spend rally points on other units).", "verified": true },
+      "range": "-", "keywords": ["Command"], "targets": "Your unit", "advice": "", "synergies": "Banner of Old Ossia (spend rally points on other units). Legion Quartermaster (Mortisan Boneshaper: 3 more dice).", "verified": true },
     { "id": "redeploy", "name": "Redeploy", "source": "universal", "kind": "active", "manifestationsToo": true, "phases": ["movement"], "whose": "opp", "restriction": "phaseArmy", "cost": {"cp":1}, "summary": "Command, 1 CP: in the enemy Movement Phase, a unit not in combat moves up to D6\".", "timing": "Opponent's Movement Phase. Command.", "declare": "A friendly unit that is not in combat.", "effect": "Each model in that unit can move up to D6\". It cannot pass through or end within the combat range of an enemy unit. Keywords: Run, Move.", "keywords": ["Command","Run","Move"], "targets": "Your unit", "advice": "", "synergies": "", "verified": true },
     { "id": "counter-charge", "name": "Counter-charge", "source": "universal", "kind": "active", "phases": ["charge"], "whose": "opp", "restriction": "phaseArmy", "cost": {"cp":2}, "summary": "Command, 2 CP: in the enemy Charge Phase, a unit not in combat can Charge.", "timing": "Opponent's Charge Phase. Command.", "declare": "A friendly unit that is not in combat.", "effect": "That unit can use a Charge ability as if it were your Charge Phase.", "keywords": ["Command"], "targets": "Your unit", "advice": "", "synergies": "", "verified": true },
     { "id": "all-out-attack", "name": "All-out Attack", "source": "universal", "kind": "reaction", "phases": ["shooting","combat"], "whose": "any", "restriction": "phaseArmy", "cost": {"cp":1}, "effects": [{"on":"actor","name":"All-out Attack: +1 to hit (this attack)","until":"endOfPhase","kind":"buff","weaponMod":{"hit":1,"companion":true}},{"on":"actor","name":"All-out Attack: -1 to save rolls (rest of the turn)","until":"endOfTurn","kind":"debuff"}], "summary": "Reaction, 1 CP: +1 to hit for that attack (Companion weapons too), but -1 to save for the rest of the turn.", "timing": "Reaction: you declared an Attack ability. Command.", "declare": "The unit using that Attack ability.", "effect": "Add 1 to hit rolls for that Attack ability, also for Companion weapons. For the rest of the turn, subtract 1 from save rolls for that unit.", "keywords": ["Command"], "targets": "Attacking unit", "advice": "", "synergies": "", "verified": true },
     { "id": "all-out-defence", "name": "All-out Defence", "source": "universal", "kind": "reaction", "phases": ["shooting","combat"], "whose": "any", "restriction": "phaseArmy", "cost": {"cp":1}, "summary": "Reaction, 1 CP: +1 to save rolls for a unit targeted by an enemy attack.", "timing": "Reaction: your opponent declared an Attack ability. Command.", "declare": "A unit targeted by that Attack ability.", "effect": "Add 1 to save rolls for that unit until that Attack ability has been resolved.", "keywords": ["Command"], "targets": "Your unit", "advice": "", "synergies": "Inviolate Legions (Ward 5+) on the same attack.", "verified": true },
-    { "id": "banish-manifestation", "name": "Banish Manifestation", "source": "universal", "kind": "active", "special": "banish", "perUnit": true,
+    { "id": "banish-manifestation", "name": "Banish Manifestation", "source": "universal", "kind": "active", "special": "banish", "perUnit": true, "usesCast": true,
       "phases": ["hero"], "whose": "any", "restriction": "phase", "cost": null, "actor": "wizard", "roll": "2D6 banishment roll: equal or higher than the manifestation's Banishment value",
-      "summary": "A Wizard (or Priest) picks an enemy manifestation within 30\": 2D6, equal or higher than its Banishment value = banished.",
+      "summary": "A Wizard (or Priest) picks an enemy manifestation within 30\": 2D6, equal or higher than its Banishment value = banished. Uses one cast.",
       "timing": "Your Hero Phase (or the enemy one with Magical Intervention).", "declare": "Pick a friendly Wizard or Priest, then a visible enemy manifestation within 30\" of it.",
-      "effect": "Make a banishment roll of 2D6. If it is equal to or higher than the manifestation's Banishment value, the manifestation is banished and removed from the battlefield.",
+      "effect": "Make a banishment roll of 2D6. If it is equal to or higher than the manifestation's Banishment value, the manifestation is banished and removed from the battlefield. It uses one of the Wizard's casts for this phase (Core Rules 7.2).",
       "range": "30\"", "keywords": [], "targets": "Enemy manifestation", "advice": "Look at the enemy manifestation's warscroll for its Banishment value.", "synergies": "Magical Intervention", "verified": false },
     { "id": "magical-intervention", "name": "Magical Intervention", "source": "universal", "kind": "reaction",
       "phases": ["hero"], "whose": "opp", "restriction": "phaseArmy", "cost": { "cp": 1 }, "target": "friendlyWizard",

@@ -740,6 +740,29 @@
       assert(!use(s, 'soulweb-gem', { uid: hero.uid }).ok, 'once per battle');
     });
 
+    test('54. Place of Power: +1 casting, Banish for a non-Wizard Hero, D3 on a 1', function () {
+      var s = OBR.newBattle('katakros'); OBR.finishSetup(s);
+      goTo(s, 1, 0, 'turnStart');
+      var wiz = OBR.aliveUnits(s).filter(OBR.isWizard)[0];
+      var hero = OBR.aliveUnits(s).filter(function (u) { return OBR.isHero(u) && !OBR.isWizard(u); })[0];
+      assert(!use(s, 'activate-place-of-power', { uid: hero.uid, result: 'success', choice: 'cast' }).ok, '+1 casting refused for a non-Wizard');
+      var r = use(s, 'activate-place-of-power', { uid: hero.uid, result: 'success', choice: 'banish' });
+      assert(r.ok, r.error);
+      assert(OBR.asWizard(s, hero), 'the Hero can banish this turn');
+      assert(OBR.actorChoices(s, OBR.getAbility('banish-manifestation')).indexOf(hero) >= 0, 'listed for Banish');
+      assert(!use(s, 'activate-place-of-power', { uid: wiz.uid, result: 'success', choice: 'cast' }).ok, 'once per turn (army)');
+      goTo(s, 1, 1, 'turnStart');
+      var before = OBR.castingMod(s, wiz).total;
+      r = use(s, 'activate-place-of-power', { uid: wiz.uid, result: 'success', choice: 'cast' });
+      assert(r.ok, r.error);
+      assert(OBR.castingMod(s, wiz).total === before + 1, '+1 to casting');
+      goTo(s, 2, 0, 'turnStart');
+      var d0 = wiz.damage;
+      r = use(s, 'activate-place-of-power', { uid: wiz.uid, result: 'fail', amount: 2 });
+      assert(r.ok, r.error);
+      assert(wiz.damage === d0 + 2, '2 mortal damage on a 1');
+    });
+
     return results;
   }
 

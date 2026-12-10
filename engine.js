@@ -288,6 +288,11 @@
     var u = getUnit(s, uid); if (!u) return null;
     var before = u.models;
     pushUndo(s, (n > 0 ? 'Damage ' : 'Heal ') + u.name);
+    return dealDamage(s, u, n, pool);
+  }
+  /* Same as addDamage, without an undo step (used inside an ability) */
+  function dealDamage(s, u, n, pool) {
+    var before = u.models;
     if (n < 0) { u.damage = Math.max(0, u.damage + n); return { slain: 0, left: u.models, destroyed: false }; }
     if (pool) log(s, u.name + ': ' + n + ' damage allocated');
     u.damage += n;
@@ -322,6 +327,7 @@
     if (e.flag) out.flag = e.flag;
     if (e.castBonus) out.castBonus = e.castBonus;
     if (e.moveBonus) out.moveBonus = e.moveBonus;
+    if (e.asWizard) out.asWizard = true;
     if (e.weaponMod) out.weaponMod = e.weaponMod;
     if (extra) for (var k in extra) out[k] = extra[k];
     return out;
@@ -490,10 +496,13 @@
   function actorChoices(s, ab) {
     var alive = aliveUnits(s);
     if (isUnitSource(ab)) return (ab.selfDestroyed ? s.units : alive).filter(function (u) { return owns(u, ab); });
-    if (ab.special === 'immortalElite') return alive.filter(isHero);
+    if (ab.special === 'immortalElite' || ab.actor === 'hero') return alive.filter(isHero);
+    if (ab.special === 'banish') return alive.filter(function (u) { return isWizard(u) || asWizard(s, u); });
     if (ab.kind === 'spell' || ab.actor === 'wizard') return activePlayer(s) === 'opp' ? interveners(s) : alive.filter(isWizard);
     return alive;
   }
+  /* Place of Power: a non-Wizard Hero can Unbind / Banish as Wizard (1) this turn */
+  function asWizard(s, u) { return activeEffects(s, u).some(function (e) { return e.asWizard; }); }
   function hasEffect(s, u, name) { return activeEffects(s, u).some(function (e) { return e.name === name; }); }
   function alreadyHas(s, u, ab) {
     if (ab.secondEffect) return hasEffect(s, u, ab.secondEffect.name); /* a 2nd cast is allowed (Empower: crit on 5+), not a 3rd */
@@ -599,7 +608,7 @@
       if (lvl == null) warnings.push('Wizard level of ' + actor.name + ' unknown: check how many spells it can cast.');
     }
     if (ab.usesCast && actor) { /* Banish counts as one of the Wizard's casts (Core Rules 7.2) */
-      var lvlB = castLimit(actor);
+      var lvlB = castLimit(actor); if (lvlB == null && !isWizard(actor) && asWizard(s, actor)) lvlB = 1;
       if (lvlB != null && castsThisPhase(s, actor.uid) >= lvlB) reasons.push(actor.name + ' has used all its casts this phase (' + lvlB + ')');
     }
     if (ab.target === 'destroyedFriendly' && targetChoices(s, ab, actorUid).length === 0) reasons.push('No eligible destroyed unit');
@@ -661,6 +670,12 @@
     if (ab.special === 'powerThrough') {
       if (!actor) return { ok: false, error: 'Select the unit that charged' };
       if (opts.amount == null || isNaN(opts.amount) || opts.amount < 1 || opts.amount > 3) return { ok: false, error: 'Enter the mortal damage rolled (1 to 3)', needs: 'amount' };
+    }
+    if (ab.special === 'placeOfPower') {
+      if (opts.result === 'success' && ['cast', 'banish'].indexOf(opts.choice) < 0) return { ok: false, error: 'Choose what the Place of Power gives' };
+      if (opts.result === 'success' && opts.choice === 'cast' && !isWizard(actor)) return { ok: false, error: actor.name + ' is not a Wizard: choose Unbind / Banish instead' };
+      if (opts.result === 'success' && opts.choice === 'banish' && isWizard(actor)) return { ok: false, error: actor.name + ' is already a Wizard: choose +1 to casting instead' };
+      if (opts.result === 'fail' && (opts.amount == null || isNaN(opts.amount) || opts.amount < 0)) return { ok: false, error: 'Enter the mortal damage on the Hero (D3)', needs: 'amount' };
     }
     if (ab.special === 'necroticBlast' && (opts.amount == null || isNaN(opts.amount) || opts.amount < 0)) return { ok: false, error: 'Enter the damage actually allocated', needs: 'amount' };
 
@@ -744,6 +759,18 @@
         break;
       case 'powerThrough':
         text += ': ' + opts.amount + ' mortal damage'; break;
+      case 'placeOfPower':
+        if (result === 'fail') {
+          var pd = opts.amount ? dealDamage(s, actor, opts.amount) : null;
+          text += ': rolled a 1, ' + (opts.amount || 0) + ' mortal damage on ' + actor.name + (pd && pd.destroyed ? ' (destroyed)' : '');
+        } else if (opts.choice === 'cast') {
+          actor.effects.push(makeEffect(s, { name: 'Place of Power: +1 to casting rolls', until: 'endOfTurn', kind: 'buff', castBonus: 1 }));
+          text += ': +1 to casting rolls this turn';
+        } else {
+          actor.effects.push(makeEffect(s, { name: 'Place of Power: Unbind / Banish as Wizard (1)', until: 'endOfTurn', kind: 'buff', asWizard: true }));
+          text += ': can Unbind and Banish as Wizard (1) this turn';
+        }
+        break;
       case 'necroticBlast':
         s.rdp += Number(opts.amount); rec.gain = Number(opts.amount); text += ': ' + opts.amount + ' damage allocated, +' + opts.amount + ' RDP';
         break;
@@ -1121,7 +1148,7 @@
     pickTactic: pickTactic, dropTactic: dropTactic, resolveTactic: resolveTactic,
     unitDef: unitDef, getUnit: getUnit, aliveUnits: aliveUnits, isHero: isHero, isWizard: isWizard,
     addUnit: addUnit, armyPoints: armyPoints, removeUnit: removeUnit, duplicateUnit: duplicateUnit, reinforceUnit: reinforceUnit, updateUnit: updateUnit,
-    setDestroyed: setDestroyed, addDamage: addDamage, healthLeft: healthLeft, setInCombat: setInCombat, tflags: tflags, setTurnFlag: setTurnFlag, setFull: setFull,
+    setDestroyed: setDestroyed, addDamage: addDamage, asWizard: asWizard, healthLeft: healthLeft, setInCombat: setInCombat, tflags: tflags, setTurnFlag: setTurnFlag, setFull: setFull,
     effectActive: effectActive, activeEffects: activeEffects, hasFlag: hasFlag, activeEnemyEffects: activeEnemyEffects,
     addManualEffect: addManualEffect, removeEffect: removeEffect, untilText: untilText,
     heroRD: heroRD, isBattleDamaged: isBattleDamaged, powerLevel: powerLevel, moveOf: moveOf, weaponsOf: weaponsOf, castLimit: castLimit, rdUsedThisPhase: rdUsedThisPhase, rdUsedThisTurn: rdUsedThisTurn, rdBlocked: rdBlocked,

@@ -644,6 +644,7 @@
     }
 
     if (who === 'me' && S.phase !== 'roundStart') h += tacticBlock();
+    h += warscrollsBlock();
     if (who === 'me' && S.phase === 'endTurn' && RULES.primaryScoring) {
       var ps = OBR.primaryThisTurn(S);
       h += '<h2 class="urgent">Primary mission</h2><div class="legend">' + esc(RULES.primaryScoring.text) + '</div><div class="card"><div class="stack">' +
@@ -702,7 +703,6 @@
       });
     }
 
-    h += warscrollsBlock();
     h += dash;
     h += '<details class="card"><summary>Battle log (' + S.log.length + ')</summary><ul class="log">' +
       S.log.slice().reverse().map(function (l) { return '<li><span class="where">' + esc(l.where) + '</span>' + esc(l.text) + '</li>'; }).join('') + '</ul></details>';

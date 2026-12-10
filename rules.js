@@ -34,7 +34,7 @@
                  until = "endOfPhase" | "endOfTurn" | "endOfRound" | "startOfMyNextTurn"
 */
 window.OBR_RULES = {
-  "version": "0.23.9",
+  "version": "0.24.0",
   "lastUpdated": "2026-12-01",
   "source": "Spec from the user's Age of Sigmar app screenshots and previous battle assistant. Nothing here is verified yet.",
 
@@ -513,6 +513,12 @@ window.OBR_RULES = {
       "timing": "End of any turn. Once per turn (army). Rampage.", "declare": "Pick an enemy unit in combat with this unit.",
       "effect": "Roll a D3. On a 2+: inflict mortal damage on the target equal to the roll, Heal (X) this unit where X is the roll, and you can remove this unit and set it up in reserve high above the battlefield.",
       "range": "In combat", "keywords": ["Rampage"], "targets": "Enemy unit in combat", "advice": "Hit, heal, then fly away and drop again next turn with Loathsome Descent.", "synergies": "Loathsome Descent", "verified": true },
+    { "id": "deathless-monstrosity", "name": "Deathless Monstrosity", "source": "revenant-draconith", "kind": "active",
+      "phases": ["hero"], "whose": "mine", "restriction": "turnArmy", "cost": null, "heal": 3,
+      "summary": "Heal (3) this unit.",
+      "timing": "Your Hero Phase. Once per turn (army). The Beast of Castle Sternieste.", "declare": "-",
+      "effect": "Heal (3) this unit: remove up to 3 damage points from it.",
+      "range": "-", "keywords": [], "targets": "This unit", "advice": "Use it every turn it has taken damage.", "synergies": "Red Ruin (also heals)", "verified": true },
 
     /* ---------- MORTIS REAPERS ---------- */
     { "id": "terminate-their-command", "name": "Terminate Their Command", "source": "mortis-reapers", "kind": "active",

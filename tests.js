@@ -673,6 +673,17 @@
       assert(OBR.armyPoints(s) === base, 'removed: ' + OBR.armyPoints(s));
     });
 
+    test('49. Deathless Monstrosity heals 3 on the Revenant Draconith, once per turn', function () {
+      var s = OBR.newBattle('katakros'); OBR.finishSetup(s);
+      var d = OBR.addUnit(s, 'revenant-draconith');
+      goTo(s, 1, 0, 'hero');
+      d.damage = 5;
+      var r = use(s, 'deathless-monstrosity', { uid: d.uid });
+      assert(r.ok, r.error);
+      assert(d.damage === 2, '5 - 3 = 2, got ' + d.damage);
+      assert(!use(s, 'deathless-monstrosity', { uid: d.uid }).ok, 'once per turn');
+    });
+
     return results;
   }
 

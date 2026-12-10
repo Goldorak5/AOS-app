@@ -677,6 +677,11 @@
       if (result === 'miscast') { var tk0 = turnKey(s); s.miscasts[tk0] = s.miscasts[tk0] || {}; s.miscasts[tk0][actor.uid] = true; }
     }
 
+    if (ab.heal && actor) { /* Heal (X): remove up to X damage points from the unit */
+      var hl = Math.min(ab.heal, actor.damage || 0); actor.damage -= hl;
+      text += hl ? ': healed ' + hl + ' damage' : ': no damage to heal';
+    }
+
     switch (ab.special) {
       case 'immortalElite':
         s.rdp += opts.rdValue; rec.gain = opts.rdValue; text += ': +' + opts.rdValue + ' RDP'; break;

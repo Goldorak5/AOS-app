@@ -140,7 +140,7 @@
   function rulesBlock(ab) {
     var rows = [
       ['Unit', sourceName(ab)], ['Phase', phaseNames(ab)], ['Timing', ab.timing], ['Declare', ab.declare],
-      ['Effect', ab.effect], ['Range', ab.range], ['Cost', costText(ab) || 'None'], ['Restriction', restrictionText(ab.restriction)],
+      ['Effect', ab.effect], ['Range', rangeText(ab)], ['Cost', costText(ab) || 'None'], ['Restriction', restrictionText(ab.restriction)],
       ['Keywords', (ab.keywords || []).join(', ')], ['Targets', ab.targets], ['Tactical advice', ab.advice], ['Synergies', ab.synergies]
     ];
     if (ab.castValue) rows.splice(2, 0, ['Casting value', ab.castValue]);
@@ -150,8 +150,14 @@
     return h + '</dl>';
   }
 
+  /* Range shown on every ability: the "range" field, else a "within X\"" found in its text */
+  function rangeText(ab) {
+    if (ab.range && ab.range !== '-') return ab.range;
+    var m = /(wholly within|within)\s*(\d+)"/i.exec([ab.declare, ab.summary, ab.effect].join(' '));
+    return m ? m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase() + ' ' + m[2] + '"' : 'No range';
+  }
   function chipsFor(ab) {
-    var c = '';
+    var c = '<span class="chip range">Range: ' + esc(rangeText(ab)) + '</span>';
     if (ab.kind === 'reaction') c += '<span class="chip green">Reaction</span>';
     if (ab.kind === 'passive') c += '<span class="chip green">Passive</span>';
     if (ab.kind === 'spell') c += '<span class="chip">Spell · CV ' + ab.castValue + '</span>';
@@ -248,6 +254,7 @@
       } else h += '<label class="field">Enemy manifestation (name, and its Banishment value)<input type="text" data-f="targetName" placeholder="e.g. Purple Sun, 8+"></label>';
     }
     if (ab.special === 'powerThrough') h += '<label class="field">Mortal damage rolled (D3)<input type="number" inputmode="numeric" min="1" max="3" data-f="amount" value="1"></label><div class="small-text muted">Only against an enemy unit in combat with it that has a lower Health. Then the unit can move up to its Move.</div>' + (P ? '<div class="small-text muted">The damage is put on that enemy unit in the other army.</div>' : '');
+    if (ab.enemyDamage) h += '<label class="field">' + esc(ab.enemyDamage) + '<input type="number" inputmode="numeric" min="0" data-f="amount" placeholder="0"></label>' + (P ? '<div class="small-text muted">The damage is put on that enemy unit in the other army (only if the roll succeeded).</div>' : '');
     if (ab.special === 'necroticBlast') h += '<label class="field">Damage actually allocated (after Ward rolls) = RDP gained<input type="number" inputmode="numeric" min="0" data-f="amount" value="0"></label>';
     if (ab.special === 'boneHarvest') {
       var a = OBR.getUnit(S, uid), fought = a && OBR.tflags(S, a).fights > 0;
@@ -265,7 +272,7 @@
     if (ab.kind === 'spell') {
       h += '<button class="btn ok grow" data-action="submit" data-key="' + key + '" data-result="success">Cast succeeded</button>';
       h += '<button class="btn bad grow" data-action="submit" data-key="' + key + '" data-result="fail">Failed / unbound</button>';
-      h += '<button class="btn" data-action="submit" data-key="' + key + '" data-result="miscast">Miscast</button>';
+      h += '<button class="btn" data-action="miscast-open" data-box="' + key + '">Miscast</button>';
     } else if (ab.special === 'handOfDust') {
       h += '<button class="btn ok grow" data-action="submit" data-key="' + key + '" data-result="success">Empty hand picked: destroyed</button>';
       h += '<button class="btn bad grow" data-action="submit" data-key="' + key + '" data-result="fail">Die picked: nothing</button>';
@@ -276,7 +283,28 @@
       h += '<button class="btn gold grow" data-action="submit" data-key="' + key + '" data-result="">Confirm</button>';
     }
     h += '<button class="btn" data-action="cancel">Cancel</button></div>';
+    if (ab.kind === 'spell') h += miscastBox(key, 'submit', 'data-key="' + key + '"');
     return h + '</div>';
+  }
+
+  /* Box under a Miscast button: the caster suffers D3 mortal damage */
+  function miscastBox(id, action, attr) {
+    return '<div class="banner miscast-box" data-misbox="' + id + '" hidden><b>Miscast.</b> The spell fails and the caster suffers <b>D3 mortal damage</b>. Roll the D3 and its ward rolls, then enter the damage taken.' +
+      '<div class="row" style="margin-top:8px"><label class="field grow">Mortal damage on the caster<input type="number" min="0" max="3" inputmode="numeric" data-misdmg="' + id + '"></label></div>' +
+      '<div class="row"><button class="btn bad grow" data-action="' + action + '" ' + attr + ' data-result="miscast">Confirm the miscast</button></div></div>';
+  }
+  function miscastDamage(id) {
+    var inp = view.querySelector('[data-misdmg="' + id + '"]'), v = inp ? inp.value.trim() : '';
+    var n = Math.floor(Number(v));
+    if (v === '' || isNaN(n) || n < 0) return null;
+    return n;
+  }
+  /* Allocate the miscast damage to the caster; returns text for the toast */
+  function hurtCaster(uid, n) {
+    var c = uid && OBR.getUnit(S, uid);
+    if (!c || !n) return '';
+    var dr = OBR.addDamage(S, uid, n);
+    return ' — ' + c.name + ' takes ' + n + ' mortal damage' + (dr && dr.destroyed ? ' and is destroyed' : '');
   }
 
   function submitForm(key, result) {
@@ -304,11 +332,19 @@
     }
     var enemy = P && opts.enemyUid ? OBR.getUnit(otherSide(), opts.enemyUid) : null;
     if (enemy) opts.targetName = enemy.name;
+    var misN = 0;
+    if (result === 'miscast') {
+      misN = miscastDamage(key);
+      if (misN == null) { toast('Enter the mortal damage taken by the caster (0 to 3).', true); return; }
+    }
     var r = OBR.useAbility(S, abId, opts);
     if (!r.ok) { toast(r.error, true); return; }
+    if (misN) r.text += hurtCaster(opts.uid, misN);
     if (banishDef && r.rec.result === 'success') { OBR.removeManifestation(otherSide(), banishDef.id, 'banished'); r.text += ' — ' + banishDef.name + ' is removed from the battlefield'; }
-    if (enemy && ab.special === 'powerThrough') {
+    var dmgOk = ab.special === 'powerThrough' || (ab.enemyDamage && opts.amount > 0 && r.rec.result !== 'fail');
+    if (enemy && dmgOk) {
       var dr = OBR.addDamage(otherSide(), enemy.uid, opts.amount);
+      if (ab.enemyDamage) r.text += ' — ' + opts.amount + ' mortal damage on ' + enemy.name;
       if (dr && dr.destroyed) { r.text += ' — ' + enemy.name + ' is destroyed'; S.enemyDestroyed++; }
       else if (dr && dr.slain) r.text += ' — ' + dr.slain + ' model(s) slain';
     }
@@ -534,6 +570,40 @@
     return '<h2>' + (P ? 'Saves of both armies' : 'Saves of my army') + '</h2><div class="legend">Green = an effect active now that changes the save (check it applies to this attack).</div>' + h;
   }
 
+  /* All my units: a stats line each, open one to see its full warscroll (any phase) */
+  function warscrollsBlock() {
+    var units = S.units.slice().sort(function (a, b) { return (a.destroyed ? 1 : 0) - (b.destroyed ? 1 : 0); });
+    var h = '<h2>My units: stats & warscrolls</h2><div class="legend">Tap a unit to see its full warscroll. Gold = a bonus active now.</div>';
+    units.forEach(function (u) {
+      var d = OBR.unitDef(u.unitId), mv = OBR.moveOf(S, u), hl = OBR.healthLeft(u), ward = u.ward || d.ward, g = 'ws-' + u.uid;
+      var stats = [
+        ['Move', mv.total == null ? '-' : mv.total + '"', mv.bonus],
+        ['Health', u.health == null ? '-' : (hl == null ? u.health : hl + '/' + (u.startModels * u.health)), false],
+        ['Save', d.save || '-', false],
+        ['Ward', ward || '-', false],
+        ['Control', d.control == null ? '-' : d.control, false]
+      ];
+      var line = stats.map(function (st) { return '<span class="ws-stat' + (st[2] ? ' buff' : '') + '"><span class="muted">' + st[0] + '</span> <b>' + esc(st[1]) + '</b></span>'; }).join('');
+      h += '<details class="card' + (u.destroyed ? ' dead' : '') + '" data-group="' + g + '"' + (ui.openGroups[g] ? ' open' : '') + '><summary>' +
+        '<div class="unit-summary"><span class="name">' + esc(u.name) + '</span><span class="muted">' + (u.destroyed ? 'Destroyed' : u.models + '/' + u.startModels + ' models') + '</span></div>' +
+        '<div class="ws-stats">' + line + '</div></summary>';
+      if (u.health != null && (u.startModels || 1) > 1) h += '<div class="small-text muted">Health ' + u.health + ' per model.</div>';
+      if (mv.bonus) h += '<div class="small-text buff">Move ' + mv.base + '" + ' + mv.bonus + '" (' + esc(mv.why.join(', ')) + ')</div>';
+      if (u.rd || d.rd) h += '<div class="small-text">Relentless Discipline: <b>' + (OBR.heroRD ? OBR.heroRD(S, u) : (u.rd || d.rd)) + '</b></div>';
+      if (OBR.isWizard(u)) h += '<div class="small-text">Wizard (' + (OBR.castLimit(u) == null ? '?' : OBR.castLimit(u)) + ' spell(s) per phase)</div>';
+      var ranged = OBR.weaponsOf(S, u, true), melee = OBR.weaponsOf(S, u, false), models = u.models || 1;
+      if (ranged.length) h += '<h3>Ranged weapons</h3>' + weaponRows(ranged, models);
+      if (melee.length) h += '<h3>Melee weapons</h3>' + weaponRows(melee, models);
+      var eff = OBR.activeEffects(S, u);
+      if (eff.length) h += '<h3>Active now</h3><div class="chips">' + eff.map(function (e) { return '<span class="chip green">' + esc(e.name) + '</span>'; }).join('') + '</div>';
+      var abs = RULES.abilities.filter(function (a) { return OBR.owns(u, a); });
+      if (abs.length) h += '<h3>Abilities</h3>' + abs.map(function (a) { return abilityCard({ ab: a, uid: u.uid }, 'read'); }).join('');
+      if ((d.keywords || []).length) h += '<div class="chips" style="margin-top:6px">' + d.keywords.map(function (k) { return '<span class="chip">' + esc(k) + '</span>'; }).join('') + '</div>';
+      h += '</details>';
+    });
+    return h;
+  }
+
   /* ---------------- BATTLE tab ---------------- */
   function renderBattle() {
     if (!S.setup.done) { renderSetup(); return; }
@@ -632,6 +702,7 @@
       });
     }
 
+    h += warscrollsBlock();
     h += dash;
     h += '<details class="card"><summary>Battle log (' + S.log.length + ')</summary><ul class="log">' +
       S.log.slice().reverse().map(function (l) { return '<li><span class="where">' + esc(l.where) + '</span>' + esc(l.text) + '</li>'; }).join('') + '</ul></details>';
@@ -811,7 +882,7 @@
         h += '<div class="form stack"><label class="field">Caster<select data-mcaster="' + def.id + '">' + unitOptions(wiz) + '</select></label><div class="row">' +
           '<button class="btn ok grow" data-action="summon" data-mid="' + def.id + '" data-result="success">Summoned</button>' +
           '<button class="btn bad grow" data-action="summon" data-mid="' + def.id + '" data-result="fail">Failed</button>' +
-          '<button class="btn" data-action="summon" data-mid="' + def.id + '" data-result="miscast">Miscast</button></div></div>';
+          '<button class="btn" data-action="miscast-open" data-box="m-' + def.id + '">Miscast</button></div>' + miscastBox('m-' + def.id, 'summon', 'data-mid="' + def.id + '"') + '</div>';
       }
       h += '<button class="btn small" style="margin-top:6px" data-action="mcan" data-mid="' + def.id + '">Toggle "can be summoned again"</button></div>';
     return h;
@@ -1038,6 +1109,10 @@
       case 'adj': OBR.adjust(S, el.getAttribute('data-field'), Number(el.getAttribute('data-delta'))); changed(); return;
       case 'open': ui.open = el.getAttribute('data-key'); render(); return;
       case 'cancel': ui.open = null; render(); return;
+      case 'miscast-open':
+        var mb = view.querySelector('[data-misbox="' + el.getAttribute('data-box') + '"]');
+        if (mb) { mb.hidden = !mb.hidden; if (!mb.hidden) { var mi = mb.querySelector('input'); if (mi) mi.focus(); } }
+        return;
       case 'submit': submitForm(el.getAttribute('data-key'), el.getAttribute('data-result')); return;
       case 'skip':
         var pk = OBR.phaseKey(S); S.skipped[pk] = (S.skipped[pk] || []).concat([el.getAttribute('data-key')]); changed(); return;
@@ -1117,9 +1192,15 @@
       case 'add-unit': var nu = OBR.addUnit(S, document.getElementById('add-unit-select').value); ui.openUnits[nu.uid] = true; changed(); return;
       case 'miscast': OBR.setMiscast(S, uid, !OBR.miscastThisTurn(S, uid)); changed(); return;
       case 'summon':
-        var mid = el.getAttribute('data-mid');
-        var sr = OBR.summonManifestation(S, mid, view.querySelector('[data-mcaster="' + mid + '"]').value, el.getAttribute('data-result'));
-        if (!sr.ok) toast(sr.error, true); changed(); return;
+        var mid = el.getAttribute('data-mid'), scaster = view.querySelector('[data-mcaster="' + mid + '"]').value, sres = el.getAttribute('data-result'), smis = 0;
+        if (sres === 'miscast') {
+          smis = miscastDamage('m-' + mid);
+          if (smis == null) { toast('Enter the mortal damage taken by the caster (0 to 3).', true); return; }
+        }
+        var sr = OBR.summonManifestation(S, mid, scaster, sres);
+        if (!sr.ok) toast(sr.error, true);
+        else if (sres === 'miscast') toast('Miscast' + (hurtCaster(scaster, smis) || ': no damage on the caster'));
+        changed(); return;
       case 'mremove': OBR.removeManifestation(S, el.getAttribute('data-mid'), el.getAttribute('data-how')); changed(); return;
       case 'mreform': OBR.reformManifestation(S, el.getAttribute('data-mid'), el.getAttribute('data-ok') === '1'); changed(); return;
       case 'mdmg': var m = S.manifestations[el.getAttribute('data-mid')]; OBR.updateManifestation(S, el.getAttribute('data-mid'), 'damage', Math.max(0, m.damage + Number(el.getAttribute('data-delta')))); changed(); return;

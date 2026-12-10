@@ -34,7 +34,7 @@
                  until = "endOfPhase" | "endOfTurn" | "endOfRound" | "startOfMyNextTurn"
 */
 window.OBR_RULES = {
-  "version": "0.24.5",
+  "version": "0.24.9",
   "lastUpdated": "2026-12-10",
   "source": "Spec from the user's Age of Sigmar app screenshots and previous battle assistant. Nothing here is verified yet.",
 
@@ -522,13 +522,13 @@ window.OBR_RULES = {
 
     /* ---------- MORTIS REAPERS ---------- */
     { "id": "terminate-their-command", "name": "Terminate Their Command", "source": "mortis-reapers", "kind": "active",
-      "phases": ["charge"], "whose": "any", "restriction": "turnArmy", "cost": null, "target": "enemy", "roll": "Automatic if the Hero is isolated (3\"), else D6: 3+",
+      "phases": ["charge"], "whose": "any", "restriction": "turnArmy", "cost": null, "target": "enemy", "enemyDamage": "Mortal damage on the enemy Hero (after its ward rolls)", "roll": "Automatic if the Hero is isolated (3\"), else D6: 3+",
       "summary": "In combat: jump next to a visible enemy Hero within 12\" (automatic if it is 3\"+ from other enemies, else 3+).",
       "timing": "Any Charge Phase. Once per turn (army).",
       "declare": "The Mortis Reapers are in combat. Select a visible enemy Hero within 12\".",
-      "effect": "If that Hero is more than 3\" from every other enemy unit, it works automatically; otherwise roll a D6, 3+. Remove the Mortis Reapers and set them up within 1\" of the target.",
+      "effect": "If that Hero is more than 3\" from every other enemy unit, it works automatically; otherwise roll a D6, 3+. Remove the Mortis Reapers and set them up within 1\" of the target. The target also suffers mortal damage: enter it in the box (amount to verify with your warscroll).",
       "range": "12\"", "keywords": [], "targets": "Enemy Hero",
-      "advice": "Escape a bad combat and threaten a Hero.", "synergies": "", "verified": true },
+      "advice": "Escape a bad combat and threaten a Hero.", "synergies": "", "verified": false },
 
     { "id": "coldness-of-death", "name": "The Coldness of Death", "source": "mortis-reapers", "kind": "active",
       "phases": ["endTurn"], "whose": "any", "restriction": "turnArmy", "cost": null, "requires": { "fury": true },

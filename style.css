@@ -153,6 +153,9 @@ details.section[open] { padding-bottom: 10px; }
 .reminders li.warn { background: #321c12; border-left: 4px solid var(--ph-orange); }
 .legend { font-size: 13px; color: var(--muted); }
 .formation-list { margin-top: 8px; }
+.chip.range { border-color: var(--ph-blue, #4a7bd0); }
+.ws-stats { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; font-size: 14px; }
+.ws-stat { white-space: nowrap; }
 .save-row { display: flex; gap: 8px; align-items: baseline; padding: 5px 0; border-top: 1px solid var(--line); font-size: 15px; }
 .save-row:first-of-type { border-top: 0; }
 .save-vals { white-space: nowrap; }

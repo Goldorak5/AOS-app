@@ -208,6 +208,7 @@
     var f = findTactic(tacticId);
     if (!f) return { ok: false, error: 'Unknown battle tactic' };
     if (activePlayer(s) !== 'me') return { ok: false, error: 'Battle tactics are picked in your own turn' };
+    if (isDoubleTurn(s)) return { ok: false, error: 'No battle tactic in a double turn: you can pick again in your next turn' };
     if (s.setup.cards.indexOf(f.card.id) < 0) return { ok: false, error: f.card.name + ' is not in play' };
     if (tacticsThisTurn(s).some(function (p) { return p.cardId === f.card.id; })) return { ok: false, error: 'You already picked a tactic from ' + f.card.name + ' this turn' };
     if (tacticCompleted(s, tacticId)) return { ok: false, error: f.tactic.name + ' is already completed' };
@@ -272,7 +273,7 @@
   function markDestroyed(s, u, val) {
     if (u.destroyed === val) return;
     u.destroyed = val;
-    if (val) { u.models = 0; u.inCombat = false; log(s, u.name + ' destroyed'); }
+    if (val) { u.models = 0; u.inCombat = false; u.destroyedAt = turnKey(s); log(s, u.name + ' destroyed'); }
   }
   function setDestroyed(s, uid, val) {
     var u = getUnit(s, uid); if (!u) return;
@@ -557,7 +558,11 @@
     if (!requiresOk(s, ab)) reasons.push('Not active with the current settings');
     var r = restrictionReason(s, ab, actorUid); if (r) reasons.push(r);
     var actor = actorUid ? getUnit(s, actorUid) : null;
-    if (actorUid && (!actor || actor.destroyed)) reasons.push('Unit destroyed');
+    if (ab.selfDestroyed) { /* e.g. Soulweb Gem: only for a unit destroyed this turn */
+      if (actorUid && (!actor || !actor.destroyed)) reasons.push('Only if this unit was destroyed this turn');
+      else if (actor && actor.destroyedAt && actor.destroyedAt !== turnKey(s)) reasons.push(actor.name + ' was not destroyed this turn');
+      else if (actor && !actor.destroyedAt) warnings.push('Check that ' + actor.name + ' was destroyed this turn');
+    } else if (actorUid && (!actor || actor.destroyed)) reasons.push('Unit destroyed');
     if (actor && ab.relentless && rdBlocked(s, actor)) reasons.push(actor.name + ' already used a Relentless Discipline ability this phase');
     var c = costOf(s, ab, null);
     if (c.rdp && s.rdp < c.rdp) reasons.push('Not enough RDP (' + s.rdp + '/' + c.rdp + ')');
@@ -690,6 +695,13 @@
     if (ab.heal && actor) { /* Heal (X): remove up to X damage points from the unit */
       var hl = Math.min(ab.heal, actor.damage || 0); actor.damage -= hl;
       text += hl ? ': healed ' + hl + ' damage' : ': no damage to heal';
+    }
+
+    if (ab.selfDestroyed && actor) { /* set up the replacement with only 1 Health left */
+      actor.destroyed = false; actor.destroyedAt = null; actor.inCombat = false;
+      actor.models = actor.startModels || 1;
+      actor.damage = actor.health ? actor.health - 1 : 0;
+      text += ': ' + actor.name + ' is back' + (actor.health ? ' with 1 Health left' : '');
     }
 
     switch (ab.special) {
@@ -952,7 +964,8 @@
     if (ph === 'endTurn' && s.turn === 1 && s.rdp > 0) add('warn', s.rdp + ' RDP will be lost at the end of this battle round.');
     if (who === 'me' && s.tactics) {
       var bts = tacticsThisTurn(s);
-      if (ph === 'turnStart' && bts.length < tacticCards(s).length) add('rule', 'Pick your battle tactics for this turn: 1 per card, top to bottom (see Battle tactics below).');
+      if (ph === 'turnStart' && isDoubleTurn(s)) add('warn', 'Double turn: you cannot pick a battle tactic this turn (to verify with your battle pack).');
+      else if (ph === 'turnStart' && bts.length < tacticCards(s).length) add('rule', 'Pick your battle tactics for this turn: 1 per card, top to bottom (see Battle tactics below).');
       bts.forEach(function (bt) {
         if (bt.result) return;
         var ft = findTactic(bt.tacticId);

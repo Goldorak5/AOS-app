@@ -708,6 +708,38 @@
       assert(mg.models === 10, '8 models back, got ' + mg.models);
     });
 
+    test('52. Double turn: no battle tactic that turn, back next turn', function () {
+      var s = OBR.newBattle('katakros'); OBR.toggleCard(s, 'siege-of-ashes'); OBR.finishSetup(s);
+      OBR.setFirst(s, 'opp');
+      goTo(s, 2, 0, 'roundStart');
+      OBR.setFirst(s, 'me');
+      assert(OBR.isDoubleTurn(s), 'this is a double turn');
+      goTo(s, 2, 0, 'turnStart');
+      var tid = OBR.tacticCards(s)[0].tactics[0].id;
+      assert(!OBR.pickTactic(s, tid).ok, 'refused in the double turn');
+      goTo(s, 3, 0, 'roundStart');
+      OBR.setFirst(s, 'me');
+      goTo(s, 3, 0, 'turnStart');
+      assert(!OBR.isDoubleTurn(s), 'not a double turn any more');
+      var r = OBR.pickTactic(s, tid);
+      assert(r.ok, r.error);
+    });
+
+    test('53. Soulweb Gem: a Hero destroyed this turn comes back with 1 Health', function () {
+      var s = OBR.newBattle('katakros'); OBR.finishSetup(s);
+      var hero = OBR.aliveUnits(s).filter(OBR.isHero)[0];
+      hero.enhancements.push('soulweb-gem');
+      goTo(s, 1, 0, 'combat');
+      OBR.addDamage(s, hero.uid, hero.health);
+      assert(hero.destroyed, 'the Hero is destroyed');
+      goTo(s, 1, 0, 'endTurn');
+      var r = use(s, 'soulweb-gem', { uid: hero.uid });
+      assert(r.ok, r.error);
+      assert(!hero.destroyed && hero.models === 1, 'the Hero is back');
+      assert(hero.health - hero.damage === 1, '1 Health left');
+      assert(!use(s, 'soulweb-gem', { uid: hero.uid }).ok, 'once per battle');
+    });
+
     return results;
   }
 

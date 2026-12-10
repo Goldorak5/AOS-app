@@ -372,6 +372,7 @@
     if (!cards.length) return h + '<div class="muted">No battle tactic card in play (Settings › pre-game checklist).</div>';
     var free = cards.filter(function (c) { return !picks.some(function (p) { return p.cardId === c.id; }); });
     if (!free.length) return h;
+    if (OBR.isDoubleTurn(S)) return h + '<div class="banner"><b>Double turn.</b> You cannot pick a battle tactic this turn. You can pick again in your next turn.</div>';
     h += '<details class="card"' + (S.phase === 'turnStart' ? ' open' : '') + '><summary>' + (picks.length ? 'Pick another battle tactic (other card)' : 'Pick your battle tactics for this turn (1 per card)') + '</summary>';
     h += '<div class="legend train-only">' + esc(RULES.battleTactics.rules) + '</div>';
     free.forEach(function (c) {

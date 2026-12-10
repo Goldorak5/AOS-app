@@ -34,8 +34,8 @@
                  until = "endOfPhase" | "endOfTurn" | "endOfRound" | "startOfMyNextTurn"
 */
 window.OBR_RULES = {
-  "version": "0.24.3",
-  "lastUpdated": "2026-12-01",
+  "version": "0.24.5",
+  "lastUpdated": "2026-12-10",
   "source": "Spec from the user's Age of Sigmar app screenshots and previous battle assistant. Nothing here is verified yet.",
 
   "phases": [
@@ -704,7 +704,7 @@ window.OBR_RULES = {
     "verified": false
   },
   "battleTactics": {
-    "rules": "At the start of your turn, you can pick 1 battle tactic from EACH card in play. On a card, go from the top down: Strike unlocks once Affray is completed, Domination once Strike is completed. At the end of your turn, check each one. A completed tactic cannot be picked again (to verify with your battle pack).",
+    "rules": "At the start of your turn, you can pick 1 battle tactic from EACH card in play. On a card, go from the top down: Strike unlocks once Affray is completed, Domination once Strike is completed. At the end of your turn, check each one. A completed tactic cannot be picked again. If you take a double turn (first turn of a round right after your last turn), you cannot pick a battle tactic in that turn (to verify with your battle pack).",
     "inOrder": true,
     "cardsPerArmy": 2,
     "cards": [

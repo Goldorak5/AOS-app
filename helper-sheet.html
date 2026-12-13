@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OBR helper sheet: Katakros army and Nagash army</title>
+<style>
+  @page { size: letter; margin: 0.35in; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 8.3pt; line-height: 1.25; color: #111; margin: 0; }
+  .page { page-break-after: always; break-after: page; }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+  @media screen { body { background: #ccc; } .page { background: #fff; width: 8.5in; min-height: 11in; margin: 12px auto; padding: 0.35in; box-shadow: 0 2px 8px #0004; } }
+  h1 { font-size: 13pt; margin: 0 0 2px; border-bottom: 2px solid #8a6d1d; color: #5a430b; display: flex; justify-content: space-between; align-items: baseline; }
+  h1 small { font-size: 8pt; font-weight: normal; color: #444; }
+  h2 { font-size: 9pt; margin: 5px 0 2px; padding: 1px 5px; color: #fff; background: #555; break-after: avoid; }
+  h2.hero { background: #a07d10; } h2.move { background: #6b6b6b; } h2.shoot { background: #2f6fa8; }
+  h2.charge { background: #c46a1c; } h2.fight { background: #a8322a; } h2.end { background: #4b3a6e; } h2.start { background: #2d6b4a; }
+  table { width: 100%; border-collapse: collapse; margin: 3px 0 4px; font-size: 7.6pt; }
+  th, td { border: 1px solid #bbb; padding: 1px 3px; text-align: left; vertical-align: top; }
+  th { background: #eee; }
+  td.n { text-align: center; white-space: nowrap; }
+  .cols { column-count: 2; column-gap: 12px; }
+  .box { break-inside: avoid; margin-bottom: 3px; }
+  .who { font-weight: bold; color: #333; }
+  ul { margin: 1px 0 2px 13px; padding: 0; }
+  li { margin: 0 0 1px; }
+  .key { background: #fff6d8; border: 1px solid #d8bd62; padding: 3px 5px; margin: 3px 0; break-inside: avoid; }
+  .note { font-size: 7pt; color: #555; margin-top: 3px; }
+  b.rdp { color: #7a1c9c; } b.cp { color: #1d5fa0; }
+</style>
+</head>
+<body>
+
+<!-- ======================= PAGE 1: KATAKROS ARMY ======================= -->
+<div class="page">
+  <h1>Katakros army: phase helper <small>Ossiarch Bonereapers · AoS 4 · 1420 pts · general: Katakros</small></h1>
+  <table>
+    <tr><th>Unit</th><th>Pts</th><th>Move</th><th>Health</th><th>Save</th><th>Ward</th><th>Ctrl</th><th>Weapons (A / Hit / Wound / Rend / Dmg)</th></tr>
+    <tr><td>Katakros (Hero)</td><td class="n">450</td><td class="n">4"</td><td class="n">20</td><td class="n">3+</td><td class="n">6+</td><td class="n">10</td><td>Inda-Khaat 3/3+/3+/2/3 Crit (2 Hits) · Retinue Blades 10/3+/4+/1/1 · Shield Immortis 3/3+/3+/2/2</td></tr>
+    <tr><td>Mortisan Soulreaper (Wizard 1)</td><td class="n">110</td><td class="n">5"</td><td class="n">5</td><td class="n">4+</td><td class="n">6+</td><td class="n">2</td><td>Soulreaper Scythe 4/3+/4+/2/D3 Crit (2 Hits)</td></tr>
+    <tr><td>Mortisan Boneshaper (Wizard 1)</td><td class="n">140</td><td class="n">5"</td><td class="n">5</td><td class="n">4+</td><td class="n">6+</td><td class="n">2</td><td>Ossified Talons 3/4+/4+/0/D3</td></tr>
+    <tr><td>Mortek Guard ×20 (reinforced)</td><td class="n">200</td><td class="n">4"</td><td class="n">1</td><td class="n">4+</td><td class="n">6+</td><td class="n">1</td><td>Nadirite Weapons 2/3+/4+/0/1 Anti-Cavalry (+1 Rend)</td></tr>
+    <tr><td>Immortis Guard ×3</td><td class="n">150</td><td class="n">5"</td><td class="n">4</td><td class="n">3+</td><td class="n">6+</td><td class="n">1</td><td>Dread Halberd 3/3+/3+/1/2</td></tr>
+    <tr><td>Kavalos Deathriders ×5</td><td class="n">160</td><td class="n">10"</td><td class="n">3</td><td class="n">4+</td><td class="n">6+</td><td class="n">1</td><td>Blades 3/3+/4+/1/1 · Hooves and Teeth 2/5+/3+/0/1 Companion</td></tr>
+    <tr><td>Necropolis Stalkers ×3</td><td class="n">120</td><td class="n">7"</td><td class="n">4</td><td class="n">4+</td><td class="n">6+</td><td class="n">1</td><td>Stalker Blades 4/3+/3+/2/1</td></tr>
+    <tr><td>Mortis Reapers ×5</td><td class="n">90</td><td class="n">6"</td><td class="n">2</td><td class="n">5+</td><td class="n">6+</td><td class="n">1</td><td>Reaper's Blades 3/3+/4+/1/1 Anti-Hero (+1 Rend)</td></tr>
+  </table>
+
+  <div class="key"><b>Game plan:</b> Katakros stays <b>out of combat</b>, behind the line, and makes your best units <b>fight twice</b>. Feed him <b class="rdp">RDP</b> (Relentless Discipline points) with Immortal Elite and Necrotic Blast. Any unit that spends RDP gets <b>+3 control</b> while he can see it: spend 1 RDP on units sitting on objectives. Each unit can use only <b>one</b> RDP ability per phase.</div>
+
+  <div class="cols">
+    <div class="box"><h2 class="start">Start of the round</h2>
+      <ul><li>Roll-off: pick who goes first. Taking a <b>double turn</b> means no battle tactic that turn.</li>
+      <li><b>Immortal Elite:</b> pick ONE Hero to gain <b class="rdp">RDP</b>: Katakros gives <b>10</b> (only <b>4</b> once he has 10+ damage), the Mortisans 2.</li>
+      <li><b class="cp">4 CP</b> each (5 for the player behind on VP).</li></ul></div>
+
+    <div class="box"><h2 class="start">Start of the turn</h2>
+      <ul><li>Pick your battle tactics (1 per card, top to bottom).</li>
+      <li><b>Activate Place of Power:</b> a Hero within 3" of one: Soulreaper / Boneshaper +1 to cast, or Katakros can Banish this turn (1 = D3 mortal on the Hero). <i>To verify.</i></li>
+      <li><b>You Dare?!</b> (once, half your units destroyed): extra attacks for Katakros, but no fight-twice that round.</li></ul></div>
+
+    <div class="box"><h2 class="hero">Hero phase</h2>
+      <p class="who">My turn</p>
+      <ul><li><b>Aviarch Spymaster:</b> enemy within 18", on 3+ it can't use commands this turn. Use it on their scariest unit.</li>
+      <li><b>Boneshaper rebuild</b> (<b class="cp">1 CP</b>): bring back destroyed Mortek Guard at half size.</li>
+      <li><b>Rally</b> (<b class="cp">1 CP</b>): units wholly within 12" of the Boneshaper roll <b>9 dice</b> instead of 6 (not Heroes).</li>
+      <li>Spells (1 each): <b>Empower Nadirite Weapons</b> (CV 5, Crit (2 Hits); a 2nd cast on the same unit = crits on 5+) on the unit that will fight twice. <b>Drain Vitality</b> (CV 7, -1 hit and save). <b>Immolating Flames</b> (CV 6) on Immortis Guard. Or summon a manifestation (CV 6). Banish uses a cast too.</li>
+      <li>Miscast: the caster takes D3 mortal damage and casts no more spells this turn.</li></ul>
+      <p class="who">Opponent's turn</p>
+      <ul><li>Spymaster again (once per phase). <b>Magical Intervention</b> (<b class="cp">1 CP</b>): cast one spell at -1.</li></ul></div>
+
+    <div class="box"><h2 class="move">Movement phase</h2>
+      <p class="who">My turn</p>
+      <ul><li><b>Remorseless March</b> (<b class="rdp">1 RDP</b>): +3" Move but no Run. Do it on objective grabbers: they also get +3 control.</li>
+      <li><b>Impassive Retreat</b> (<b class="rdp">1 RDP</b>): retreat and still charge this turn.</li>
+      <li><b>At the Double</b> (<b class="cp">1 CP</b>): Run = Move + 6" without rolling. Kavalos (10") reach anything.</li></ul>
+      <p class="who">Opponent's turn</p>
+      <ul><li><b>Redeploy</b> (<b class="cp">1 CP</b>): a unit moves D6" when an enemy ends close.</li></ul></div>
+
+    <div class="box"><h2 class="shoot">Shooting phase</h2>
+      <ul><li>No ranged weapons in this army: your shooting turn is a pause.</li>
+      <li>When shot: <b>Inviolate Legions</b> (<b class="rdp">1 RDP</b>, Ward 5+), <b>All-out Defence</b> (<b class="cp">1 CP</b>, +1 save), <b>Shields of the Legion</b> (-1 Rend near the Mortek Guard).</li></ul></div>
+
+    <div class="box"><h2 class="charge">Charge phase</h2>
+      <ul><li><b>Forward to Victory</b> (<b class="cp">1 CP</b>): re-roll a charge.</li>
+      <li><b>Terminate Their Command</b> (Mortis Reapers in combat): jump next to an enemy Hero within 12" (automatic if it is alone, else 3+).</li>
+      <li>Opponent's turn: <b>Counter-charge</b> (<b class="cp">2 CP</b>).</li></ul></div>
+
+    <div class="box"><h2 class="fight">Combat phase (checklist)</h2>
+      <ul><li>1. <b>Necrotic Blast</b> (Soulreaper) <b>first</b>: D3 per enemy in combat, RDP = damage done.</li>
+      <li>2. <b>Supreme Lord of the Legions:</b> Katakros out of combat, target wholly within 12": pay <b class="rdp">RDP = Health per model</b>, the unit fights twice (Strike-last after). Cheapest: Mortek Guard (1), Kavalos (3).</li>
+      <li>3. <b>Immortal Bulwark</b> (Immortis Guard) vs the unit that charged them: its weapon abilities stop working.</li>
+      <li>4. <b>Fourfold Slayers</b> (Stalkers) vs big hordes: 6s (5+ with 3 Stalkers) = mortal damage.</li>
+      <li>5. <b>Deathrider Wedge</b> (Kavalos, after charging): D3 mortal, then move 10".</li>
+      <li>6. <b>Pitiless Assault</b> (<b class="rdp">1 RDP</b>): +1 to wound, but NOT on a unit that will fight twice.</li>
+      <li>7. <b>All-out Attack</b> (<b class="cp">1 CP</b>): +1 to hit, -1 save for the rest of the turn.</li>
+      <li>Soulreaper aura: enemies in combat with it get -1 to wound.</li>
+      <li>Opponent's turn: fight twice works in <b>any</b> Combat phase. Keep <b class="rdp">RDP</b> for Inviolate Legions.</li></ul></div>
+
+    <div class="box"><h2 class="end">End of the turn</h2>
+      <ul><li>Score the primary objectives and battle tactics.</li>
+      <li><b>Power Through</b> (<b class="cp">1 CP</b>): a unit that charged deals D3 mortal damage to a weaker enemy (Kavalos, Health 3), then moves.</li>
+      <li>Coldness of Death (Reapers killed a Hero): fury to 0 (only vs armies with fury).</li>
+      <li>Unused RDP is lost at the end of the round: spend it.</li></ul></div>
+  </div>
+  <div class="note">Summary written from the OBR Battle Assistant rules database (paraphrased, not the official text). Check the warscrolls when in doubt.</div>
+</div>
+
+<!-- ======================= PAGE 2: NAGASH ARMY ======================= -->
+<div class="page">
+  <h1>Nagash army: phase helper <small>Ossiarch Bonereapers · AoS 4 · 1470 pts · general: Nagash</small></h1>
+  <table>
+    <tr><th>Unit</th><th>Pts</th><th>Move</th><th>Health</th><th>Save</th><th>Ward</th><th>Ctrl</th><th>Weapons (A / Hit / Wound / Rend / Dmg)</th></tr>
+    <tr><td>Nagash (Hero, Wizard 9)</td><td class="n">790</td><td class="n">10"</td><td class="n">18</td><td class="n">3+</td><td class="n">5+</td><td class="n">10</td><td>Alakanash 4/3+/3+/2/D6 · Zefet-nebtar 4/3+/3+/2/3</td></tr>
+    <tr><td>Mortisan Ossifector (Wizard 1)</td><td class="n">110</td><td class="n">5"</td><td class="n">5</td><td class="n">4+</td><td class="n">6+</td><td class="n">2</td><td>Ossified Talons 3/4+/4+/0/D3</td></tr>
+    <tr><td>Gothizzar Harvester</td><td class="n">180</td><td class="n">6"</td><td class="n">10</td><td class="n">4+</td><td class="n">6+</td><td class="n">5</td><td>Soulcrusher Weapons 6/4+/2+/2/3</td></tr>
+    <tr><td>Morghast Archai ×2</td><td class="n">240</td><td class="n">10"</td><td class="n">6</td><td class="n">3+</td><td class="n">6+</td><td class="n">2</td><td>Spirit Weapons 3/3+/2+/2/3 Anti-Monster (+1 Rend), Crit (2 Hits)</td></tr>
+    <tr><td>Immortis Guard ×3</td><td class="n">150</td><td class="n">5"</td><td class="n">4</td><td class="n">3+</td><td class="n">6+</td><td class="n">1</td><td>Dread Halberd 3/3+/3+/1/2</td></tr>
+  </table>
+
+  <div class="key"><b>Game plan:</b> few units, all elite. <b>Nagash is your engine</b>: casts with <b>+2</b> (Staff of Power) +1 more from the Morghast. Morghast and Harvester hit hardest. Keep Nagash under 10 damage: Battle Damaged lowers his power level by 3 (fewer spells). You only have <b class="rdp">3 RDP</b> a round from Nagash: spend them where it counts.</div>
+
+  <div class="cols">
+    <div class="box"><h2 class="start">Start of the round</h2>
+      <ul><li>Roll-off: pick who goes first. Taking a <b>double turn</b> means no battle tactic that turn.</li>
+      <li><b>Immortal Elite:</b> Nagash gives <b class="rdp">3 RDP</b> (the Ossifector 2).</li>
+      <li><b class="cp">4 CP</b> each (5 for the player behind on VP).</li></ul></div>
+
+    <div class="box"><h2 class="start">Start of the turn</h2>
+      <ul><li>Pick your battle tactics (1 per card, top to bottom).</li>
+      <li><b>Activate Place of Power:</b> Nagash or the Ossifector within 3": +1 to cast this turn (1 = D3 mortal on the Hero). <i>To verify.</i></li></ul></div>
+
+    <div class="box"><h2 class="hero">Hero phase (checklist)</h2>
+      <p class="who">My turn</p>
+      <ul><li>1. Is Nagash Battle Damaged (10+ damage)? Power level -3.</li>
+      <li>2. <b>Discharge Armour</b> (Morghast, Wizard within 12", 3+): +1 to cast. Do it <b>before</b> Nagash casts: total +3.</li>
+      <li>3. <b>Refined Creations</b> (Ossifector, 3+): Harvester or Morghast within 12" get +1 Rend until your next turn.</li>
+      <li>4. <b>Repair Construct</b> (Harvester must be Full): return 1 slain model, then it is Empty. A Morghast is the best pick.</li>
+      <li>5. <b>Supreme Lord of the Undead</b> (once): bring back a destroyed non-Hero unit. Save it for the Morghast.</li>
+      <li>6. Spells: <b>Invocation of Nagash</b> (CV 7, each target once per turn): D3 mortal on an enemy, OR return models / Ward 5+ on a friendly unit. Lore: Empower (on Morghast), Drain Vitality, Immolating Flames (on Morghast / Immortis). Summon manifestations (CV 6).</li>
+      <li>7. A miscast costs Nagash the +2 for the turn and D3 mortal damage, but he can keep casting.</li>
+      <li><b>Rally</b> (<b class="cp">1 CP</b>): 6 dice, 4+ = 1 point (no Boneshaper bonus here).</li></ul>
+      <p class="who">Opponent's turn</p>
+      <ul><li><b>Magical Intervention</b> (<b class="cp">1 CP</b>): Nagash casts one spell at -1 (still +2 from the Staff).</li></ul></div>
+
+    <div class="box"><h2 class="move">Movement phase</h2>
+      <ul><li>Nagash and the Morghast move 10": grab far objectives.</li>
+      <li><b>Remorseless March</b> (<b class="rdp">1 RDP</b>): +3" Move, no Run. <b>Impassive Retreat</b> (<b class="rdp">1 RDP</b>): retreat and charge.</li>
+      <li><b>At the Double</b> (<b class="cp">1 CP</b>): Run = Move + 6".</li>
+      <li>Opponent's turn: <b>Redeploy</b> (<b class="cp">1 CP</b>, D6").</li></ul></div>
+
+    <div class="box"><h2 class="shoot">Shooting phase</h2>
+      <ul><li>No ranged weapons: nothing to shoot.</li>
+      <li>When shot: <b>Inviolate Legions</b> (<b class="rdp">1 RDP</b>, Ward 5+), <b>All-out Defence</b> (<b class="cp">1 CP</b>). Morghast: <b>Ward 3+ vs spells</b> and manifestations (Ebon-wrought Armour).</li></ul></div>
+
+    <div class="box"><h2 class="charge">Charge phase</h2>
+      <ul><li><b>Forward to Victory</b> (<b class="cp">1 CP</b>): re-roll a charge. Charge the Harvester and Morghast into combat.</li>
+      <li>Opponent's turn: <b>Counter-charge</b> (<b class="cp">2 CP</b>).</li></ul></div>
+
+    <div class="box"><h2 class="fight">Combat phase</h2>
+      <ul><li><b>Immortal Bulwark</b> (Immortis Guard) vs the unit that charged them.</li>
+      <li><b>Pitiless Assault</b> (<b class="rdp">1 RDP</b>): +1 to wound for one Fight.</li>
+      <li><b>All-out Attack</b> (<b class="cp">1 CP</b>): +1 to hit. Morghast Anti-Monster: +1 Rend vs Monsters.</li>
+      <li>Put Nagash in combat with an enemy <b>Hero or Monster</b>: he can try Hand of Dust at the end of the turn.</li>
+      <li>Opponent's turn: <b>Inviolate Legions</b> on Nagash or the Morghast.</li></ul></div>
+
+    <div class="box"><h2 class="end">End of the turn</h2>
+      <ul><li>Score the primary objectives and battle tactics.</li>
+      <li><b>Hand of Dust</b> (Nagash in combat): hide a die in one hand; if the opponent picks the empty hand, the enemy Hero / Monster is destroyed, whatever its Health.</li>
+      <li><b>Bone Harvest:</b> a D6 per enemy unit destroyed this battle (+1 if it fought): any 4+ = Harvester Full (for Repair Construct).</li>
+      <li><b>Power Through</b> (<b class="cp">1 CP</b>): the Harvester (Health 10) charged: D3 mortal to a weaker enemy, then move.</li>
+      <li>Unused RDP is lost at the end of the round.</li></ul></div>
+  </div>
+  <div class="note">Both armies: battle formation chosen before the battle (Border Guards: Anti-charge in neutral territory · Remorseless Conquerors: Run of 1-3 counts as 4 · Ruthless Legion: charger gets Crit (2 Hits) on 3+ · Inevitable Empire: enemy control max 1 on 3+). Paraphrased from the OBR Battle Assistant rules database.</div>
+</div>
+
+</body>
+</html>

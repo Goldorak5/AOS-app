@@ -1093,8 +1093,28 @@
     try { return migrate(JSON.parse(t)); } catch (e) { return null; }
   }
   function currentProfile(storage) { return storage.getItem(KEY + 'current') || 'katakros'; }
-  function saveArmy(storage, s) { storage.setItem(KEY + 'army:' + s.profileId, JSON.stringify(armyTemplateOf(s))); }
-  function loadArmy(storage, profileId) { var t = storage.getItem(KEY + 'army:' + profileId); try { return t ? JSON.parse(t) : null; } catch (e) { return null; } }
+  /* The list of units of a practice army as written in rules.js (changes when the army is updated) */
+  function profileSig(profileId) { var p = R.profiles[profileId]; return p ? p.units.map(function (x) { return (x.unitId || x) + (x.reinforced ? '+' : ''); }).join(',') : ''; }
+  function saveArmy(storage, s) {
+    storage.setItem(KEY + 'army:' + s.profileId, JSON.stringify(armyTemplateOf(s)));
+    storage.setItem(KEY + 'army-sig:' + s.profileId, profileSig(s.profileId));
+  }
+  /* A saved default army made before the practice army was updated gets the new units added */
+  function loadArmy(storage, profileId) {
+    var t = storage.getItem(KEY + 'army:' + profileId), tpl;
+    try { tpl = t ? JSON.parse(t) : null; } catch (e) { return null; }
+    if (!tpl || !tpl.length || storage.getItem(KEY + 'army-sig:' + profileId) === profileSig(profileId)) return tpl;
+    var have = {};
+    tpl.forEach(function (u) { have[u.unitId] = (have[u.unitId] || 0) + 1; });
+    R.profiles[profileId].units.forEach(function (x) {
+      var id = x.unitId || x, d = R.units[id];
+      if (!d) return;
+      if (have[id]) { have[id]--; return; }
+      var n = (d.defaultModels || 1) * (x.reinforced ? 2 : 1);
+      tpl.push({ unitId: id, startModels: n, reinforced: !!x.reinforced, enhancements: [] });
+    });
+    return tpl;
+  }
   function clearArmy(storage, profileId) { storage.removeItem(KEY + 'army:' + profileId); }
 
   /* ---------------- army lists (saved on this device) ----------------

@@ -765,6 +765,20 @@
       assert(wiz.damage === d0 + 2, '2 mortal damage on a 1');
     });
 
+    test('55. An old saved default army gets the new practice units (Triaxes, Draconith)', function () {
+      var mem = {}, st = { getItem: function (k) { return k in mem ? mem[k] : null; }, setItem: function (k, v) { mem[k] = String(v); }, removeItem: function (k) { delete mem[k]; } };
+      var old = OBR.newBattle('katakros');
+      old.units = old.units.filter(function (u) { return u.unitId !== 'mortek-triaxes'; });
+      OBR.saveArmy(st, old);
+      delete mem['obr-assistant:army-sig:katakros'];
+      var b = OBR.newBattle('katakros', OBR.loadArmy(st, 'katakros'));
+      var tx = find(b, 'mortek-triaxes');
+      assert(tx && tx.startModels === 20 && tx.reinforced, 'Triaxes 20 added');
+      assert(OBR.armyPoints(b) === 1680, '1680 pts, got ' + OBR.armyPoints(b));
+      OBR.saveArmy(st, old);
+      assert(!find(OBR.newBattle('katakros', OBR.loadArmy(st, 'katakros')), 'mortek-triaxes'), 'a list saved after the update is kept as it is');
+    });
+
     return results;
   }
 

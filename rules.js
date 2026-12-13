@@ -34,7 +34,7 @@
                  until = "endOfPhase" | "endOfTurn" | "endOfRound" | "startOfMyNextTurn"
 */
 window.OBR_RULES = {
-  "version": "0.24.12",
+  "version": "0.25.0",
   "lastUpdated": "2026-12-10",
   "source": "Spec from the user's Age of Sigmar app screenshots and previous battle assistant. Nothing here is verified yet.",
 
@@ -85,23 +85,25 @@ window.OBR_RULES = {
   "listDefaults": { "limit": 2000 },
 
   "profiles": {
-    /* Your 2890-point collection split into two armies of about the same points, to play against each other.
+    /* Your 3310-point collection split into two armies of about the same points, to play against each other.
        Points per unit (from your army builder): reinforced units are split in two (half the points each). */
-    "katakros": { "name": "Katakros army (1420 pts)", "general": "katakros",
+    "katakros": { "name": "Katakros army (1680 pts)", "general": "katakros",
       "units": [
         { "unitId": "katakros", "points": 450 },
         { "unitId": "mortisan-soulreaper", "points": 110 },
         { "unitId": "mortisan-boneshaper", "points": 140 },
         { "unitId": "mortek-guard", "reinforced": true, "points": 200 },
+        { "unitId": "mortek-triaxes", "reinforced": true, "points": 260 },
         { "unitId": "immortis-guard", "points": 150 },
         { "unitId": "kavalos-deathriders", "points": 160 },
         { "unitId": "necropolis-stalkers", "points": 120 },
         { "unitId": "mortis-reapers", "points": 90 }
       ] },
-    "nagash": { "name": "Nagash army (1470 pts)", "general": "nagash",
+    "nagash": { "name": "Nagash army (1630 pts)", "general": "nagash",
       "units": [
         { "unitId": "nagash", "points": 790 },
         { "unitId": "mortisan-ossifector", "points": 110 },
+        { "unitId": "revenant-draconith", "points": 160 },
         { "unitId": "gothizzar-harvester", "points": 180 },
         { "unitId": "morghast-archai", "points": 240 },
         { "unitId": "immortis-guard", "points": 150 }

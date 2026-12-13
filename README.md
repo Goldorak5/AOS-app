@@ -61,7 +61,7 @@ Note: a public repository means anyone can see the files. The rules text in `rul
 
 ## How to use it in a game
 
-1. **Settings**: pick the army (Katakros army 1420 pts or Nagash army 1470 pts: your collection split in two, to play one against the other), Training or Quick play, battle formation, fury, CP per round.
+1. **Settings**: pick the army (Katakros army 1680 pts or Nagash army 1630 pts: your collection split in two, to play one against the other), Training or Quick play, battle formation, fury, CP per round.
 2. **Army**: check the units, set unknown values (Health, Relentless Discipline, Wizard level) the first time. **Settings › Save this army list as my default** keeps them for next games.
 3. **Battle**: a new battle opens on the **pre-game checklist** (army check, battleplan, formation, enhancements, which battle tactic cards are in play, terrain, deployment, hideout / fugitive). Press **Start the battle**.
    Then choose who goes first, use **Immortal Elite**, and press **Next phase** through the turn.

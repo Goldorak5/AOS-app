@@ -330,13 +330,15 @@
       assert(!OBR.canReform(s, 'nightmare-predator'), 'only once');
     });
 
-    test('24. Two practice armies: all 12 of your units split, Immortis Guard 3 + 3, Mortek Guard 20', function () {
+    test('24. Two practice armies: 15 units, Triaxes 20 and Draconith added, Immortis Guard 3 + 3, Mortek Guard 20', function () {
       var k = OBR.newBattle('katakros'), n = OBR.newBattle('nagash');
-      assert(k.units.length + n.units.length === 13, 'expected 13 units in total, got ' + (k.units.length + n.units.length));
+      assert(k.units.length + n.units.length === 15, 'expected 15 units in total, got ' + (k.units.length + n.units.length));
       assert(find(k, 'immortis-guard').startModels === 3 && find(n, 'immortis-guard').startModels === 3, 'Immortis Guard 3 + 3');
       assert(find(k, 'mortek-guard').startModels === 20, 'Mortek Guard reinforced to 20');
+      assert(find(k, 'mortek-triaxes').startModels === 20, 'Mortek Triaxes reinforced to 20');
+      assert(find(n, 'revenant-draconith'), 'Revenant Draconith in the Nagash army');
       var pts = function (id) { return RULES.profiles[id].units.reduce(function (t, u) { return t + u.points; }, 0); };
-      assert(pts('katakros') + pts('nagash') === 2890, 'total 2890');
+      assert(pts('katakros') + pts('nagash') === 3310, 'total 3310');
       assert(Math.abs(pts('katakros') - pts('nagash')) <= 50, 'armies within 50 points');
     });
 
@@ -484,7 +486,7 @@
       var P = OBR.practiceFromLists(back, l2);
       assert(P.sides.katakros.listName === 'Test' && P.sides.nagash.units[0].unitId === 'nagash', 'practice from two lists');
       var fb = OBR.listFromBattle(OBR.newBattle('katakros'), 'From battle');
-      assert(OBR.listPoints(fb) === 1420, 'Katakros army list is 1420 pts, got ' + OBR.listPoints(fb));
+      assert(OBR.listPoints(fb) === 1680, 'Katakros army list is 1680 pts, got ' + OBR.listPoints(fb));
     });
 
     test('34. Damage pool: 9 damage on Immortis Guard (Health 4) slays 2, 1 damage stays on the next one', function () {
@@ -664,7 +666,7 @@
     test('48. Army points follow the units added, reinforced and removed', function () {
       var s = OBR.newBattle('katakros'); OBR.finishSetup(s);
       var base = OBR.armyPoints(s);
-      assert(base === 1420, 'Katakros army is 1420 pts, got ' + base);
+      assert(base === 1680, 'Katakros army is 1680 pts, got ' + base);
       var u = OBR.addUnit(s, 'mortek-guard');
       assert(OBR.armyPoints(s) === base + 100, 'added Mortek Guard: ' + OBR.armyPoints(s));
       OBR.reinforceUnit(s, u.uid);
